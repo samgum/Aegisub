@@ -8466,3 +8466,95 @@ msgstr "发起房间..."
 
 msgid "Join Room..."
 msgstr "加入房间..."
+
+
+# Real-time Collaboration (multi-language)
+msgid "&Collaboration"
+msgstr "协作(&C)"
+
+msgid "P2P &Voice Channel..."
+msgstr "P2P 语音频道(&V)..."
+
+msgid "P2P Voice Channel"
+msgstr "P2P 语音频道"
+
+msgid "Send plain text message to collaborators..."
+msgstr "向协作者发送纯文本消息..."
+
+msgid "Send Image..."
+msgstr "发图片..."
+
+msgid "View Images"
+msgstr "查看图片"
+
+msgid "P2P Voice..."
+msgstr "P2P 语音..."
+
+msgid "Shared Collaboration Images (RAM-only)"
+msgstr "房间共享图片（仅内存缓存，不存服务器）"
+
+msgid "Image:"
+msgstr "图片："
+
+msgid "Select Image to Share (E2EE, Zero Server Storage)"
+msgstr "选择要分享的图片（端到端加密，服务器零留存）"
+
+msgid "Images (*.png;*.jpg;*.jpeg)|*.png;*.jpg;*.jpeg"
+msgstr "图片文件 (*.png;*.jpg;*.jpeg)|*.png;*.jpg;*.jpeg"
+
+msgid "Send Image Failed"
+msgstr "发送图片失败"
+
+msgid "Offline - Start or Join a collaboration room from the Collaboration menu."
+msgstr "未连接 — 请从顶部「协作」菜单发起或加入协作房间"
+
+msgid "Reconnecting"
+msgstr "重连中"
+
+msgid "new"
+msgstr "条新消息"
+
+msgid "is speaking..."
+msgstr "正在说话..."
+
+msgid "joined voice"
+msgstr "加入了语音"
+
+msgid "Collab"
+msgstr "协作"
+
+msgid "Collab Image"
+msgstr "协作图片"
+
+msgid "shared an image"
+msgstr "发来一张图片"
+
+msgid "Collaborative bulk edit"
+msgstr "协同批量编辑"
+
+msgid "Collaboration"
+msgstr "实时协作"
+
+msgid "Collaboration ended: "
+msgstr "协作已结束："
+
+msgid "Collaboration session ended: "
+msgstr "协作会话已结束："
+
+msgid "Collaboration disconnected: "
+msgstr "协作连接已断开："
+
+msgid "Collaboration Disconnected"
+msgstr "协作连接已断开"
+
+msgid "Collaboration connection interrupted, reconnecting..."
+msgstr "协作网络波动，正在自动重连..."
+
+msgid "Collaboration host reconnected."
+msgstr "房主已重新连接。"
+
+msgid "Lost connection to the collaboration room and automatic reconnection failed.\n\nReason: "
+msgstr "与协作房间的连接中断，且多次自动重连失败。\n\n原因："
+
+msgid "\n\nYour local subtitles are intact. You can re-host or re-join at any time."
+msgstr "\n\n你本地的字幕内容完好无损，可以随时重新发起或重新加入房间。"

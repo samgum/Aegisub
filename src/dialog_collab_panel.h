@@ -38,6 +38,9 @@ class DialogCollaboration final : public wxDialog, private agi::signal::Connecti
 
 	wxTextCtrl *chat_log_;
 	wxTextCtrl *chat_input_;
+	wxButton *send_img_btn_;
+	wxButton *view_img_btn_;
+	wxButton *voice_btn_;
 	wxTimer copy_reset_timer_;
 
 	void RefreshAll();

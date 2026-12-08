@@ -10,6 +10,7 @@
 #include <libaegisub/signal.h>
 
 #include <atomic>
+#include <chrono>
 #include <cstdint>
 #include <deque>
 #include <memory>
@@ -19,6 +20,7 @@
 
 #include <wx/colour.h>
 #include <wx/string.h>
+#include <wx/timer.h>
 
 namespace agi { struct Context; }
 class AssDialogue;
@@ -61,6 +63,17 @@ struct ChatMessage {
 	std::string text;
 	bool is_system = false;
 	int64_t timestamp = 0;
+	uint64_t image_id = 0;
+};
+
+struct ChatImageRecord {
+	uint64_t id = 0;
+	uint32_t sender_peer_id = 0;
+	std::string sender_name;
+	int width = 0;
+	int height = 0;
+	int64_t timestamp = 0;
+	std::vector<uint8_t> jpeg_bytes;
 };
 
 struct CollabEditRecord {
@@ -118,6 +131,7 @@ public:
 	std::string const& ProjectName() const { return project_name_; }
 	std::string GetShareWebLink() const;
 	std::string GetShareProtocolUri() const;
+	std::string GetVoiceRoomUrl() const;
 	std::string GetLanAddress() const;
 	wxString GetStatusBarText() const;
 
@@ -131,6 +145,10 @@ public:
 	std::vector<CollabMember> Members() const;
 	std::unordered_map<uint64_t, uint32_t> const& LineLocks() const { return line_locks_; }
 	std::vector<ChatMessage> const& ChatHistory() const { return chat_history_; }
+	std::deque<ChatImageRecord> const& SharedImages() const { return shared_images_; }
+	size_t UnreadMessageCount() const { return unread_messages_; }
+	void ClearUnreadMessages();
+	std::string ActiveVoiceSpeaker() const;
 	std::vector<CollabEditRecord> const& EditHistory() const { return edit_history_; }
 	std::vector<CollabEditRecord> EditHistoryForPeer(uint32_t peer_id) const;
 	std::vector<LocalInviteRecord> const& IssuedInvites() const { return issued_invites_; }
@@ -165,6 +183,7 @@ public:
 	void SetFollowPeer(uint32_t peer_id);
 	uint32_t FollowedPeerId() const { return follow_peer_id_; }
 	void SendChat(std::string const& text);
+	bool SendChatImage(std::string const& file_path, std::string &err_out);
 
 	// Per-user local Undo/Redo integration for SubsController
 	bool CanUndo() const { return local_undo_.CanUndo(); }
@@ -210,9 +229,25 @@ private:
 	std::string pending_invite_code_;
 	std::string pending_join_pass_;
 	std::string peer_reconnect_token_;
+	std::string lan_host_;
 	uint16_t lan_port_ = 36921;
 	bool has_room_key_ = false;
 	Key256 room_key_{};
+
+	bool intentional_leave_ = false;
+	int reconnect_attempts_ = 0;
+	wxTimer reconnect_timer_;
+	wxTimer presence_timer_;
+	bool presence_dirty_ = false;
+	uint64_t last_sent_presence_uid_ = 0;
+	int last_sent_presence_video_ms_ = -2;
+	std::chrono::steady_clock::time_point last_presence_sent_{};
+	std::chrono::steady_clock::time_point last_resync_req_{};
+
+	size_t unread_messages_ = 0;
+	uint64_t next_image_id_ = 1;
+	std::deque<ChatImageRecord> shared_images_;
+	std::unordered_map<uint32_t, std::string> voice_speakers_;
 
 	uint32_t self_peer_id_ = 0;
 	uint32_t host_peer_id_ = 0;
@@ -256,13 +291,22 @@ private:
 	void HandleControlJson(uint32_t from_peer, json::Object const& msg);
 	void HandleEncryptedAppMessage(uint32_t from_peer, json::Object const& msg);
 
-	// Sending helpers
+	// Sending & resilience helpers
+	TransportCallbacks MakeTransportCallbacks();
+	void ScheduleReconnect(std::string const& reason);
+	void AttemptReconnect();
+	void SchedulePresenceBroadcast();
+	void FlushPresenceBroadcast();
 	void SendControlJson(uint32_t target_peer, json::Object const& obj);
 	void SendAppMessage(uint32_t target_peer, json::Object const& obj, bool broadcast = false, bool exclude_self = true);
 	void SendFullSnapshotTo(uint32_t target_peer);
+	void BroadcastFullSnapshot(std::string const& note = "");
+	void ApplyIncomingSnapshot(json::Object const& msg);
+	void RequestResyncFromHost();
 	void BroadcastRoomState();
 	void BroadcastPresence();
 	void PushSystemChat(std::string const& text);
+	static std::string SanitizePlainChatText(std::string const& raw, size_t max_bytes = 4000);
 
 	// Authority helpers
 	bool ValidateOpsForPeer(CollabMember const& member, std::vector<SyncOp> const& ops, std::string &reason_out) const;

@@ -42,6 +42,17 @@ def main() -> int:
     assert_contains("src/collab_controller.cpp", "SaveLocalCopy")
     assert_contains("src/collab_controller.cpp", "EditHistoryForPeer")
 
+    # Reliability, auto-reconnect, presence throttling, snapshot sync & image sharing
+    assert_contains("src/collab_controller.cpp", "ScheduleReconnect")
+    assert_contains("src/collab_controller.cpp", "SchedulePresenceBroadcast")
+    assert_contains("src/collab_controller.cpp", "BroadcastFullSnapshot")
+    assert_contains("src/collab_controller.cpp", "RequestResyncFromHost")
+    assert_contains("src/collab_controller.cpp", "SendChatImage")
+    assert_contains("src/libresrc/default_menu_platform.json", '"main/collaboration"')
+    assert_contains("src/libresrc/osx/default_menu.json", '"main/collaboration"')
+    assert_not_contains("src/collab_controller.cpp", "sgmy.org")
+    assert_not_contains("src/dialog_collab_panel.cpp", "sgmy.org")
+
     print("collab_sync source regression checks passed")
     return 0
 

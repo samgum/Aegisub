@@ -8,6 +8,7 @@
 #include <wx/filedlg.h>
 #include <wx/intl.h>
 #include <wx/msgdlg.h>
+#include <wx/utils.h>
 
 namespace {
 using cmd::Command;
@@ -42,6 +43,24 @@ struct collab_panel final : public Command {
 
 	void operator()(agi::Context *c) override {
 		ShowCollabPanel(c);
+	}
+};
+
+struct collab_voice final : public Command {
+	CMD_NAME("collab/voice")
+	CMD_TYPE(COMMAND_VALIDATE)
+	STR_MENU("P2P &Voice Channel...")
+	STR_DISP("P2P Voice Channel")
+	STR_HELP("Open the browser WebRTC P2P voice channel (Push-to-Talk, mute, volume & device controls; zero server audio)")
+
+	bool Validate(const agi::Context *c) override {
+		return c && c->collab && !c->collab->GetVoiceRoomUrl().empty();
+	}
+
+	void operator()(agi::Context *c) override {
+		std::string url = c->collab->GetVoiceRoomUrl();
+		if (!url.empty())
+			wxLaunchDefaultBrowser(to_wx(url));
 	}
 };
 
@@ -122,6 +141,7 @@ void init_collab() {
 	reg(std::make_unique<collab_host>());
 	reg(std::make_unique<collab_join>());
 	reg(std::make_unique<collab_panel>());
+	reg(std::make_unique<collab_voice>());
 	reg(std::make_unique<collab_leave>());
 	reg(std::make_unique<collab_lock_selected>());
 	reg(std::make_unique<collab_unlock_selected>());

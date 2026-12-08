@@ -52,11 +52,14 @@ class LanHostTransport final : public ISyncTransport {
 
 		PeerSession(LanHostTransport *o, uint32_t id, tcp::socket &&sock)
 		: owner(o), peer_id(id), ws(std::move(sock)) {
-			ws.read_message_max(4 * 1024 * 1024);
+			ws.read_message_max(16 * 1024 * 1024);
 		}
 
 		void start() {
-			ws.set_option(websocket::stream_base::timeout::suggested(beast::role_type::server));
+			auto opt = websocket::stream_base::timeout::suggested(beast::role_type::server);
+			opt.idle_timeout = std::chrono::seconds(90);
+			opt.keep_alive_pings = true;
+			ws.set_option(opt);
 			ws.async_accept([self = shared_from_this()](beast::error_code ec) {
 				if (ec) {
 					self->owner->on_peer_closed(self->peer_id);
@@ -70,7 +73,7 @@ class LanHostTransport final : public ISyncTransport {
 		void enqueue(OutMsg msg) {
 			asio::post(ws.get_executor(), [self = shared_from_this(), m = std::move(msg)]() mutable {
 				if (self->closed) return;
-				if (self->write_q.size() >= 128) {
+				if (self->write_q.size() >= 1024) {
 					self->close();
 					return;
 				}
@@ -345,7 +348,7 @@ public:
 		if (running) return true;
 		cb = std::move(callbacks);
 		ws = std::make_unique<websocket::stream<beast::tcp_stream>>(ioc);
-		ws->read_message_max(4 * 1024 * 1024);
+		ws->read_message_max(16 * 1024 * 1024);
 		running = true;
 
 		resolver.async_resolve(host, std::to_string(port), [this](beast::error_code ec, tcp::resolver::results_type results) {
@@ -364,7 +367,10 @@ public:
 					return;
 				}
 				beast::get_lowest_layer(*ws).expires_never();
-				ws->set_option(websocket::stream_base::timeout::suggested(beast::role_type::client));
+				auto opt = websocket::stream_base::timeout::suggested(beast::role_type::client);
+				opt.idle_timeout = std::chrono::seconds(90);
+				opt.keep_alive_pings = true;
+				ws->set_option(opt);
 				ws->set_option(websocket::stream_base::decorator([tok = bearer_token](websocket::request_type &req) {
 					req.set(beast::http::field::user_agent, "Aegisub-Collab/1");
 					if (!tok.empty())

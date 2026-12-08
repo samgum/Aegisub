@@ -6697,3 +6697,503 @@ msgstr "Диапазон текущего кадра"
 #: ../src/preferences.cpp:0
 msgid "Previous frame range"
 msgstr "Диапазон предыдущего кадра"
+
+
+# Real-time Collaboration (multi-language)
+msgid "&Collaboration"
+msgstr "&Совместная работа"
+
+msgid "&Real-time Collaboration"
+msgstr "&Совместная работа"
+
+msgid "&Start Real-time Collaboration..."
+msgstr "&Создать комнату совместной работы..."
+
+msgid "&Join Real-time Collaboration..."
+msgstr "&Присоединиться к комнате..."
+
+msgid "Collaboration &Panel..."
+msgstr "&Панель совместной работы..."
+
+msgid "P2P &Voice Channel..."
+msgstr "P2P &голосовой канал..."
+
+msgid "P2P Voice Channel"
+msgstr "P2P голосовой канал"
+
+msgid "Save &Local Copy..."
+msgstr "Сохранить &локальную копию..."
+
+msgid "&Disconnect Collaboration"
+msgstr "&Отключиться от комнаты"
+
+msgid "&Lock Selected Lines (Collab)"
+msgstr "&Заблокировать выбранные строки"
+
+msgid "&Unlock Selected Lines (Collab)"
+msgstr "&Разблокировать выбранные строки"
+
+msgid "Real-time Collaboration Panel"
+msgstr "Панель совместной работы"
+
+msgid "Collaborator Edit History"
+msgstr "История правок участников"
+
+msgid "View Edits..."
+msgstr "История правок..."
+
+msgid "Save Local Copy..."
+msgstr "Сохранить локальную копию..."
+
+msgid "Issue Single-Use Invite..."
+msgstr "Выдать одноразовый код..."
+
+msgid "Invalid Nickname"
+msgstr "Недопустимый никнейм"
+
+msgid "Failed to Start Collaboration"
+msgstr "Не удалось создать комнату"
+
+msgid "Start Real-time Collaboration"
+msgstr "Создать комнату совместной работы"
+
+msgid "Public / Self-hosted Relay Server (WSS)"
+msgstr "Публичный / свой релей-сервер (WSS)"
+
+msgid "Direct / LAN Host (No Server Needed)"
+msgstr "Прямой LAN-хост (без сервера)"
+
+msgid "Connection Mode"
+msgstr "Режим подключения"
+
+msgid "Your Nickname:"
+msgstr "Ваш никнейм:"
+
+msgid "Project Name:"
+msgstr "Название проекта:"
+
+msgid "Relay Server Settings"
+msgstr "Настройки релей-сервера"
+
+msgid "Relay WSS URL:"
+msgstr "WSS URL релея:"
+
+msgid "Host API Token:"
+msgstr "API-токен хоста:"
+
+msgid "Optional if relay is open; required on private host servers"
+msgstr "Необязательно для открытых серверов; обязательно для приватных"
+
+msgid "Direct / LAN Host Settings"
+msgstr "Настройки прямого LAN-хоста"
+
+msgid "Listen Port (TCP):"
+msgstr "Порт прослушивания (TCP):"
+
+msgid "Broadcast room on local network (UDP auto-discovery)"
+msgstr "Транслировать комнату в локальной сети (UDP)"
+
+msgid "Room Permissions (Adjustable Anytime)"
+msgstr "Права комнаты (можно менять в любое время)"
+
+msgid "Default Role for Link Joins:"
+msgstr "Роль по умолчанию по ссылке:"
+
+msgid "Editor (Full subtitle edit)"
+msgstr "Редактор (полное редактирование)"
+
+msgid "Translator / Proofreader (Text & Meta)"
+msgstr "Переводчик / Корректор (текст и метаданные)"
+
+msgid "Timer (Timing & Lines)"
+msgstr "Таймер (тайминг и строки)"
+
+msgid "Typesetter (Styles & Tags)"
+msgstr "Тайпсеттер (стили и теги)"
+
+msgid "Viewer (Read-only)"
+msgstr "Наблюдатель (только чтение)"
+
+msgid "Bulk Edit Threshold (lines):"
+msgstr "Порог массовой правки (строк):"
+
+msgid "Allow joining via Share Link (uncheck for single-use invite codes only)"
+msgstr "Разрешить вход по ссылке (иначе только одноразовые коды)"
+
+msgid "Require Host approval before new link peers can view/edit"
+msgstr "Требовать одобрение хоста перед входом"
+
+msgid "Start Sharing"
+msgstr "Начать совместную работу"
+
+msgid "Please paste a Share Link, Single-Use Invite Code, or LAN IP:Port."
+msgstr "Вставьте ссылку, одноразовый код приглашения или LAN IP:порт."
+
+msgid "Join Collaboration"
+msgstr "Присоединиться к комнате"
+
+msgid "Failed to Join Collaboration"
+msgstr "Не удалось присоединиться"
+
+msgid "Join Real-time Collaboration"
+msgstr "Присоединиться к совместной работе"
+
+msgid "Paste a Share Link (https://... or aegisub-sync://...), a Single-Use Invite Code (e.g. SGMY-XXXX-XXXX),\na Room Code, or a Direct LAN address (IP:Port):"
+msgstr "Вставьте ссылку (https://... или aegisub-sync://...), одноразовый код (напр. SGMY-XXXX-XXXX),\nкод комнаты или прямой LAN-адрес (IP:Порт):"
+
+msgid "Link / Invite Code / Address:"
+msgstr "Ссылка / Код / Адрес:"
+
+msgid "Relay Server (auto-filled):"
+msgstr "Релей-сервер (автозаполнение):"
+
+msgid "Used for short invite codes / room codes"
+msgstr "Используется для коротких кодов приглашения/комнат"
+
+msgid "Discovered LAN Rooms (Double-click to fill)"
+msgstr "Найденные комнаты в LAN (двойной клик)"
+
+msgid "Project"
+msgstr "Проект"
+
+msgid "Host"
+msgstr "Хост"
+
+msgid "Address"
+msgstr "Адрес"
+
+msgid "Peers"
+msgstr "Участники"
+
+msgid "Join Room"
+msgstr "Войти в комнату"
+
+msgid "Edit Subtitle Text"
+msgstr "Редактировать текст субтитров"
+
+msgid "Edit Timestamps (Start/End)"
+msgstr "Редактировать тайминг (начало/конец)"
+
+msgid "Edit Line Metadata (Style/Actor/Layer/Effect)"
+msgstr "Редактировать метаданные (стиль/актёр/слой/эффект)"
+
+msgid "Insert / Delete / Split Lines"
+msgstr "Вставлять / удалять / разделять строки"
+
+msgid "Reorder / Sort Lines"
+msgstr "Изменять порядок / сортировать строки"
+
+msgid "Edit Styles ([V4+ Styles])"
+msgstr "Редактировать стили ([V4+ Styles])"
+
+msgid "Edit Script Info / Resolution"
+msgstr "Редактировать свойства скрипта / разрешение"
+
+msgid "Allow Bulk Edits (> threshold)"
+msgstr "Разрешить массовые правки (> порога)"
+
+msgid "Claim / Lock Lines"
+msgstr "Блокировать строки"
+
+msgid "Manage Members & Force Unlock"
+msgstr "Управление участниками и снятие блокировок"
+
+msgid "Role Preset:"
+msgstr "Пресет роли:"
+
+msgid "Co-Host / Admin"
+msgstr "Со-хост / Админ"
+
+msgid "Editor"
+msgstr "Редактор"
+
+msgid "Timer"
+msgstr "Таймер"
+
+msgid "Translator / Proofreader"
+msgstr "Переводчик / Корректор"
+
+msgid "Typesetter"
+msgstr "Тайпсеттер"
+
+msgid "Fine-Grained Permissions"
+msgstr "Детальные права доступа"
+
+msgid "Issue Single-Use Invite Code"
+msgstr "Выдать одноразовый код приглашения"
+
+msgid "Collaborator Label:"
+msgstr "Метка участника:"
+
+msgid "e.g. Timer - Alex"
+msgstr "напр. Таймер - Алексей"
+
+msgid "Custom Code (optional):"
+msgstr "Свой код (необязательно):"
+
+msgid "Leave empty to auto-generate SGMY-XXXX-XXXX"
+msgstr "Оставьте пустым для автогенерации SGMY-XXXX-XXXX"
+
+msgid "Assigned Role:"
+msgstr "Назначенная роль:"
+
+msgid "Max Uses (1 = single person):"
+msgstr "Макс. использований (1 = на одного):"
+
+msgid "Expires (minutes, 0 = none):"
+msgstr "Срок действия (мин, 0 = бессрочно):"
+
+msgid "Bound Permissions"
+msgstr "Привязанные права"
+
+msgid "Filter Collaborator:"
+msgstr "Фильтр участника:"
+
+msgid "All Collaborators"
+msgstr "Все участники"
+
+msgid "Refresh"
+msgstr "Обновить"
+
+msgid "Rev"
+msgstr "Рев."
+
+msgid "Collaborator"
+msgstr "Участник"
+
+msgid "Type"
+msgstr "Тип"
+
+msgid "Before"
+msgstr "До"
+
+msgid "After"
+msgstr "После"
+
+msgid "Tip: Double-click any record to jump directly to that subtitle line."
+msgstr "Совет: дважды кликните по записи, чтобы перейти к строке субтитров."
+
+msgid "Session & Sharing"
+msgstr "Сессия и доступ"
+
+msgid "Not connected"
+msgstr "Не подключено"
+
+msgid "Copy Share Link"
+msgstr "Копировать ссылку"
+
+msgid "Copy Direct URI"
+msgstr "Копировать прямой URI"
+
+msgid "Freeze Doc (Read-only)"
+msgstr "Заморозить документ (только чтение)"
+
+msgid "Allow Share Link"
+msgstr "Разрешить вход по ссылке"
+
+msgid "Require Approval"
+msgstr "Требовать одобрение"
+
+msgid "Collaborators & Permissions"
+msgstr "Участники и права"
+
+msgid "Peer"
+msgstr "Участник"
+
+msgid "Role"
+msgstr "Роль"
+
+msgid "Active Line"
+msgstr "Активная строка"
+
+msgid "Status"
+msgstr "Статус"
+
+msgid "Jump"
+msgstr "Перейти"
+
+msgid "Follow"
+msgstr "Следовать"
+
+msgid "Permissions..."
+msgstr "Права..."
+
+msgid "Approve"
+msgstr "Одобрить"
+
+msgid "Kick"
+msgstr "Исключить"
+
+msgid "Make Host"
+msgstr "Сделать хостом"
+
+msgid "Lock Selected Lines"
+msgstr "Заблокировать строки"
+
+msgid "Unlock Selected Lines"
+msgstr "Разблокировать строки"
+
+msgid "Disconnect / Stop Sharing"
+msgstr "Отключиться / Остановить"
+
+msgid "Activity & Chat"
+msgstr "События и чат"
+
+msgid "Send message to collaborators..."
+msgstr "Отправить сообщение участникам..."
+
+msgid "Send plain text message to collaborators..."
+msgstr "Отправить текстовое сообщение участникам..."
+
+msgid "Send"
+msgstr "Отправить"
+
+msgid "Send Image..."
+msgstr "Отпр. фото..."
+
+msgid "View Images"
+msgstr "Просмотр фото"
+
+msgid "P2P Voice..."
+msgstr "P2P голос..."
+
+msgid "Shared Collaboration Images (RAM-only)"
+msgstr "Общие изображения (только в ОЗУ, не на сервере)"
+
+msgid "Image:"
+msgstr "Изображение:"
+
+msgid "Select Image to Share (E2EE, Zero Server Storage)"
+msgstr "Выберите изображение (E2EE, без хранения на сервере)"
+
+msgid "Images (*.png;*.jpg;*.jpeg)|*.png;*.jpg;*.jpeg"
+msgstr "Изображения (*.png;*.jpg;*.jpeg)|*.png;*.jpg;*.jpeg"
+
+msgid "Send Image Failed"
+msgstr "Ошибка отправки изображения"
+
+msgid "Issue Invite Failed"
+msgstr "Ошибка выдачи приглашения"
+
+msgid "Single-use invite code issued and copied to clipboard:\n\n"
+msgstr "Одноразовый код приглашения создан и скопирован:\n\n"
+
+msgid "\n\nSend this short code directly to your collaborator (no website link needed)."
+msgstr "\n\nОтправьте этот короткий код участнику (ссылка на сайт не нужна)."
+
+msgid "Invite Code Issued"
+msgstr "Код приглашения выдан"
+
+msgid "Edit Permissions: "
+msgstr "Изменить права: "
+
+msgid "Save Local Copy of Collaborative Subtitles"
+msgstr "Сохранить локальную копию субтитров"
+
+msgid "Advanced Substation Alpha (*.ass)|*.ass"
+msgstr "Advanced Substation Alpha (*.ass)|*.ass"
+
+msgid "Local copy saved successfully (without affecting the shared room)."
+msgstr "Локальная копия сохранена (без влияния на общую комнату)."
+
+msgid "Save Local Copy"
+msgstr "Сохранить локальную копию"
+
+msgid "Save Local Copy Failed"
+msgstr "Ошибка сохранения копии"
+
+msgid "Offline - Start or Join a collaboration room from the Collaboration menu."
+msgstr "Не в сети — создайте или войдите в комнату через меню «Совместная работа»"
+
+msgid " (You)"
+msgstr " (Вы)"
+
+msgid "Waiting Approval"
+msgstr "Ожидает одобрения"
+
+msgid "Following"
+msgstr "Следование"
+
+msgid "Online"
+msgstr "В сети"
+
+msgid "LAN"
+msgstr "LAN"
+
+msgid "Relay"
+msgstr "Релей"
+
+msgid "online"
+msgstr "в сети"
+
+msgid "Reconnecting"
+msgstr "Переподключение"
+
+msgid "new"
+msgstr "нов."
+
+msgid "is speaking..."
+msgstr "говорит..."
+
+msgid "joined voice"
+msgstr "вошёл в голос"
+
+msgid "Collab"
+msgstr "Чат"
+
+msgid "Collab Image"
+msgstr "Фото чата"
+
+msgid "shared an image"
+msgstr "отправил(а) изображение"
+
+msgid "Edit rejected by host: "
+msgstr "Хост отклонил правку: "
+
+msgid "Collaborative edit"
+msgstr "Совместная правка"
+
+msgid "Collaborative bulk edit"
+msgstr "Массовая совместная правка"
+
+msgid "Permission denied: "
+msgstr "Доступ запрещён: "
+
+msgid "You do not have permission to lock lines."
+msgstr "У вас нет прав для блокировки строк."
+
+msgid "Copied!"
+msgstr "Скопировано!"
+
+msgid "Start Room..."
+msgstr "Создать..."
+
+msgid "Join Room..."
+msgstr "Войти..."
+
+msgid "Collaboration"
+msgstr "Совместная работа"
+
+msgid "Collaboration ended: "
+msgstr "Совместная работа завершена: "
+
+msgid "Collaboration session ended: "
+msgstr "Сессия совместной работы завершена: "
+
+msgid "Collaboration disconnected: "
+msgstr "Соединение разорвано: "
+
+msgid "Collaboration Disconnected"
+msgstr "Отключение от комнаты"
+
+msgid "Collaboration connection interrupted, reconnecting..."
+msgstr "Связь прервана, переподключение..."
+
+msgid "Collaboration host reconnected."
+msgstr "Хост переподключился."
+
+msgid "Lost connection to the collaboration room and automatic reconnection failed.\n\nReason: "
+msgstr "Соединение с комнатой потеряно, автоматическое переподключение не удалось.\n\nПричина: "
+
+msgid "\n\nYour local subtitles are intact. You can re-host or re-join at any time."
+msgstr "\n\nВаши локальные субтитры сохранены. Вы можете заново создать или войти в комнату в любое время."

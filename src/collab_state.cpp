@@ -152,11 +152,15 @@ DialogueSnapshot deserialize_dialogue(json::Object const& o) {
 
 void EnsureSyncUids(AssFile &ass, uint32_t local_peer_id, uint64_t &local_seq) {
 	std::unordered_set<uint64_t> seen;
-	seen.reserve(ass.Events.size());
+	seen.reserve(ass.Events.size() * 2 + 16);
 	for (auto &line : ass.Events) {
 		if (line.SyncUid == 0 || !seen.insert(line.SyncUid).second) {
-			line.SyncUid = make_uid(local_peer_id, local_seq);
-			seen.insert(line.SyncUid);
+			uint64_t uid = 0;
+			do {
+				uid = make_uid(local_peer_id, local_seq);
+			} while (seen.count(uid));
+			line.SyncUid = uid;
+			seen.insert(uid);
 		}
 	}
 }
@@ -466,7 +470,6 @@ int ApplyOpsToAssFile(AssFile &ass,
 					ass.Events.erase_and_dispose(ass.iterator_to(*ptr), [](AssDialogue *p) { delete p; });
 				by_uid.erase(it);
 				shadow.lines.erase(op.uid);
-				shadow.line_order.erase(std::remove(shadow.line_order.begin(), shadow.line_order.end(), op.uid), shadow.line_order.end());
 				commit_type |= AssFile::COMMIT_DIAG_ADDREM;
 			}
 			break;
@@ -492,15 +495,6 @@ int ApplyOpsToAssFile(AssFile &ass,
 			ass.Events.insert(pos, *node);
 			by_uid[op.uid] = node;
 			shadow.lines[op.uid] = op.line;
-			if (op.after_uid == 0) {
-				shadow.line_order.insert(shadow.line_order.begin(), op.uid);
-			} else {
-				auto oit = std::find(shadow.line_order.begin(), shadow.line_order.end(), op.after_uid);
-				if (oit != shadow.line_order.end())
-					shadow.line_order.insert(std::next(oit), op.uid);
-				else
-					shadow.line_order.push_back(op.uid);
-			}
 			commit_type |= AssFile::COMMIT_DIAG_ADDREM;
 			break;
 		}
@@ -517,25 +511,22 @@ int ApplyOpsToAssFile(AssFile &ass,
 		}
 		case SyncOpKind::LineOrder: {
 			EntryList<AssDialogue> reordered;
-			std::vector<uint64_t> new_order;
-			new_order.reserve(ass.Events.size());
+			std::unordered_set<uint64_t> moved;
+			moved.reserve(ass.Events.size());
 			for (uint64_t u : op.order) {
+				if (!moved.insert(u).second) continue;
 				if (auto it = by_uid.find(u); it != by_uid.end()) {
 					auto eit = ass.iterator_to(*it->second);
 					if (eit != ass.Events.end()) {
 						reordered.splice(reordered.end(), ass.Events, eit);
-						new_order.push_back(u);
 					}
 				}
 			}
 			// Append any remaining lines not listed in op.order (concurrent inserts)
 			while (!ass.Events.empty()) {
-				uint64_t u = ass.Events.front().SyncUid;
 				reordered.splice(reordered.end(), ass.Events, ass.Events.begin());
-				new_order.push_back(u);
 			}
 			ass.Events.swap(reordered);
-			shadow.line_order = std::move(new_order);
 			commit_type |= AssFile::COMMIT_ORDER;
 			break;
 		}
@@ -547,8 +538,12 @@ int ApplyOpsToAssFile(AssFile &ass,
 		ass.Events.push_back(*blank);
 	}
 	int row = 0;
-	for (auto &d : ass.Events)
+	shadow.line_order.clear();
+	shadow.line_order.reserve(ass.Events.size());
+	for (auto &d : ass.Events) {
 		d.Row = row++;
+		shadow.line_order.push_back(d.SyncUid);
+	}
 
 	return commit_type;
 }

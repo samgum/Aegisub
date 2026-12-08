@@ -128,8 +128,6 @@
         { "command" : "audio/open/noise" }
     ],
     "main/tools" : [
-        { "submenu" : "main/tools/collaboration", "text" : "&Real-time Collaboration" },
-        {},
         { "command" : "tool/lyrics_scroll" },
         {},
         { "command" : "tool/time/fix_common_errors" },
@@ -141,10 +139,12 @@
         { "command" : "tool/ai/analysis_settings" },
         { "command" : "tool/text/furigana" }
     ],
-    "main/tools/collaboration" : [
+    "main/collaboration" : [
+        { "command" : "collab/panel" },
+        {},
         { "command" : "collab/host" },
         { "command" : "collab/join" },
-        { "command" : "collab/panel" },
+        { "command" : "collab/voice" },
         {},
         { "command" : "collab/lock_selected" },
         { "command" : "collab/unlock_selected" },

@@ -6790,3 +6790,503 @@ msgstr "Aktueller Frame-Bereich"
 #: ../src/preferences.cpp:0
 msgid "Previous frame range"
 msgstr "Vorheriger Frame-Bereich"
+
+
+# Real-time Collaboration (multi-language)
+msgid "&Collaboration"
+msgstr "&Zusammenarbeit"
+
+msgid "&Real-time Collaboration"
+msgstr "&Echtzeit-Zusammenarbeit"
+
+msgid "&Start Real-time Collaboration..."
+msgstr "Echtzeit-Zusammenarbeit &starten..."
+
+msgid "&Join Real-time Collaboration..."
+msgstr "Echtzeit-Zusammenarbeit &beitreten..."
+
+msgid "Collaboration &Panel..."
+msgstr "Zusammenarbeit-&Panel..."
+
+msgid "P2P &Voice Channel..."
+msgstr "P2P-&Sprachkanal..."
+
+msgid "P2P Voice Channel"
+msgstr "P2P-Sprachkanal"
+
+msgid "Save &Local Copy..."
+msgstr "&Lokale Kopie speichern..."
+
+msgid "&Disconnect Collaboration"
+msgstr "Zusammenarbeit &trennen"
+
+msgid "&Lock Selected Lines (Collab)"
+msgstr "Ausgewählte Zeilen &sperren (Kollab)"
+
+msgid "&Unlock Selected Lines (Collab)"
+msgstr "Ausgewählte Zeilen &entsperren (Kollab)"
+
+msgid "Real-time Collaboration Panel"
+msgstr "Echtzeit-Zusammenarbeit-Panel"
+
+msgid "Collaborator Edit History"
+msgstr "Bearbeitungsverlauf der Mitwirkenden"
+
+msgid "View Edits..."
+msgstr "Änderungen anzeigen..."
+
+msgid "Save Local Copy..."
+msgstr "Lokale Kopie speichern..."
+
+msgid "Issue Single-Use Invite..."
+msgstr "Einmal-Einladung erstellen..."
+
+msgid "Invalid Nickname"
+msgstr "Ungültiger Spitzname"
+
+msgid "Failed to Start Collaboration"
+msgstr "Starten der Zusammenarbeit fehlgeschlagen"
+
+msgid "Start Real-time Collaboration"
+msgstr "Echtzeit-Zusammenarbeit starten"
+
+msgid "Public / Self-hosted Relay Server (WSS)"
+msgstr "Öffentlicher / eigener Relay-Server (WSS)"
+
+msgid "Direct / LAN Host (No Server Needed)"
+msgstr "Direkter LAN-Host (kein Server nötig)"
+
+msgid "Connection Mode"
+msgstr "Verbindungsmodus"
+
+msgid "Your Nickname:"
+msgstr "Ihr Spitzname:"
+
+msgid "Project Name:"
+msgstr "Projektname:"
+
+msgid "Relay Server Settings"
+msgstr "Relay-Server-Einstellungen"
+
+msgid "Relay WSS URL:"
+msgstr "Relay-WSS-URL:"
+
+msgid "Host API Token:"
+msgstr "Host-API-Token:"
+
+msgid "Optional if relay is open; required on private host servers"
+msgstr "Optional bei offenen Relays; erforderlich bei privaten Servern"
+
+msgid "Direct / LAN Host Settings"
+msgstr "Direkte LAN-Host-Einstellungen"
+
+msgid "Listen Port (TCP):"
+msgstr "Lausch-Port (TCP):"
+
+msgid "Broadcast room on local network (UDP auto-discovery)"
+msgstr "Raum im lokalen Netzwerk ankündigen (UDP-Erkennung)"
+
+msgid "Room Permissions (Adjustable Anytime)"
+msgstr "Raumberechtigungen (jederzeit anpassbar)"
+
+msgid "Default Role for Link Joins:"
+msgstr "Standardrolle bei Link-Beitritt:"
+
+msgid "Editor (Full subtitle edit)"
+msgstr "Bearbeiter (vollständige Bearbeitung)"
+
+msgid "Translator / Proofreader (Text & Meta)"
+msgstr "Übersetzer / Korrektor (Text & Metadaten)"
+
+msgid "Timer (Timing & Lines)"
+msgstr "Timer (Timing & Zeilen)"
+
+msgid "Typesetter (Styles & Tags)"
+msgstr "Typesetter (Stile & Tags)"
+
+msgid "Viewer (Read-only)"
+msgstr "Zuschauer (Nur lesen)"
+
+msgid "Bulk Edit Threshold (lines):"
+msgstr "Schwellenwert für Massenbearbeitung (Zeilen):"
+
+msgid "Allow joining via Share Link (uncheck for single-use invite codes only)"
+msgstr "Beitritt per Freigabelink erlauben (sonst nur Einmal-Codes)"
+
+msgid "Require Host approval before new link peers can view/edit"
+msgstr "Host-Genehmigung für neue Teilnehmer erfordern"
+
+msgid "Start Sharing"
+msgstr "Teilen starten"
+
+msgid "Please paste a Share Link, Single-Use Invite Code, or LAN IP:Port."
+msgstr "Bitte Freigabelink, Einmal-Einladungscode oder LAN IP:Port einfügen."
+
+msgid "Join Collaboration"
+msgstr "Zusammenarbeit beitreten"
+
+msgid "Failed to Join Collaboration"
+msgstr "Beitritt fehlgeschlagen"
+
+msgid "Join Real-time Collaboration"
+msgstr "Echtzeit-Zusammenarbeit beitreten"
+
+msgid "Paste a Share Link (https://... or aegisub-sync://...), a Single-Use Invite Code (e.g. SGMY-XXXX-XXXX),\na Room Code, or a Direct LAN address (IP:Port):"
+msgstr "Freigabelink (https://... oder aegisub-sync://...), Einmal-Einladungscode (z. B. SGMY-XXXX-XXXX),\nRaumcode oder direkte LAN-Adresse (IP:Port) einfügen:"
+
+msgid "Link / Invite Code / Address:"
+msgstr "Link / Einladungscode / Adresse:"
+
+msgid "Relay Server (auto-filled):"
+msgstr "Relay-Server (automatisch):"
+
+msgid "Used for short invite codes / room codes"
+msgstr "Für kurze Einladungs- oder Raumcodes"
+
+msgid "Discovered LAN Rooms (Double-click to fill)"
+msgstr "Gefundene LAN-Räume (Doppelklick zum Übernehmen)"
+
+msgid "Project"
+msgstr "Projekt"
+
+msgid "Host"
+msgstr "Host"
+
+msgid "Address"
+msgstr "Adresse"
+
+msgid "Peers"
+msgstr "Teilnehmer"
+
+msgid "Join Room"
+msgstr "Raum beitreten"
+
+msgid "Edit Subtitle Text"
+msgstr "Untertiteltext bearbeiten"
+
+msgid "Edit Timestamps (Start/End)"
+msgstr "Zeitstempel bearbeiten (Start/Ende)"
+
+msgid "Edit Line Metadata (Style/Actor/Layer/Effect)"
+msgstr "Zeilen-Metadaten bearbeiten (Stil/Sprecher/Ebene/Effekt)"
+
+msgid "Insert / Delete / Split Lines"
+msgstr "Zeilen einfügen / löschen / teilen"
+
+msgid "Reorder / Sort Lines"
+msgstr "Zeilen neu ordnen / sortieren"
+
+msgid "Edit Styles ([V4+ Styles])"
+msgstr "Stile bearbeiten ([V4+ Styles])"
+
+msgid "Edit Script Info / Resolution"
+msgstr "Skriptinfos / Auflösung bearbeiten"
+
+msgid "Allow Bulk Edits (> threshold)"
+msgstr "Massenbearbeitungen erlauben (> Schwelle)"
+
+msgid "Claim / Lock Lines"
+msgstr "Zeilen sperren / beanspruchen"
+
+msgid "Manage Members & Force Unlock"
+msgstr "Mitglieder verwalten & Sperren aufheben"
+
+msgid "Role Preset:"
+msgstr "Rollenvorlage:"
+
+msgid "Co-Host / Admin"
+msgstr "Co-Host / Admin"
+
+msgid "Editor"
+msgstr "Bearbeiter"
+
+msgid "Timer"
+msgstr "Timer"
+
+msgid "Translator / Proofreader"
+msgstr "Übersetzer / Korrektor"
+
+msgid "Typesetter"
+msgstr "Typesetter"
+
+msgid "Fine-Grained Permissions"
+msgstr "Feingranulare Berechtigungen"
+
+msgid "Issue Single-Use Invite Code"
+msgstr "Einmal-Einladungscode ausstellen"
+
+msgid "Collaborator Label:"
+msgstr "Bezeichnung:"
+
+msgid "e.g. Timer - Alex"
+msgstr "z. B. Timer - Alex"
+
+msgid "Custom Code (optional):"
+msgstr "Eigener Code (optional):"
+
+msgid "Leave empty to auto-generate SGMY-XXXX-XXXX"
+msgstr "Leer lassen für automatische Generierung SGMY-XXXX-XXXX"
+
+msgid "Assigned Role:"
+msgstr "Zugewiesene Rolle:"
+
+msgid "Max Uses (1 = single person):"
+msgstr "Max. Nutzungen (1 = Einzelperson):"
+
+msgid "Expires (minutes, 0 = none):"
+msgstr "Ablaufzeit (Minuten, 0 = kein Ablauf):"
+
+msgid "Bound Permissions"
+msgstr "Verknüpfte Berechtigungen"
+
+msgid "Filter Collaborator:"
+msgstr "Mitwirkenden filtern:"
+
+msgid "All Collaborators"
+msgstr "Alle Mitwirkenden"
+
+msgid "Refresh"
+msgstr "Aktualisieren"
+
+msgid "Rev"
+msgstr "Rev."
+
+msgid "Collaborator"
+msgstr "Mitwirkender"
+
+msgid "Type"
+msgstr "Typ"
+
+msgid "Before"
+msgstr "Vorher"
+
+msgid "After"
+msgstr "Nachher"
+
+msgid "Tip: Double-click any record to jump directly to that subtitle line."
+msgstr "Tipp: Doppelklicken Sie auf einen Eintrag, um direkt zur Zeile zu springen."
+
+msgid "Session & Sharing"
+msgstr "Sitzung & Teilen"
+
+msgid "Not connected"
+msgstr "Nicht verbunden"
+
+msgid "Copy Share Link"
+msgstr "Freigabelink kopieren"
+
+msgid "Copy Direct URI"
+msgstr "Direkt-URI kopieren"
+
+msgid "Freeze Doc (Read-only)"
+msgstr "Dokument einfrieren (Schreibschutz)"
+
+msgid "Allow Share Link"
+msgstr "Freigabelink erlauben"
+
+msgid "Require Approval"
+msgstr "Genehmigung erforderlich"
+
+msgid "Collaborators & Permissions"
+msgstr "Mitwirkende & Berechtigungen"
+
+msgid "Peer"
+msgstr "Teilnehmer"
+
+msgid "Role"
+msgstr "Rolle"
+
+msgid "Active Line"
+msgstr "Aktive Zeile"
+
+msgid "Status"
+msgstr "Status"
+
+msgid "Jump"
+msgstr "Springen"
+
+msgid "Follow"
+msgstr "Folgen"
+
+msgid "Permissions..."
+msgstr "Rechte..."
+
+msgid "Approve"
+msgstr "Genehmigen"
+
+msgid "Kick"
+msgstr "Entfernen"
+
+msgid "Make Host"
+msgstr "Zum Host machen"
+
+msgid "Lock Selected Lines"
+msgstr "Zeilen sperren"
+
+msgid "Unlock Selected Lines"
+msgstr "Zeilen entsperren"
+
+msgid "Disconnect / Stop Sharing"
+msgstr "Trennen / Teilen beenden"
+
+msgid "Activity & Chat"
+msgstr "Aktivität & Chat"
+
+msgid "Send message to collaborators..."
+msgstr "Nachricht an Mitwirkende senden..."
+
+msgid "Send plain text message to collaborators..."
+msgstr "Klartext-Nachricht an Mitwirkende senden..."
+
+msgid "Send"
+msgstr "Senden"
+
+msgid "Send Image..."
+msgstr "Bild senden..."
+
+msgid "View Images"
+msgstr "Bilder ansehen"
+
+msgid "P2P Voice..."
+msgstr "P2P-Sprache..."
+
+msgid "Shared Collaboration Images (RAM-only)"
+msgstr "Geteilte Bilder (nur im Arbeitsspeicher)"
+
+msgid "Image:"
+msgstr "Bild:"
+
+msgid "Select Image to Share (E2EE, Zero Server Storage)"
+msgstr "Bild zum Teilen wählen (E2EE, keine Serverspeicherung)"
+
+msgid "Images (*.png;*.jpg;*.jpeg)|*.png;*.jpg;*.jpeg"
+msgstr "Bilder (*.png;*.jpg;*.jpeg)|*.png;*.jpg;*.jpeg"
+
+msgid "Send Image Failed"
+msgstr "Bildsendung fehlgeschlagen"
+
+msgid "Issue Invite Failed"
+msgstr "Einladung erstellen fehlgeschlagen"
+
+msgid "Single-use invite code issued and copied to clipboard:\n\n"
+msgstr "Einmal-Einladungscode erstellt und kopiert:\n\n"
+
+msgid "\n\nSend this short code directly to your collaborator (no website link needed)."
+msgstr "\n\nSenden Sie diesen kurzen Code direkt an Ihren Mitwirkenden (kein Weblink nötig)."
+
+msgid "Invite Code Issued"
+msgstr "Einladungscode erstellt"
+
+msgid "Edit Permissions: "
+msgstr "Berechtigungen bearbeiten: "
+
+msgid "Save Local Copy of Collaborative Subtitles"
+msgstr "Lokale Kopie der gemeinsamen Untertitel speichern"
+
+msgid "Advanced Substation Alpha (*.ass)|*.ass"
+msgstr "Advanced Substation Alpha (*.ass)|*.ass"
+
+msgid "Local copy saved successfully (without affecting the shared room)."
+msgstr "Lokale Kopie erfolgreich gespeichert (ohne Auswirkung auf den Raum)."
+
+msgid "Save Local Copy"
+msgstr "Lokale Kopie speichern"
+
+msgid "Save Local Copy Failed"
+msgstr "Speichern der lokalen Kopie fehlgeschlagen"
+
+msgid "Offline - Start or Join a collaboration room from the Collaboration menu."
+msgstr "Offline — Starten oder betreten Sie einen Raum über das Menü „Zusammenarbeit“"
+
+msgid " (You)"
+msgstr " (Sie)"
+
+msgid "Waiting Approval"
+msgstr "Wartet auf Freigabe"
+
+msgid "Following"
+msgstr "Folgt"
+
+msgid "Online"
+msgstr "Online"
+
+msgid "LAN"
+msgstr "LAN"
+
+msgid "Relay"
+msgstr "Relay"
+
+msgid "online"
+msgstr "online"
+
+msgid "Reconnecting"
+msgstr "Verbinde neu"
+
+msgid "new"
+msgstr "neu"
+
+msgid "is speaking..."
+msgstr "spricht..."
+
+msgid "joined voice"
+msgstr "ist im Sprachkanal"
+
+msgid "Collab"
+msgstr "Kollab"
+
+msgid "Collab Image"
+msgstr "Kollab-Bild"
+
+msgid "shared an image"
+msgstr "hat ein Bild geteilt"
+
+msgid "Edit rejected by host: "
+msgstr "Host lehnte Bearbeitung ab: "
+
+msgid "Collaborative edit"
+msgstr "Gemeinsame Bearbeitung"
+
+msgid "Collaborative bulk edit"
+msgstr "Gemeinsame Massenbearbeitung"
+
+msgid "Permission denied: "
+msgstr "Berechtigung verweigert: "
+
+msgid "You do not have permission to lock lines."
+msgstr "Sie haben keine Berechtigung, Zeilen zu sperren."
+
+msgid "Copied!"
+msgstr "Kopiert!"
+
+msgid "Start Room..."
+msgstr "Raum starten..."
+
+msgid "Join Room..."
+msgstr "Beitreten..."
+
+msgid "Collaboration"
+msgstr "Zusammenarbeit"
+
+msgid "Collaboration ended: "
+msgstr "Zusammenarbeit beendet: "
+
+msgid "Collaboration session ended: "
+msgstr "Zusammenarbeitssitzung beendet: "
+
+msgid "Collaboration disconnected: "
+msgstr "Verbindung getrennt: "
+
+msgid "Collaboration Disconnected"
+msgstr "Zusammenarbeit getrennt"
+
+msgid "Collaboration connection interrupted, reconnecting..."
+msgstr "Verbindung unterbrochen, verbinde neu..."
+
+msgid "Collaboration host reconnected."
+msgstr "Host wieder verbunden."
+
+msgid "Lost connection to the collaboration room and automatic reconnection failed.\n\nReason: "
+msgstr "Verbindung zum Raum verloren und automatische Wiederverbindung fehlgeschlagen.\n\nGrund: "
+
+msgid "\n\nYour local subtitles are intact. You can re-host or re-join at any time."
+msgstr "\n\nIhre lokalen Untertitel sind unversehrt. Sie können jederzeit neu starten oder beitreten."

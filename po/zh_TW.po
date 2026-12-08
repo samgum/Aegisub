@@ -8007,3 +8007,95 @@ msgstr "發起房間..."
 
 msgid "Join Room..."
 msgstr "加入房間..."
+
+
+# Real-time Collaboration (multi-language)
+msgid "&Collaboration"
+msgstr "協作(&C)"
+
+msgid "P2P &Voice Channel..."
+msgstr "P2P 語音頻道(&V)..."
+
+msgid "P2P Voice Channel"
+msgstr "P2P 語音頻道"
+
+msgid "Send plain text message to collaborators..."
+msgstr "向協作者傳送純文字訊息..."
+
+msgid "Send Image..."
+msgstr "傳圖片..."
+
+msgid "View Images"
+msgstr "檢視圖片"
+
+msgid "P2P Voice..."
+msgstr "P2P 語音..."
+
+msgid "Shared Collaboration Images (RAM-only)"
+msgstr "房間共享圖片（僅記憶體快取，不存伺服器）"
+
+msgid "Image:"
+msgstr "圖片："
+
+msgid "Select Image to Share (E2EE, Zero Server Storage)"
+msgstr "選擇要分享的圖片（端對端加密，伺服器零留存）"
+
+msgid "Images (*.png;*.jpg;*.jpeg)|*.png;*.jpg;*.jpeg"
+msgstr "圖片檔案 (*.png;*.jpg;*.jpeg)|*.png;*.jpg;*.jpeg"
+
+msgid "Send Image Failed"
+msgstr "傳送圖片失敗"
+
+msgid "Offline - Start or Join a collaboration room from the Collaboration menu."
+msgstr "未連線 — 請從頂部「協作」選單發起或加入協作房間"
+
+msgid "Reconnecting"
+msgstr "重連中"
+
+msgid "new"
+msgstr "則新訊息"
+
+msgid "is speaking..."
+msgstr "正在說話..."
+
+msgid "joined voice"
+msgstr "加入了語音"
+
+msgid "Collab"
+msgstr "協作"
+
+msgid "Collab Image"
+msgstr "協作圖片"
+
+msgid "shared an image"
+msgstr "傳來一張圖片"
+
+msgid "Collaborative bulk edit"
+msgstr "協同批次編輯"
+
+msgid "Collaboration"
+msgstr "即時協作"
+
+msgid "Collaboration ended: "
+msgstr "協作已結束："
+
+msgid "Collaboration session ended: "
+msgstr "協作工作階段已結束："
+
+msgid "Collaboration disconnected: "
+msgstr "協作連線已中斷："
+
+msgid "Collaboration Disconnected"
+msgstr "協作連線已中斷"
+
+msgid "Collaboration connection interrupted, reconnecting..."
+msgstr "協作網路波動，正在自動重連..."
+
+msgid "Collaboration host reconnected."
+msgstr "房主已重新連線。"
+
+msgid "Lost connection to the collaboration room and automatic reconnection failed.\n\nReason: "
+msgstr "與協作房間的連線中斷，且多次自動重連失敗。\n\n原因："
+
+msgid "\n\nYour local subtitles are intact. You can re-host or re-join at any time."
+msgstr "\n\n你本機的字幕內容完好無損，可以隨時重新發起或重新加入房間。"

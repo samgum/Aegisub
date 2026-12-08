@@ -11,14 +11,19 @@
 #include <wx/choice.h>
 #include <wx/clipbrd.h>
 #include <wx/filedlg.h>
+#include <wx/image.h>
 #include <wx/intl.h>
 #include <wx/listctrl.h>
 #include <wx/msgdlg.h>
+#include <wx/mstream.h>
+#include <wx/scrolwin.h>
 #include <wx/sizer.h>
 #include <wx/spinctrl.h>
+#include <wx/statbmp.h>
 #include <wx/statbox.h>
 #include <wx/stattext.h>
 #include <wx/textctrl.h>
+#include <wx/utils.h>
 
 namespace {
 
@@ -273,6 +278,73 @@ public:
 	}
 };
 
+class DialogCollabImages final : public wxDialog {
+	agi::Context *c_;
+	wxChoice *img_choice_;
+	wxStaticText *meta_label_;
+	wxScrolledWindow *scroll_;
+	wxStaticBitmap *bmp_ctrl_;
+
+	void ShowSelected() {
+		auto const& imgs = c_->collab->SharedImages();
+		int idx = img_choice_->GetSelection();
+		if (idx < 0 || static_cast<size_t>(idx) >= imgs.size()) return;
+		auto const& rec = imgs[static_cast<size_t>(idx)];
+		meta_label_->SetLabel(wxString::Format("#%llu  |  %s  |  %dx%d",
+			static_cast<unsigned long long>(rec.id), to_wx(rec.sender_name), rec.width, rec.height));
+		wxMemoryInputStream mis(rec.jpeg_bytes.data(), rec.jpeg_bytes.size());
+		wxImage im;
+		if (im.LoadFile(mis, wxBITMAP_TYPE_JPEG) && im.IsOk()) {
+			int mw = 760, mh = 500;
+			if (im.GetWidth() > mw || im.GetHeight() > mh) {
+				double s = std::min(double(mw) / im.GetWidth(), double(mh) / im.GetHeight());
+				im.Rescale(std::max(1, int(im.GetWidth() * s)), std::max(1, int(im.GetHeight() * s)), wxIMAGE_QUALITY_HIGH);
+			}
+			bmp_ctrl_->SetBitmap(wxBitmap(im));
+			scroll_->FitInside();
+			Layout();
+		}
+	}
+
+public:
+	DialogCollabImages(wxWindow *parent, agi::Context *c)
+	: wxDialog(parent, wxID_ANY, _("Shared Collaboration Images (RAM-only)"), wxDefaultPosition, wxSize(820, 600), wxDEFAULT_DIALOG_STYLE | wxRESIZE_BORDER)
+	, c_(c)
+	{
+		auto *root = new wxBoxSizer(wxVERTICAL);
+		auto *top = new wxBoxSizer(wxHORIZONTAL);
+		top->Add(new wxStaticText(this, wxID_ANY, _("Image:")), 0, wxALIGN_CENTER_VERTICAL | wxRIGHT, 6);
+		wxArrayString items;
+		auto const& imgs = c->collab->SharedImages();
+		for (auto const& rec : imgs) {
+			items.Add(wxString::Format("#%llu - %s (%dx%d)",
+				static_cast<unsigned long long>(rec.id), to_wx(rec.sender_name), rec.width, rec.height));
+		}
+		img_choice_ = new wxChoice(this, wxID_ANY, wxDefaultPosition, wxDefaultSize, items);
+		if (!items.empty()) img_choice_->SetSelection(static_cast<int>(items.size()) - 1);
+		top->Add(img_choice_, 1, wxEXPAND);
+		root->Add(top, 0, wxEXPAND | wxALL, 8);
+
+		meta_label_ = new wxStaticText(this, wxID_ANY, "");
+		root->Add(meta_label_, 0, wxLEFT | wxRIGHT | wxBOTTOM, 6);
+
+		scroll_ = new wxScrolledWindow(this, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxHSCROLL | wxVSCROLL);
+		scroll_->SetScrollRate(10, 10);
+		auto *sb = new wxBoxSizer(wxVERTICAL);
+		bmp_ctrl_ = new wxStaticBitmap(scroll_, wxID_ANY, wxNullBitmap);
+		sb->Add(bmp_ctrl_, 1, wxALIGN_CENTER | wxALL, 8);
+		scroll_->SetSizer(sb);
+		root->Add(scroll_, 1, wxEXPAND | wxLEFT | wxRIGHT | wxBOTTOM, 8);
+
+		root->Add(CreateStdDialogButtonSizer(wxCLOSE), 0, wxEXPAND | wxALL, 6);
+		SetSizer(root);
+		CenterOnParent();
+
+		img_choice_->Bind(wxEVT_CHOICE, [this](wxCommandEvent &) { ShowSelected(); });
+		ShowSelected();
+	}
+};
+
 } // namespace
 
 DialogCollaboration::DialogCollaboration(agi::Context *c)
@@ -365,10 +437,17 @@ DialogCollaboration::DialogCollaboration(agi::Context *c)
 	chat_box->Add(chat_log_, 1, wxEXPAND | wxALL, 4);
 	auto *send_row = new wxBoxSizer(wxHORIZONTAL);
 	chat_input_ = new wxTextCtrl(this, wxID_ANY, "", wxDefaultPosition, wxDefaultSize, wxTE_PROCESS_ENTER);
-	chat_input_->SetHint(_("Send message to collaborators..."));
+	chat_input_->SetMaxLength(4000);
+	chat_input_->SetHint(_("Send plain text message to collaborators..."));
 	auto *send_btn = new wxButton(this, wxID_ANY, _("Send"));
+	send_img_btn_ = new wxButton(this, wxID_ANY, _("Send Image..."));
+	view_img_btn_ = new wxButton(this, wxID_ANY, _("View Images"));
+	voice_btn_ = new wxButton(this, wxID_ANY, _("P2P Voice..."));
 	send_row->Add(chat_input_, 1, wxEXPAND | wxRIGHT, 6);
-	send_row->Add(send_btn, 0);
+	send_row->Add(send_btn, 0, wxRIGHT, 6);
+	send_row->Add(send_img_btn_, 0, wxRIGHT, 6);
+	send_row->Add(view_img_btn_, 0, wxRIGHT, 6);
+	send_row->Add(voice_btn_, 0);
 	chat_box->Add(send_row, 0, wxEXPAND | wxLEFT | wxRIGHT | wxBOTTOM, 4);
 	root->Add(chat_box, 1, wxEXPAND | wxLEFT | wxRIGHT | wxBOTTOM, 6);
 
@@ -476,9 +555,33 @@ DialogCollaboration::DialogCollaboration(agi::Context *c)
 	send_btn->Bind(wxEVT_BUTTON, [do_send](wxCommandEvent &) { do_send(); });
 	chat_input_->Bind(wxEVT_TEXT_ENTER, [do_send](wxCommandEvent &) { do_send(); });
 
+	send_img_btn_->Bind(wxEVT_BUTTON, [this](wxCommandEvent &) {
+		wxFileDialog fd(this, _("Select Image to Share (E2EE, Zero Server Storage)"), "", "",
+			_("Images (*.png;*.jpg;*.jpeg)|*.png;*.jpg;*.jpeg"), wxFD_OPEN | wxFD_FILE_MUST_EXIST);
+		if (fd.ShowModal() != wxID_OK) return;
+		std::string err;
+		if (!c_->collab->SendChatImage(from_wx(fd.GetPath()), err)) {
+			wxMessageBox(to_wx(err), _("Send Image Failed"), wxOK | wxICON_ERROR, this);
+		}
+	});
+	view_img_btn_->Bind(wxEVT_BUTTON, [this](wxCommandEvent &) {
+		if (c_->collab->SharedImages().empty()) return;
+		DialogCollabImages dlg(this, c_);
+		dlg.ShowModal();
+	});
+	voice_btn_->Bind(wxEVT_BUTTON, [this](wxCommandEvent &) {
+		std::string url = c_->collab->GetVoiceRoomUrl();
+		if (!url.empty()) wxLaunchDefaultBrowser(to_wx(url));
+	});
+	Bind(wxEVT_ACTIVATE, [this](wxActivateEvent &evt) {
+		if (evt.GetActive()) c_->collab->ClearUnreadMessages();
+		evt.Skip();
+	});
+
 	// Populate existing chat history
 	for (auto const& cm : c_->collab->ChatHistory())
 		OnChatReceived(cm);
+	c_->collab->ClearUnreadMessages();
 	RefreshAll();
 }
 
@@ -500,11 +603,18 @@ void DialogCollaboration::RefreshAll() {
 	bool active = cc.IsActive();
 	bool is_host = cc.IsHost();
 
-	status_label_->SetLabel(active ? cc.GetStatusBarText() : _("Offline - Start or Join a collaboration room from Tools menu."));
+	status_label_->SetLabel(active ? cc.GetStatusBarText() : _("Offline - Start or Join a collaboration room from the Collaboration menu."));
+	size_t unread = cc.UnreadMessageCount();
+	SetTitle(unread > 0
+		? wxString::Format("[%zu] ", unread) + _("Real-time Collaboration Panel")
+		: _("Real-time Collaboration Panel"));
 	share_link_ctrl_->SetValue(active ? to_wx(cc.GetShareWebLink()) : wxString());
 	copy_web_btn_->Enable(active && !cc.GetShareWebLink().empty());
 	copy_uri_btn_->Enable(active && !cc.GetShareProtocolUri().empty());
 	issue_invite_btn_->Enable(active && is_host);
+	send_img_btn_->Enable(active && cc.State() == ConnectionState::Connected);
+	view_img_btn_->Enable(!cc.SharedImages().empty());
+	voice_btn_->Enable(active && !cc.GetVoiceRoomUrl().empty());
 
 	freeze_cb_->Enable(active && is_host);
 	link_cb_->Enable(active && is_host);

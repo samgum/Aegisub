@@ -22,7 +22,10 @@
 #include <ctime>
 #include <sstream>
 
+#include <wx/image.h>
 #include <wx/intl.h>
+#include <wx/mstream.h>
+#include <wx/msgdlg.h>
 #include <wx/utils.h>
 
 #ifndef COLLAB_DEFAULT_RELAY_URL
@@ -92,11 +95,69 @@ CollabController::CollabController(agi::Context *context)
 : context_(context)
 {
 	commit_conn_ = context_->ass->AddCommitListener(&CollabController::OnLocalAssCommit, this);
+	reconnect_timer_.Bind(wxEVT_TIMER, [this](wxTimerEvent &) { AttemptReconnect(); });
+	presence_timer_.Bind(wxEVT_TIMER, [this](wxTimerEvent &) { FlushPresenceBroadcast(); });
 }
 
 CollabController::~CollabController() {
 	alive_->store(false);
+	reconnect_timer_.Stop();
+	presence_timer_.Stop();
+	intentional_leave_ = true;
 	Leave();
+}
+
+TransportCallbacks CollabController::MakeTransportCallbacks() {
+	auto alive = alive_;
+	TransportCallbacks cbs;
+	cbs.on_connected = [this, alive]() {
+		agi::dispatch::Main().Async([this, alive]() { if (alive->load()) HandleTransportConnected(); });
+	};
+	cbs.on_disconnected = [this, alive](std::string const& reason) {
+		agi::dispatch::Main().Async([this, alive, reason]() { if (alive->load()) HandleTransportDisconnected(reason); });
+	};
+	cbs.on_peer_connected = [this, alive](uint32_t pid) {
+		agi::dispatch::Main().Async([this, alive, pid]() { if (alive->load()) HandleLanPeerConnected(pid); });
+	};
+	cbs.on_peer_disconnected = [this, alive](uint32_t pid) {
+		agi::dispatch::Main().Async([this, alive, pid]() { if (alive->load()) HandleLanPeerDisconnected(pid); });
+	};
+	cbs.on_text = [this, alive](uint32_t pid, std::string const& t) {
+		agi::dispatch::Main().Async([this, alive, pid, t]() { if (alive->load()) HandleTransportText(pid, t); });
+	};
+	cbs.on_binary = [this, alive](uint32_t pid, std::vector<uint8_t> const& b) {
+		agi::dispatch::Main().Async([this, alive, pid, b]() { if (alive->load()) HandleTransportBinary(pid, b); });
+	};
+	cbs.on_error = [this, alive](std::string const& e) {
+		agi::dispatch::Main().Async([this, alive, e]() {
+			if (!alive->load()) return;
+			PushSystemChat("Network error: " + e);
+			NotifyStatusBar(to_wx(e));
+			StateChanged();
+		});
+	};
+	return cbs;
+}
+
+std::string CollabController::SanitizePlainChatText(std::string const& raw, size_t max_bytes) {
+	std::string out;
+	out.reserve(std::min(raw.size(), max_bytes));
+	for (unsigned char c : raw) {
+		if (c == '\r') continue;
+		if (c == '\n' || c == '\t' || c >= 0x20) {
+			if (c == 0x7F) continue;
+			if (out.size() >= max_bytes) break;
+			out.push_back(static_cast<char>(c));
+		}
+	}
+	// Trim trailing incomplete UTF-8 continuation sequence if truncated
+	while (!out.empty() && (static_cast<unsigned char>(out.back()) & 0xC0) == 0x80 && out.size() >= max_bytes - 4) {
+		out.pop_back();
+	}
+	if (!out.empty() && (static_cast<unsigned char>(out.back()) & 0xC0) == 0xC0 && out.size() >= max_bytes - 4) {
+		out.pop_back();
+	}
+	return out;
 }
 
 std::string CollabController::GetDefaultRelayUrl() {
@@ -160,6 +221,7 @@ void CollabController::PushSystemChat(std::string const& text) {
 
 bool CollabController::StartLanHost(std::string const& project_name, uint16_t port, bool enable_discovery, RoomPolicy const& policy, std::string &err_out) {
 	Leave();
+	intentional_leave_ = false;
 	mode_ = SessionMode::LanHost;
 	state_ = ConnectionState::Connecting;
 	project_name_ = project_name.empty() ? context_->subsController->Filename().filename().string() : project_name;
@@ -188,35 +250,7 @@ bool CollabController::StartLanHost(std::string const& project_name, uint16_t po
 	members_[1] = self;
 
 	transport_ = CreateLanHostTransport("", lan_port_);
-	auto alive = alive_;
-	TransportCallbacks cbs;
-	cbs.on_connected = [this, alive]() {
-		agi::dispatch::Main().Async([this, alive]() { if (alive->load()) HandleTransportConnected(); });
-	};
-	cbs.on_disconnected = [this, alive](std::string const& reason) {
-		agi::dispatch::Main().Async([this, alive, reason]() { if (alive->load()) HandleTransportDisconnected(reason); });
-	};
-	cbs.on_peer_connected = [this, alive](uint32_t pid) {
-		agi::dispatch::Main().Async([this, alive, pid]() { if (alive->load()) HandleLanPeerConnected(pid); });
-	};
-	cbs.on_peer_disconnected = [this, alive](uint32_t pid) {
-		agi::dispatch::Main().Async([this, alive, pid]() { if (alive->load()) HandleLanPeerDisconnected(pid); });
-	};
-	cbs.on_text = [this, alive](uint32_t pid, std::string const& t) {
-		agi::dispatch::Main().Async([this, alive, pid, t]() { if (alive->load()) HandleTransportText(pid, t); });
-	};
-	cbs.on_binary = [this, alive](uint32_t pid, std::vector<uint8_t> const& b) {
-		agi::dispatch::Main().Async([this, alive, pid, b]() { if (alive->load()) HandleTransportBinary(pid, b); });
-	};
-	cbs.on_error = [this, alive](std::string const& e) {
-		agi::dispatch::Main().Async([this, alive, e]() {
-			if (!alive->load()) return;
-			PushSystemChat("Network error: " + e);
-			StateChanged();
-		});
-	};
-
-	if (!transport_->Start(std::move(cbs), err_out)) {
+	if (!transport_->Start(MakeTransportCallbacks(), err_out)) {
 		Leave();
 		return false;
 	}
@@ -249,6 +283,7 @@ bool CollabController::StartRelayHost(std::string const& relay_url, std::string 
 		err_out = "No relay server URL configured.";
 		return false;
 	}
+	intentional_leave_ = false;
 	mode_ = SessionMode::RelayHost;
 	state_ = ConnectionState::Connecting;
 	relay_url_ = url;
@@ -272,30 +307,7 @@ bool CollabController::StartRelayHost(std::string const& relay_url, std::string 
 		return false;
 	}
 
-	auto alive = alive_;
-	TransportCallbacks cbs;
-	cbs.on_connected = [this, alive]() {
-		agi::dispatch::Main().Async([this, alive]() { if (alive->load()) HandleTransportConnected(); });
-	};
-	cbs.on_disconnected = [this, alive](std::string const& reason) {
-		agi::dispatch::Main().Async([this, alive, reason]() { if (alive->load()) HandleTransportDisconnected(reason); });
-	};
-	cbs.on_text = [this, alive](uint32_t pid, std::string const& t) {
-		agi::dispatch::Main().Async([this, alive, pid, t]() { if (alive->load()) HandleTransportText(pid, t); });
-	};
-	cbs.on_binary = [this, alive](uint32_t pid, std::vector<uint8_t> const& b) {
-		agi::dispatch::Main().Async([this, alive, pid, b]() { if (alive->load()) HandleTransportBinary(pid, b); });
-	};
-	cbs.on_error = [this, alive](std::string const& e) {
-		agi::dispatch::Main().Async([this, alive, e]() {
-			if (!alive->load()) return;
-			PushSystemChat("Relay error: " + e);
-			NotifyStatusBar(to_wx(e));
-			StateChanged();
-		});
-	};
-
-	if (!transport_->Start(std::move(cbs), err_out)) {
+	if (!transport_->Start(MakeTransportCallbacks(), err_out)) {
 		Leave();
 		return false;
 	}
@@ -311,6 +323,7 @@ bool CollabController::StartRelayHost(std::string const& relay_url, std::string 
 
 bool CollabController::AttachRelayHost(std::string const& relay_url, std::string const& room_code, std::string const& host_secret, Key256 const& room_key, std::string &err_out) {
 	Leave();
+	intentional_leave_ = false;
 	mode_ = SessionMode::RelayHost;
 	state_ = ConnectionState::Connecting;
 	relay_url_ = relay_url.empty() ? GetDefaultRelayUrl() : relay_url;
@@ -332,24 +345,7 @@ bool CollabController::AttachRelayHost(std::string const& relay_url, std::string
 		Leave();
 		return false;
 	}
-	auto alive = alive_;
-	TransportCallbacks cbs;
-	cbs.on_connected = [this, alive]() {
-		agi::dispatch::Main().Async([this, alive]() { if (alive->load()) HandleTransportConnected(); });
-	};
-	cbs.on_disconnected = [this, alive](std::string const& reason) {
-		agi::dispatch::Main().Async([this, alive, reason]() { if (alive->load()) HandleTransportDisconnected(reason); });
-	};
-	cbs.on_text = [this, alive](uint32_t pid, std::string const& t) {
-		agi::dispatch::Main().Async([this, alive, pid, t]() { if (alive->load()) HandleTransportText(pid, t); });
-	};
-	cbs.on_binary = [this, alive](uint32_t pid, std::vector<uint8_t> const& b) {
-		agi::dispatch::Main().Async([this, alive, pid, b]() { if (alive->load()) HandleTransportBinary(pid, b); });
-	};
-	cbs.on_error = [this, alive](std::string const& e) {
-		agi::dispatch::Main().Async([this, alive, e]() { if (alive->load()) PushSystemChat("Relay error: " + e); });
-	};
-	if (!transport_->Start(std::move(cbs), err_out)) {
+	if (!transport_->Start(MakeTransportCallbacks(), err_out)) {
 		Leave();
 		return false;
 	}
@@ -377,6 +373,7 @@ bool CollabController::JoinTarget(std::string const& raw_input, std::string cons
 	}
 
 	Leave();
+	intentional_leave_ = false;
 	nickname_ = nickname.empty() ? (!parsed.nickname.empty() ? parsed.nickname : GetDefaultNickname()) : nickname;
 	if (!IsValidCollabNickname(nickname_, &err_out)) {
 		Leave();
@@ -389,6 +386,8 @@ bool CollabController::JoinTarget(std::string const& raw_input, std::string cons
 
 	if (parsed.mode == ParsedSyncTarget::Mode::DirectWS) {
 		mode_ = SessionMode::LanPeer;
+		lan_host_ = parsed.host;
+		lan_port_ = parsed.port;
 		room_code_ = parsed.host + ":" + std::to_string(parsed.port);
 		if (parsed.room_key) {
 			room_key_ = *parsed.room_key;
@@ -419,30 +418,7 @@ bool CollabController::JoinTarget(std::string const& raw_input, std::string cons
 		return false;
 	}
 
-	auto alive = alive_;
-	TransportCallbacks cbs;
-	cbs.on_connected = [this, alive]() {
-		agi::dispatch::Main().Async([this, alive]() { if (alive->load()) HandleTransportConnected(); });
-	};
-	cbs.on_disconnected = [this, alive](std::string const& reason) {
-		agi::dispatch::Main().Async([this, alive, reason]() { if (alive->load()) HandleTransportDisconnected(reason); });
-	};
-	cbs.on_text = [this, alive](uint32_t pid, std::string const& t) {
-		agi::dispatch::Main().Async([this, alive, pid, t]() { if (alive->load()) HandleTransportText(pid, t); });
-	};
-	cbs.on_binary = [this, alive](uint32_t pid, std::vector<uint8_t> const& b) {
-		agi::dispatch::Main().Async([this, alive, pid, b]() { if (alive->load()) HandleTransportBinary(pid, b); });
-	};
-	cbs.on_error = [this, alive](std::string const& e) {
-		agi::dispatch::Main().Async([this, alive, e]() {
-			if (!alive->load()) return;
-			PushSystemChat("Connection error: " + e);
-			NotifyStatusBar(to_wx(e));
-			StateChanged();
-		});
-	};
-
-	if (!transport_->Start(std::move(cbs), err_out)) {
+	if (!transport_->Start(MakeTransportCallbacks(), err_out)) {
 		Leave();
 		return false;
 	}
@@ -461,6 +437,12 @@ bool CollabController::HandleSyncUri(std::string const& uri, std::string &err_ou
 }
 
 void CollabController::Leave(std::string const& reason) {
+	intentional_leave_ = true;
+	reconnect_timer_.Stop();
+	presence_timer_.Stop();
+	reconnect_attempts_ = 0;
+	presence_dirty_ = false;
+
 	if (lan_discovery_) {
 		lan_discovery_->Stop();
 		lan_discovery_.reset();
@@ -485,11 +467,18 @@ void CollabController::Leave(std::string const& reason) {
 	host_secret_.clear();
 	pending_invite_code_.clear();
 	pending_join_pass_.clear();
+	peer_reconnect_token_.clear();
+	lan_host_.clear();
 	members_.clear();
 	line_locks_.clear();
 	rev_history_.clear();
 	edit_history_.clear();
 	issued_invites_.clear();
+	shared_images_.clear();
+	voice_speakers_.clear();
+	unread_messages_ = 0;
+	last_sent_presence_uid_ = 0;
+	last_sent_presence_video_ms_ = -2;
 	local_undo_.Clear();
 
 	if (was_active) {
@@ -497,6 +486,28 @@ void CollabController::Leave(std::string const& reason) {
 		StateChanged();
 		PresenceChanged();
 	}
+}
+
+std::string CollabController::GetVoiceRoomUrl() const {
+	if (mode_ != SessionMode::RelayHost && mode_ != SessionMode::RelayPeer) return {};
+	std::string origin = RelayHttpOrigin();
+	if (origin.empty() || room_code_.empty()) return {};
+	std::string url = origin + "/voice/" + UrlEncode(room_code_);
+	if (!nickname_.empty())
+		url += "?nick=" + UrlEncode(nickname_);
+	return url;
+}
+
+void CollabController::ClearUnreadMessages() {
+	if (unread_messages_ != 0) {
+		unread_messages_ = 0;
+		StateChanged();
+	}
+}
+
+std::string CollabController::ActiveVoiceSpeaker() const {
+	if (voice_speakers_.empty()) return {};
+	return voice_speakers_.begin()->second;
 }
 
 std::string CollabController::GetShareWebLink() const {
@@ -534,10 +545,21 @@ std::string CollabController::GetLanAddress() const {
 wxString CollabController::GetStatusBarText() const {
 	if (!IsActive()) return wxString();
 	wxString mode_str = (mode_ == SessionMode::LanHost || mode_ == SessionMode::LanPeer) ? _("LAN") : _("Relay");
-	wxString state_str = state_ == ConnectionState::Connected ? wxString::FromUTF8("\xE2\x97\x8F ") : wxString::FromUTF8("\xE2\x97\x8B ");
-	return state_str + mode_str + " | " + to_wx(room_code_) +
+	wxString state_str;
+	if (state_ == ConnectionState::Connected)
+		state_str = wxString::FromUTF8("\xE2\x97\x8F ");
+	else if (state_ == ConnectionState::Reconnecting)
+		state_str = wxString::FromUTF8("\xE2\x9F\xB3 ") + _("Reconnecting") + " ";
+	else
+		state_str = wxString::FromUTF8("\xE2\x97\x8B ");
+	wxString txt = state_str + mode_str + " | " + to_wx(room_code_) +
 	       wxString::Format(" | %zu ", members_.size()) + _("online") +
 	       " | " + to_wx(RoleToString(SelfRole()));
+	if (unread_messages_ > 0)
+		txt += wxString::Format(" | [%zu ", unread_messages_) + _("new") + "]";
+	if (std::string spk = ActiveVoiceSpeaker(); !spk.empty())
+		txt += wxString::FromUTF8(" | \xF0\x9F\x8E\xA4 ") + to_wx(spk);
+	return txt;
 }
 
 Role CollabController::SelfRole() const {
@@ -579,6 +601,9 @@ std::vector<CollabMember> CollabController::Members() const {
 }
 
 void CollabController::HandleTransportConnected() {
+	reconnect_timer_.Stop();
+	reconnect_attempts_ = 0;
+
 	if (mode_ == SessionMode::RelayHost) {
 		json::Object msg;
 		if (!host_secret_.empty() && !room_code_.empty()) {
@@ -598,14 +623,18 @@ void CollabController::HandleTransportConnected() {
 	} else if (mode_ == SessionMode::RelayPeer) {
 		json::Object msg;
 		msg["nickname"] = nickname_;
-		if (!pending_join_pass_.empty())
-			msg["join_pass"] = pending_join_pass_;
-		if (!pending_invite_code_.empty()) {
+		if (!peer_reconnect_token_.empty() && !room_code_.empty()) {
+			msg["t"] = "reconnect_peer";
+			msg["room_code"] = room_code_;
+			msg["reconnect_token"] = peer_reconnect_token_;
+		} else if (!pending_invite_code_.empty()) {
 			msg["t"] = "redeem_invite";
 			msg["invite_code_hash"] = InviteCodeIndexHash(pending_invite_code_);
 		} else {
 			msg["t"] = "join_room";
 			msg["room_code"] = room_code_;
+			if (!pending_join_pass_.empty())
+				msg["join_pass"] = pending_join_pass_;
 		}
 		SendControlJson(0, msg);
 	} else if (mode_ == SessionMode::LanPeer) {
@@ -621,8 +650,63 @@ void CollabController::HandleTransportConnected() {
 }
 
 void CollabController::HandleTransportDisconnected(std::string const& reason) {
-	if (!IsActive()) return;
-	Leave(reason);
+	if (!IsActive() || intentional_leave_) return;
+	if (mode_ == SessionMode::LanHost) {
+		Leave(reason);
+		return;
+	}
+	ScheduleReconnect(reason);
+}
+
+void CollabController::ScheduleReconnect(std::string const& reason) {
+	static constexpr int kMaxAttempts = 15;
+	if (reconnect_attempts_ >= kMaxAttempts) {
+		std::string full_msg = "Collaboration disconnected after retries: " + reason;
+		Leave(full_msg);
+		NotifyStatusBar(_("Collaboration disconnected: ") + to_wx(reason));
+		if (context_ && context_->parent) {
+			wxMessageBox(
+				_("Lost connection to the collaboration room and automatic reconnection failed.\n\nReason: ") +
+				to_wx(reason) +
+				_("\n\nYour local subtitles are intact. You can re-host or re-join at any time."),
+				_("Collaboration Disconnected"), wxOK | wxICON_WARNING, context_->parent);
+		}
+		return;
+	}
+
+	++reconnect_attempts_;
+	state_ = ConnectionState::Reconnecting;
+	int delay_ms = std::min(5000, 1000 * reconnect_attempts_);
+	PushSystemChat("Connection interrupted (" + reason + "). Reconnecting in " +
+		std::to_string(delay_ms / 1000) + "s (attempt " + std::to_string(reconnect_attempts_) + "/" + std::to_string(kMaxAttempts) + ")...");
+	NotifyStatusBar(_("Collaboration connection interrupted, reconnecting..."));
+	StateChanged();
+	reconnect_timer_.StartOnce(delay_ms);
+}
+
+void CollabController::AttemptReconnect() {
+	if (!IsActive() || intentional_leave_ || state_ != ConnectionState::Reconnecting) return;
+	if (transport_) {
+		transport_->Stop();
+		transport_.reset();
+	}
+
+	std::string err;
+	if (mode_ == SessionMode::LanPeer) {
+		if (lan_host_.empty()) {
+			Leave("Missing LAN host address");
+			return;
+		}
+		transport_ = CreateDirectWsClientTransport(lan_host_, lan_port_, "/");
+	} else if (mode_ == SessionMode::RelayHost) {
+		transport_ = CreateRelayClientTransport(relay_url_, relay_access_token_);
+	} else if (mode_ == SessionMode::RelayPeer) {
+		transport_ = CreateRelayClientTransport(relay_url_);
+	}
+
+	if (!transport_ || !transport_->Start(MakeTransportCallbacks(), err)) {
+		ScheduleReconnect(err.empty() ? "transport start failed" : err);
+	}
 }
 
 void CollabController::HandleLanPeerConnected(uint32_t peer_id) {
@@ -664,23 +748,39 @@ void CollabController::HandleControlJson(uint32_t from_peer, json::Object const&
 	if (t == "pong") return;
 
 	if (t == "error") {
+		std::string code = jstr(msg, "code");
 		std::string m = jstr(msg, "message");
-		PushSystemChat("Server error [" + jstr(msg, "code") + "]: " + m);
+		PushSystemChat("Server error [" + code + "]: " + m);
 		NotifyStatusBar(to_wx(m));
-		if (jstr(msg, "code") == "AUTH_REQUIRED" || jstr(msg, "code") == "ROOM_NOT_FOUND" ||
-		    jstr(msg, "code") == "INVITE_UNAVAILABLE" || jstr(msg, "code") == "LINK_DISABLED") {
+		if (code == "RECONNECT_DENIED" && mode_ == SessionMode::RelayPeer && !room_code_.empty()) {
+			peer_reconnect_token_.clear();
+			json::Object retry;
+			retry["t"] = "join_room";
+			retry["room_code"] = room_code_;
+			retry["nickname"] = nickname_;
+			SendControlJson(0, retry);
+			return;
+		}
+		if (code == "AUTH_REQUIRED" || code == "ROOM_NOT_FOUND" ||
+		    code == "INVITE_UNAVAILABLE" || code == "LINK_DISABLED" ||
+		    code == "BANNED" || code == "UNAUTHORIZED") {
 			Leave(m);
+			if (context_ && context_->parent) {
+				wxMessageBox(_("Collaboration ended: ") + to_wx(m), _("Collaboration"), wxOK | wxICON_WARNING, context_->parent);
+			}
 		}
 		return;
 	}
 
 	if (t == "room_created" || t == "host_attached") {
+		bool was_reattach = (t == "host_attached" && !members_.empty());
 		room_code_ = jstr(msg, "room_code");
 		if (std::string hs = jstr(msg, "host_secret"); !hs.empty())
 			host_secret_ = hs;
 		self_peer_id_ = static_cast<uint32_t>(jint(msg, "peer_id", 1));
 		host_peer_id_ = self_peer_id_;
 		state_ = ConnectionState::Connected;
+		reconnect_attempts_ = 0;
 
 		CollabMember self;
 		self.peer_id = self_peer_id_;
@@ -692,7 +792,59 @@ void CollabController::HandleControlJson(uint32_t from_peer, json::Object const&
 		self.is_host = true;
 		members_[self_peer_id_] = self;
 
-		PushSystemChat("Relay room ready: " + room_code_);
+		PushSystemChat(was_reattach ? ("Reconnected as Host to room " + room_code_) : ("Relay room ready: " + room_code_));
+		if (was_reattach) {
+			BroadcastRoomState();
+			BroadcastFullSnapshot();
+		}
+		StateChanged();
+		return;
+	}
+
+	if (t == "host_reconnected" && !IsHost()) {
+		uint32_t new_host = static_cast<uint32_t>(jint(msg, "host_peer_id", host_peer_id_));
+		if (new_host != 0) host_peer_id_ = new_host;
+		PushSystemChat("Host reconnected to room.");
+		NotifyStatusBar(_("Collaboration host reconnected."));
+		// Re-announce hello so host syncs any missed changes cleanly
+		json::Object hello;
+		hello["t"] = "hello";
+		hello["nickname"] = nickname_;
+		hello["role"] = RoleToString(SelfRole());
+		hello["perm_mask"] = int64_t(SelfPermMask());
+		SendAppMessage(host_peer_id_, hello, false, false);
+		StateChanged();
+		return;
+	}
+
+	if (t == "voice_state") {
+		uint32_t vpid = static_cast<uint32_t>(jint(msg, "peer_id"));
+		std::string vnick = SanitizePlainChatText(jstr(msg, "nickname"), 64);
+		bool speaking = jbool(msg, "speaking", false);
+		if (vpid != 0) {
+			if (speaking && !vnick.empty()) {
+				voice_speakers_[vpid] = vnick;
+				NotifyStatusBar(wxString::FromUTF8("\xF0\x9F\x8E\xA4 ") + to_wx(vnick) + " " + _("is speaking..."));
+			} else {
+				voice_speakers_.erase(vpid);
+			}
+			StateChanged();
+		}
+		return;
+	}
+
+	if (t == "voice_peer_joined") {
+		std::string vnick = SanitizePlainChatText(jstr(msg, "nickname"), 64);
+		if (!vnick.empty()) {
+			PushSystemChat(vnick + " joined P2P voice channel.");
+			NotifyStatusBar(wxString::FromUTF8("\xF0\x9F\x8E\xA4 ") + to_wx(vnick) + " " + _("joined voice"));
+		}
+		return;
+	}
+
+	if (t == "voice_peer_left") {
+		uint32_t vpid = static_cast<uint32_t>(jint(msg, "peer_id"));
+		voice_speakers_.erase(vpid);
 		StateChanged();
 		return;
 	}
@@ -779,7 +931,11 @@ void CollabController::HandleControlJson(uint32_t from_peer, json::Object const&
 	}
 
 	if (t == "kicked" || t == "room_closed") {
-		Leave(jstr(msg, "message"));
+		std::string why = jstr(msg, "message");
+		Leave(why);
+		if (context_ && context_->parent && !why.empty()) {
+			wxMessageBox(_("Collaboration session ended: ") + to_wx(why), _("Collaboration"), wxOK | wxICON_INFORMATION, context_->parent);
+		}
 		return;
 	}
 
@@ -1010,32 +1166,13 @@ void CollabController::HandleEncryptedAppMessage(uint32_t from_peer, json::Objec
 		return;
 	}
 
+	if (t == "resync_req" && IsHost()) {
+		SendFullSnapshotTo(from_peer);
+		return;
+	}
+
 	if (t == "snapshot_full" && !IsHost()) {
-		rev_ = static_cast<uint64_t>(jint(msg, "rev", 1));
-		project_name_ = jstr(msg, "project_name");
-		if (auto it = msg.find("doc"); it != msg.end()) {
-			auto incoming = DeserializeShadow(static_cast<json::Object const&>(it->second));
-			applying_remote_ = true;
-			{
-				// Keep old AssDialogue/AssStyle alive until AFTER Commit & SelectionController update
-				AssFile keep_alive;
-				ApplyFullSnapshotToAssFile(*context_->ass, shadow_, incoming, &keep_alive);
-				context_->ass->Commit("", AssFile::COMMIT_NEW);
-				if (context_->selectionController) {
-					if (!context_->ass->Events.empty()) {
-						AssDialogue *first = &context_->ass->Events.front();
-						context_->selectionController->SetSelectionAndActive({first}, first);
-					} else {
-						context_->selectionController->SetSelectionAndActive({}, nullptr);
-					}
-				}
-			}
-			applying_remote_ = false;
-			document_synced_ = true;
-			local_undo_.Clear();
-		}
-		StateChanged();
-		PresenceChanged();
+		ApplyIncomingSnapshot(msg);
 		return;
 	}
 
@@ -1125,6 +1262,7 @@ void CollabController::HandleEncryptedAppMessage(uint32_t from_peer, json::Objec
 	if (t == "op_commit" && !IsHost()) {
 		uint64_t incoming_rev = static_cast<uint64_t>(jint(msg, "rev"));
 		uint32_t author = static_cast<uint32_t>(jint(msg, "author_id"));
+		bool rev_gap = (rev_ > 0 && incoming_rev > rev_ + 1);
 		rev_ = incoming_rev;
 		if (author != self_peer_id_) {
 			if (auto it = msg.find("ops"); it != msg.end()) {
@@ -1133,6 +1271,10 @@ void CollabController::HandleEncryptedAppMessage(uint32_t from_peer, json::Objec
 				ApplyRemoteOpsToContext(ops);
 				RecordEditHistory(incoming_rev, author, before, ops);
 			}
+		}
+		std::string expected_hash = jstr(msg, "hash");
+		if (rev_gap || (!expected_hash.empty() && ComputeDocumentHash(shadow_) != expected_hash)) {
+			RequestResyncFromHost();
 		}
 		return;
 	}
@@ -1202,8 +1344,9 @@ void CollabController::HandleEncryptedAppMessage(uint32_t from_peer, json::Objec
 	if (t == "chat") {
 		ChatMessage cm;
 		cm.sender_peer_id = static_cast<uint32_t>(jint(msg, "peer_id", from_peer));
-		cm.sender_name = jstr(msg, "name");
-		cm.text = jstr(msg, "text");
+		cm.sender_name = SanitizePlainChatText(jstr(msg, "name"), 64);
+		cm.text = SanitizePlainChatText(jstr(msg, "text"), 4000);
+		if (cm.text.empty()) return;
 		cm.timestamp = jint(msg, "ts", static_cast<int64_t>(std::time(nullptr)));
 		if (cm.sender_name.empty()) {
 			if (auto it = members_.find(cm.sender_peer_id); it != members_.end())
@@ -1216,6 +1359,69 @@ void CollabController::HandleEncryptedAppMessage(uint32_t from_peer, json::Objec
 				if (kv.first != self_peer_id_ && kv.first != from_peer)
 					SendAppMessage(kv.first, msg, false, false);
 			}
+		}
+		if (cm.sender_peer_id != self_peer_id_) {
+			++unread_messages_;
+			std::string preview = cm.text.size() > 60 ? (cm.text.substr(0, 60) + "...") : cm.text;
+			for (char &ch : preview) if (ch == '\n' || ch == '\t') ch = ' ';
+			NotifyStatusBar("[" + _("Collab") + "] " + to_wx(cm.sender_name) + ": " + to_wx(preview));
+			StateChanged();
+		}
+		ChatReceived(cm);
+		return;
+	}
+
+	if (t == "chat_img") {
+		uint32_t spid = static_cast<uint32_t>(jint(msg, "peer_id", from_peer));
+		std::string sname = SanitizePlainChatText(jstr(msg, "name"), 64);
+		if (sname.empty()) {
+			if (auto it = members_.find(spid); it != members_.end())
+				sname = it->second.nickname;
+		}
+		std::string b64 = jstr(msg, "b64");
+		if (b64.empty() || b64.size() > 650000) return;
+		auto raw = Base64UrlDecode(b64);
+		if (!raw || raw->empty() || raw->size() > 450 * 1024) return;
+
+		// Validate strictly as an image (never execute anything!)
+		wxMemoryInputStream mis(raw->data(), raw->size());
+		wxImage check;
+		if (!check.LoadFile(mis, wxBITMAP_TYPE_JPEG) || !check.IsOk())
+			return;
+
+		ChatImageRecord rec;
+		rec.id = next_image_id_++;
+		rec.sender_peer_id = spid;
+		rec.sender_name = sname;
+		rec.width = check.GetWidth();
+		rec.height = check.GetHeight();
+		rec.timestamp = jint(msg, "ts", static_cast<int64_t>(std::time(nullptr)));
+		rec.jpeg_bytes = std::move(*raw);
+		shared_images_.push_back(std::move(rec));
+		while (shared_images_.size() > 20)
+			shared_images_.pop_front();
+
+		ChatMessage cm;
+		cm.sender_peer_id = spid;
+		cm.sender_name = sname;
+		cm.timestamp = shared_images_.back().timestamp;
+		cm.image_id = shared_images_.back().id;
+		cm.text = "[Image #" + std::to_string(cm.image_id) + " (" +
+			std::to_string(shared_images_.back().width) + "x" +
+			std::to_string(shared_images_.back().height) + ") - click View Images]";
+		chat_history_.push_back(cm);
+		if (chat_history_.size() > 200) chat_history_.erase(chat_history_.begin());
+
+		if (mode_ == SessionMode::LanHost && from_peer != self_peer_id_) {
+			for (auto const& kv : members_) {
+				if (kv.first != self_peer_id_ && kv.first != from_peer)
+					SendAppMessage(kv.first, msg, false, false);
+			}
+		}
+		if (spid != self_peer_id_) {
+			++unread_messages_;
+			NotifyStatusBar("[" + _("Collab Image") + "] " + to_wx(sname) + " " + _("shared an image"));
+			StateChanged();
 		}
 		ChatReceived(cm);
 		return;
@@ -1319,6 +1525,33 @@ void CollabController::OnLocalAssCommit(int type, const AssDialogue *single_line
 	if (!IsActive() || applying_remote_ || !document_synced_) return;
 
 	EnsureSyncUids(*context_->ass, self_peer_id_ ? self_peer_id_ : 1, local_uid_seq_);
+
+	// When Host opens a brand new subtitle file (COMMIT_NEW), immediately sync atomically
+	// via a compressed full snapshot so every peer gets bit-exact Info, Styles, Extradata & Events.
+	if (IsHost() && type == AssFile::COMMIT_NEW) {
+		if (context_->subsController) {
+			std::string fname = context_->subsController->Filename().filename().string();
+			if (!fname.empty()) project_name_ = fname;
+		}
+		shadow_ = CaptureShadow(*context_->ass);
+		++rev_;
+		local_undo_.Clear();
+
+		CollabEditRecord rec;
+		rec.rev = rev_;
+		rec.author_peer_id = self_peer_id_;
+		rec.author_name = nickname_;
+		rec.change_type = "New File";
+		rec.after_preview = project_name_.empty() ? (std::to_string(shadow_.line_order.size()) + " lines") : project_name_;
+		rec.timestamp = static_cast<int64_t>(std::time(nullptr));
+		edit_history_.push_back(std::move(rec));
+		if (edit_history_.size() > 2000) edit_history_.erase(edit_history_.begin());
+
+		BroadcastFullSnapshot("Host switched subtitle file: " + (project_name_.empty() ? std::string("Untitled") : project_name_));
+		StateChanged();
+		return;
+	}
+
 	auto ops = DiffAssFile(shadow_, *context_->ass, type, single_line);
 	if (ops.empty()) return;
 
@@ -1333,6 +1566,20 @@ void CollabController::OnLocalAssCommit(int type, const AssDialogue *single_line
 		return;
 	}
 
+	// For massive Host batch edits (large paste, full-file time shift, bulk layer changes > 120 ops),
+	// broadcast one atomic zlib-compressed full snapshot instead of hundreds of individual JSON diff ops.
+	if (IsHost() && ops.size() > 120) {
+		auto inv = ComputeInverseOps(shadow_, ops);
+		SyncShadowState before = shadow_;
+		shadow_ = CaptureShadow(*context_->ass);
+		++rev_;
+		if (!inv.empty())
+			local_undo_.Push(_("Collaborative bulk edit"), inv, ops);
+		RecordEditHistory(rev_, self_peer_id_, before, ops);
+		BroadcastFullSnapshot();
+		return;
+	}
+
 	auto inv = ComputeInverseOps(shadow_, ops);
 	SyncShadowState before = shadow_;
 	shadow_ = CaptureShadow(*context_->ass);
@@ -1341,20 +1588,43 @@ void CollabController::OnLocalAssCommit(int type, const AssDialogue *single_line
 }
 
 void CollabController::RecordEditHistory(uint64_t rev, uint32_t author_peer_id, SyncShadowState const& before_shadow, std::vector<SyncOp> const& ops) {
+	if (ops.empty()) return;
 	std::string author_name = "Peer #" + std::to_string(author_peer_id);
 	if (auto it = members_.find(author_peer_id); it != members_.end())
 		author_name = it->second.nickname;
 
-	auto find_row = [this](uint64_t uid) -> int {
-		for (auto const& d : context_->ass->Events)
-			if (d.SyncUid == uid) return d.Row;
-		return -1;
+	int64_t now = static_cast<int64_t>(std::time(nullptr));
+
+	// Summarize large batch edits into a single history entry to keep the UI instant
+	if (ops.size() > 40) {
+		CollabEditRecord rec;
+		rec.rev = rev;
+		rec.author_peer_id = author_peer_id;
+		rec.author_name = author_name;
+		rec.row_index = -1;
+		rec.timestamp = now;
+		rec.change_type = "Batch";
+		rec.after_preview = std::to_string(ops.size()) + " changes";
+		edit_history_.push_back(std::move(rec));
+		if (edit_history_.size() > 2000) edit_history_.erase(edit_history_.begin());
+		StateChanged();
+		return;
+	}
+
+	// Build O(N) uid -> row lookup once instead of O(N^2) linear scan per op
+	std::unordered_map<uint64_t, int> row_by_uid;
+	row_by_uid.reserve(context_->ass->Events.size());
+	for (auto const& d : context_->ass->Events)
+		row_by_uid[d.SyncUid] = d.Row;
+
+	auto find_row = [&row_by_uid](uint64_t uid) -> int {
+		auto it = row_by_uid.find(uid);
+		return it != row_by_uid.end() ? it->second : -1;
 	};
 	auto clip = [](std::string const& s) -> std::string {
 		return s.size() <= 80 ? s : (s.substr(0, 80) + "...");
 	};
 
-	int64_t now = static_cast<int64_t>(std::time(nullptr));
 	for (auto const& op : ops) {
 		CollabEditRecord rec;
 		rec.rev = rev;
@@ -1563,6 +1833,71 @@ void CollabController::SendFullSnapshotTo(uint32_t target_peer) {
 	msg["project_name"] = project_name_;
 	msg["doc"] = SerializeShadow(shadow_);
 	SendAppMessage(target_peer, msg, false, false);
+}
+
+void CollabController::BroadcastFullSnapshot(std::string const& note) {
+	if (!IsHost()) return;
+	json::Object msg;
+	msg["t"] = "snapshot_full";
+	msg["rev"] = int64_t(rev_);
+	msg["project_name"] = project_name_;
+	if (!note.empty()) msg["note"] = note;
+	msg["doc"] = SerializeShadow(shadow_);
+	SendAppMessage(0, msg, true, true);
+}
+
+void CollabController::ApplyIncomingSnapshot(json::Object const& msg) {
+	rev_ = static_cast<uint64_t>(jint(msg, "rev", 1));
+	project_name_ = jstr(msg, "project_name");
+	std::string note = jstr(msg, "note");
+	if (auto it = msg.find("doc"); it != msg.end()) {
+		auto incoming = DeserializeShadow(static_cast<json::Object const&>(it->second));
+		uint64_t prev_active_uid = 0;
+		if (context_->selectionController) {
+			if (auto *al = context_->selectionController->GetActiveLine())
+				prev_active_uid = al->SyncUid;
+		}
+		applying_remote_ = true;
+		{
+			// Keep old AssDialogue/AssStyle alive until AFTER Commit & SelectionController update
+			AssFile keep_alive;
+			ApplyFullSnapshotToAssFile(*context_->ass, shadow_, incoming, &keep_alive);
+			context_->ass->Commit("", AssFile::COMMIT_NEW);
+			if (context_->selectionController) {
+				AssDialogue *target = nullptr;
+				if (prev_active_uid != 0) {
+					for (auto &d : context_->ass->Events) {
+						if (d.SyncUid == prev_active_uid) { target = &d; break; }
+					}
+				}
+				if (!target && !context_->ass->Events.empty())
+					target = &context_->ass->Events.front();
+				if (target)
+					context_->selectionController->SetSelectionAndActive({target}, target);
+				else
+					context_->selectionController->SetSelectionAndActive({}, nullptr);
+			}
+		}
+		applying_remote_ = false;
+		document_synced_ = true;
+		local_undo_.Clear();
+	}
+	if (!note.empty()) {
+		PushSystemChat(note);
+		NotifyStatusBar(to_wx(note));
+	}
+	StateChanged();
+	PresenceChanged();
+}
+
+void CollabController::RequestResyncFromHost() {
+	if (IsHost() || !IsActive() || state_ != ConnectionState::Connected) return;
+	auto now = std::chrono::steady_clock::now();
+	if (now - last_resync_req_ < std::chrono::seconds(2)) return;
+	last_resync_req_ = now;
+	json::Object req;
+	req["t"] = "resync_req";
+	SendAppMessage(host_peer_id_, req, false, false);
 }
 
 void CollabController::BroadcastRoomState() {
@@ -1874,11 +2209,14 @@ void CollabController::SetFollowPeer(uint32_t peer_id) {
 }
 
 void CollabController::SendChat(std::string const& text) {
-	if (!IsActive() || text.empty()) return;
+	if (!IsActive() || state_ != ConnectionState::Connected) return;
+	std::string clean = SanitizePlainChatText(text, 4000);
+	if (clean.empty()) return;
+
 	ChatMessage cm;
 	cm.sender_peer_id = self_peer_id_;
 	cm.sender_name = nickname_;
-	cm.text = text;
+	cm.text = clean;
 	cm.timestamp = static_cast<int64_t>(std::time(nullptr));
 	chat_history_.push_back(cm);
 	if (chat_history_.size() > 200) chat_history_.erase(chat_history_.begin());
@@ -1888,16 +2226,125 @@ void CollabController::SendChat(std::string const& text) {
 	msg["t"] = "chat";
 	msg["peer_id"] = int64_t(self_peer_id_);
 	msg["name"] = nickname_;
-	msg["text"] = text;
+	msg["text"] = clean;
 	msg["ts"] = cm.timestamp;
 	SendAppMessage(IsHost() ? 0 : host_peer_id_, msg, mode_ != SessionMode::LanPeer, true);
 }
 
+bool CollabController::SendChatImage(std::string const& file_path, std::string &err_out) {
+	if (!IsActive() || state_ != ConnectionState::Connected) {
+		err_out = "Not connected to a collaboration room.";
+		return false;
+	}
+	wxImage img;
+	if (!img.LoadFile(to_wx(file_path)) || !img.IsOk()) {
+		err_out = "Failed to decode image file (supported: PNG / JPEG).";
+		return false;
+	}
+	int w = img.GetWidth();
+	int h = img.GetHeight();
+	static constexpr int kMaxDim = 1280;
+	if (w > kMaxDim || h > kMaxDim) {
+		double scale = std::min(double(kMaxDim) / double(w), double(kMaxDim) / double(h));
+		w = std::max(1, static_cast<int>(w * scale));
+		h = std::max(1, static_cast<int>(h * scale));
+		img.Rescale(w, h, wxIMAGE_QUALITY_HIGH);
+	}
+
+	// Re-encode strictly as JPEG in memory (strips metadata / polyglots; zero server disk storage!)
+	auto encode_jpeg = [&](int quality, std::vector<uint8_t> &out) -> bool {
+		img.SetOption(wxIMAGE_OPTION_QUALITY, quality);
+		wxMemoryOutputStream mos;
+		if (!img.SaveFile(mos, wxBITMAP_TYPE_JPEG)) return false;
+		size_t sz = mos.GetSize();
+		if (sz == 0) return false;
+		out.resize(sz);
+		mos.CopyTo(out.data(), sz);
+		return true;
+	};
+
+	std::vector<uint8_t> jpeg;
+	if (!encode_jpeg(75, jpeg)) {
+		err_out = "Failed to encode image as JPEG.";
+		return false;
+	}
+	if (jpeg.size() > 350 * 1024) {
+		encode_jpeg(55, jpeg);
+	}
+	if (jpeg.size() > 380 * 1024) {
+		int sw = std::max(1, w * 2 / 3);
+		int sh = std::max(1, h * 2 / 3);
+		img.Rescale(sw, sh, wxIMAGE_QUALITY_HIGH);
+		w = sw; h = sh;
+		encode_jpeg(55, jpeg);
+	}
+	if (jpeg.size() > 420 * 1024) {
+		err_out = "Image is still too large after compression (limit ~400 KB).";
+		return false;
+	}
+
+	int64_t ts = static_cast<int64_t>(std::time(nullptr));
+	std::string b64 = Base64UrlEncode(jpeg.data(), jpeg.size());
+
+	ChatImageRecord rec;
+	rec.id = next_image_id_++;
+	rec.sender_peer_id = self_peer_id_;
+	rec.sender_name = nickname_;
+	rec.width = w;
+	rec.height = h;
+	rec.timestamp = ts;
+	rec.jpeg_bytes = std::move(jpeg);
+	shared_images_.push_back(std::move(rec));
+	while (shared_images_.size() > 20)
+		shared_images_.pop_front();
+
+	ChatMessage cm;
+	cm.sender_peer_id = self_peer_id_;
+	cm.sender_name = nickname_;
+	cm.timestamp = ts;
+	cm.image_id = shared_images_.back().id;
+	cm.text = "[Image #" + std::to_string(cm.image_id) + " (" + std::to_string(w) + "x" + std::to_string(h) + ") - click View Images]";
+	chat_history_.push_back(cm);
+	if (chat_history_.size() > 200) chat_history_.erase(chat_history_.begin());
+	ChatReceived(cm);
+
+	json::Object msg;
+	msg["t"] = "chat_img";
+	msg["peer_id"] = int64_t(self_peer_id_);
+	msg["name"] = nickname_;
+	msg["w"] = int64_t(w);
+	msg["h"] = int64_t(h);
+	msg["ts"] = ts;
+	msg["b64"] = std::move(b64);
+	SendAppMessage(IsHost() ? 0 : host_peer_id_, msg, mode_ != SessionMode::LanPeer, true);
+	return true;
+}
+
 void CollabController::OnLocalActiveLineChanged(AssDialogue *) {
-	BroadcastPresence();
+	SchedulePresenceBroadcast();
 }
 
 void CollabController::OnLocalVideoSeek(int) {
+	SchedulePresenceBroadcast();
+}
+
+void CollabController::SchedulePresenceBroadcast() {
+	if (!IsActive() || state_ != ConnectionState::Connected) return;
+	auto now = std::chrono::steady_clock::now();
+	auto elapsed_ms = std::chrono::duration_cast<std::chrono::milliseconds>(now - last_presence_sent_).count();
+	if (elapsed_ms >= 120 && !presence_timer_.IsRunning()) {
+		FlushPresenceBroadcast();
+	} else {
+		presence_dirty_ = true;
+		if (!presence_timer_.IsRunning()) {
+			int wait_ms = static_cast<int>(std::max<int64_t>(20, 120 - elapsed_ms));
+			presence_timer_.StartOnce(wait_ms);
+		}
+	}
+}
+
+void CollabController::FlushPresenceBroadcast() {
+	presence_dirty_ = false;
 	BroadcastPresence();
 }
 
@@ -1911,6 +2358,12 @@ void CollabController::BroadcastPresence() {
 	int video_ms = -1;
 	if (context_->project && context_->project->VideoProvider() && context_->videoController)
 		video_ms = context_->videoController->TimeAtFrame(context_->videoController->GetFrameN());
+
+	if (uid == last_sent_presence_uid_ && video_ms == last_sent_presence_video_ms_)
+		return;
+	last_sent_presence_uid_ = uid;
+	last_sent_presence_video_ms_ = video_ms;
+	last_presence_sent_ = std::chrono::steady_clock::now();
 
 	if (auto it = members_.find(self_peer_id_); it != members_.end()) {
 		it->second.active_uid = uid;

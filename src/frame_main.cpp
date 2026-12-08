@@ -48,6 +48,7 @@
 #include "command/command.h"
 #include "dialog_detached_video.h"
 #include "dialog_manager.h"
+#include "dialogs.h"
 #include "libresrc/libresrc.h"
 #include "main.h"
 #include "options.h"
@@ -67,6 +68,7 @@
 #include <wx/msgdlg.h>
 #include <wx/sizer.h>
 #include <wx/statline.h>
+#include <wx/statusbr.h>
 #include <wx/sysopt.h>
 #include <wx/toolbar.h>
 
@@ -135,8 +137,18 @@ FrameMain::FrameMain()
 
 	StartupLog("Create status bar");
 	CreateStatusBar(3);
-	int status_widths[3] = { -2, -1, 280 };
+	int status_widths[3] = { -2, -1, 320 };
 	SetStatusWidths(3, status_widths);
+	if (wxStatusBar *sb = GetStatusBar()) {
+		sb->Bind(wxEVT_LEFT_UP, [this](wxMouseEvent &evt) {
+			wxRect rc;
+			if (GetStatusBar() && GetStatusBar()->GetFieldRect(2, rc) && rc.Contains(evt.GetPosition())) {
+				ShowCollabPanel(context.get());
+				return;
+			}
+			evt.Skip();
+		});
+	}
 	BindConnection(context->collab->AddStateListener([this] {
 		SetStatusText(context->collab->GetStatusBarText(), 2);
 	}));

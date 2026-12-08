@@ -113,6 +113,7 @@ class CurlWssTransport final : public ISyncTransport {
 	std::string bearer_token;
 	TransportCallbacks cb;
 	std::atomic<bool> running{false};
+	std::atomic<bool> stop_requested{false};
 
 	std::mutex send_mu;
 	std::deque<CurlOutMsg> send_q;
@@ -120,12 +121,12 @@ class CurlWssTransport final : public ISyncTransport {
 
 	bool raw_send_all(CURL *curl, const uint8_t *data, size_t len, std::string &err_out) {
 		size_t sent_total = 0;
-		auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(15);
-		while (sent_total < len && running) {
+		auto last_progress = std::chrono::steady_clock::now();
+		while (sent_total < len && !stop_requested.load()) {
 			size_t sent = 0;
 			CURLcode sc = curl_easy_send(curl, data + sent_total, len - sent_total, &sent);
 			if (sc == CURLE_AGAIN) {
-				if (std::chrono::steady_clock::now() > deadline) {
+				if (std::chrono::steady_clock::now() - last_progress > std::chrono::seconds(25)) {
 					err_out = "write timeout";
 					return false;
 				}
@@ -136,7 +137,12 @@ class CurlWssTransport final : public ISyncTransport {
 				err_out = curl_easy_strerror(sc);
 				return false;
 			}
-			sent_total += sent;
+			if (sent > 0) {
+				sent_total += sent;
+				last_progress = std::chrono::steady_clock::now();
+			} else {
+				std::this_thread::sleep_for(std::chrono::milliseconds(5));
+			}
 		}
 		return sent_total == len;
 	}
@@ -216,7 +222,7 @@ class CurlWssTransport final : public ISyncTransport {
 		std::vector<uint8_t> tmp(16384);
 		size_t hdr_end = std::string::npos;
 		auto hs_deadline = std::chrono::steady_clock::now() + std::chrono::seconds(15);
-		while (running) {
+		while (!stop_requested.load()) {
 			size_t nread = 0;
 			CURLcode rec = curl_easy_recv(curl, tmp.data(), tmp.size(), &nread);
 			if (rec == CURLE_AGAIN) {
@@ -244,8 +250,10 @@ class CurlWssTransport final : public ISyncTransport {
 		if (hdr_end == std::string::npos) {
 			curl_easy_cleanup(curl);
 			running = false;
-			if (cb.on_error) cb.on_error("WSS handshake failed: " + disconnect_reason);
-			if (cb.on_disconnected) cb.on_disconnected(disconnect_reason);
+			if (!stop_requested.load()) {
+				if (cb.on_error) cb.on_error("WSS handshake failed: " + disconnect_reason);
+				if (cb.on_disconnected) cb.on_disconnected(disconnect_reason);
+			}
 			return;
 		}
 
@@ -256,8 +264,10 @@ class CurlWssTransport final : public ISyncTransport {
 		if (status_line.find(" 101") == std::string::npos) {
 			curl_easy_cleanup(curl);
 			running = false;
-			if (cb.on_error) cb.on_error("WSS upgrade rejected: " + status_line);
-			if (cb.on_disconnected) cb.on_disconnected(status_line);
+			if (!stop_requested.load()) {
+				if (cb.on_error) cb.on_error("WSS upgrade rejected: " + status_line);
+				if (cb.on_disconnected) cb.on_disconnected(status_line);
+			}
 			return;
 		}
 
@@ -266,9 +276,11 @@ class CurlWssTransport final : public ISyncTransport {
 		std::vector<uint8_t> msg_accum;
 		bool accum_binary = false;
 		auto last_ping = std::chrono::steady_clock::now();
+		bool loop_alive = true;
+		static constexpr size_t kMaxMessageBytes = 16 * 1024 * 1024;
 
-		while (running) {
-			// 1. Drain outbound queue
+		while (loop_alive && !stop_requested.load()) {
+			// 1. Drain outbound queue (single clean RFC 6455 frame of any size up to 16MB — avoids libcurl 64KB CURLWS_CONT bugs)
 			for (;;) {
 				CurlOutMsg out;
 				{
@@ -283,23 +295,26 @@ class CurlWssTransport final : public ISyncTransport {
 				size_t len = out.binary ? out.bytes.size() : out.text.size();
 				auto frame = build_rfc6455_client_frame(out.binary ? 0x02 : 0x01, ptr, len);
 				if (!raw_send_all(curl, frame.data(), frame.size(), disconnect_reason)) {
-					running = false;
+					loop_alive = false;
 					break;
 				}
 			}
-			if (!running) break;
+			if (!loop_alive || stop_requested.load()) break;
 
 			// 2. Periodic keepalive ping every 20s
 			auto now = std::chrono::steady_clock::now();
 			if (now - last_ping >= std::chrono::seconds(20)) {
 				auto ping = build_rfc6455_client_frame(0x09, nullptr, 0);
-				raw_send_all(curl, ping.data(), ping.size(), disconnect_reason);
+				if (!raw_send_all(curl, ping.data(), ping.size(), disconnect_reason)) {
+					loop_alive = false;
+					break;
+				}
 				last_ping = now;
 			}
 
 			// 3. Parse any complete RFC 6455 frames already in rx_buf
 			bool parsed_any = false;
-			while (rx_buf.size() >= 2 && running) {
+			while (rx_buf.size() >= 2 && loop_alive && !stop_requested.load()) {
 				bool fin = (rx_buf[0] & 0x80) != 0;
 				uint8_t opcode = rx_buf[0] & 0x0F;
 				bool masked = (rx_buf[1] & 0x80) != 0;
@@ -316,9 +331,9 @@ class CurlWssTransport final : public ISyncTransport {
 						plen = (plen << 8) | uint64_t(rx_buf[2 + i]);
 					off = 10;
 				}
-				if (plen > 8ULL * 1024 * 1024) {
+				if (plen > kMaxMessageBytes) {
 					disconnect_reason = "frame too large";
-					running = false;
+					loop_alive = false;
 					break;
 				}
 				size_t mask_len = masked ? 4 : 0;
@@ -337,13 +352,22 @@ class CurlWssTransport final : public ISyncTransport {
 				parsed_any = true;
 
 				if (opcode == 0x08) { // Close
-					disconnect_reason = "peer closed connection";
-					running = false;
+					if (payload.size() >= 2) {
+						uint16_t code = (uint16_t(payload[0]) << 8) | uint16_t(payload[1]);
+						std::string why(payload.begin() + 2, payload.end());
+						disconnect_reason = "closed (" + std::to_string(code) + (why.empty() ? ")" : (": " + why + ")"));
+					} else {
+						disconnect_reason = "peer closed connection";
+					}
+					loop_alive = false;
 					break;
 				}
 				if (opcode == 0x09) { // Ping -> Pong
 					auto pong = build_rfc6455_client_frame(0x0A, payload.data(), payload.size());
-					raw_send_all(curl, pong.data(), pong.size(), disconnect_reason);
+					if (!raw_send_all(curl, pong.data(), pong.size(), disconnect_reason)) {
+						loop_alive = false;
+						break;
+					}
 					continue;
 				}
 				if (opcode == 0x0A) continue; // Pong
@@ -353,9 +377,9 @@ class CurlWssTransport final : public ISyncTransport {
 					accum_binary = (opcode == 0x02);
 				}
 				if (!payload.empty()) {
-					if (msg_accum.size() + payload.size() > 8 * 1024 * 1024) {
+					if (msg_accum.size() + payload.size() > kMaxMessageBytes) {
 						disconnect_reason = "message too large";
-						running = false;
+						loop_alive = false;
 						break;
 					}
 					msg_accum.insert(msg_accum.end(), payload.begin(), payload.end());
@@ -369,14 +393,14 @@ class CurlWssTransport final : public ISyncTransport {
 					msg_accum.clear();
 				}
 			}
-			if (!running) break;
+			if (!loop_alive || stop_requested.load()) break;
 
 			// 4. Non-blocking TLS read
 			size_t nread = 0;
 			CURLcode rec = curl_easy_recv(curl, tmp.data(), tmp.size(), &nread);
 			if (rec == CURLE_AGAIN) {
 				if (!parsed_any)
-					std::this_thread::sleep_for(std::chrono::milliseconds(8));
+					std::this_thread::sleep_for(std::chrono::milliseconds(6));
 				continue;
 			}
 			if (rec != CURLE_OK) {
@@ -395,153 +419,16 @@ class CurlWssTransport final : public ISyncTransport {
 		raw_send_all(curl, close_fr.data(), close_fr.size(), ignored);
 		curl_easy_cleanup(curl);
 
-		bool was_running = running.exchange(false);
-		if (was_running && cb.on_disconnected)
+		running = false;
+		if (!stop_requested.load() && cb.on_disconnected)
 			cb.on_disconnected(disconnect_reason);
 	}
 
 	void run_loop() {
-#if defined(WITH_CURL_WS) && !defined(__APPLE__)
-		CURL *curl = curl_easy_init();
-		if (!curl) {
-			running = false;
-			if (cb.on_error) cb.on_error("Failed to initialize libcurl");
-			if (cb.on_disconnected) cb.on_disconnected("libcurl init failed");
-			return;
-		}
-
-		curl_slist *headers = nullptr;
-		if (!bearer_token.empty()) {
-			std::string auth = "Authorization: Bearer " + bearer_token;
-			headers = curl_slist_append(headers, auth.c_str());
-		}
-
-		curl_easy_setopt(curl, CURLOPT_URL, url.c_str());
-		curl_easy_setopt(curl, CURLOPT_CONNECT_ONLY, 2L); // WebSocket mode
-		curl_easy_setopt(curl, CURLOPT_CONNECTTIMEOUT, 15L);
-		curl_easy_setopt(curl, CURLOPT_NOSIGNAL, 1L);
-		curl_easy_setopt(curl, CURLOPT_USERAGENT, "Aegisub-Collab/1");
-		if (headers) curl_easy_setopt(curl, CURLOPT_HTTPHEADER, headers);
-
-		CURLcode rc = curl_easy_perform(curl);
-		if (rc == CURLE_UNSUPPORTED_PROTOCOL) {
-			if (headers) curl_slist_free_all(headers);
-			curl_easy_cleanup(curl);
-			run_raw_tls_ws();
-			return;
-		}
-		if (rc != CURLE_OK) {
-			std::string err = curl_easy_strerror(rc);
-			if (headers) curl_slist_free_all(headers);
-			curl_easy_cleanup(curl);
-			running = false;
-			if (cb.on_error) cb.on_error("WSS connect failed: " + err);
-			if (cb.on_disconnected) cb.on_disconnected(err);
-			return;
-		}
-
-		if (cb.on_connected) cb.on_connected();
-
-		std::vector<uint8_t> recv_chunk(65536);
-		std::vector<uint8_t> msg_accum;
-		bool accum_binary = false;
-		auto last_ping = std::chrono::steady_clock::now();
-		std::string disconnect_reason = "closed";
-
-		while (running) {
-			for (;;) {
-				CurlOutMsg out;
-				{
-					std::lock_guard<std::mutex> lk(send_mu);
-					if (send_q.empty()) break;
-					out = std::move(send_q.front());
-					send_q.pop_front();
-				}
-				const void *ptr = out.binary ? static_cast<const void *>(out.bytes.data()) : static_cast<const void *>(out.text.data());
-				size_t total = out.binary ? out.bytes.size() : out.text.size();
-				unsigned int flags = out.binary ? CURLWS_BINARY : CURLWS_TEXT;
-				size_t sent_total = 0;
-				while (sent_total < total && running) {
-					size_t sent = 0;
-					CURLcode sc = curl_ws_send(curl, static_cast<const char *>(ptr) + sent_total, total - sent_total, &sent, 0, flags);
-					if (sc == CURLE_AGAIN) {
-						std::this_thread::sleep_for(std::chrono::milliseconds(5));
-						continue;
-					}
-					if (sc != CURLE_OK) {
-						disconnect_reason = curl_easy_strerror(sc);
-						running = false;
-						break;
-					}
-					sent_total += sent;
-					flags = CURLWS_CONT;
-				}
-			}
-
-			if (!running) break;
-
-			auto now = std::chrono::steady_clock::now();
-			if (now - last_ping >= std::chrono::seconds(20)) {
-				size_t sent = 0;
-				curl_ws_send(curl, "", 0, &sent, 0, CURLWS_PING);
-				last_ping = now;
-			}
-
-			size_t nread = 0;
-			const curl_ws_frame *meta = nullptr;
-			CURLcode rec = curl_ws_recv(curl, recv_chunk.data(), recv_chunk.size(), &nread, &meta);
-			if (rec == CURLE_AGAIN) {
-				std::this_thread::sleep_for(std::chrono::milliseconds(8));
-				continue;
-			}
-			if (rec != CURLE_OK) {
-				disconnect_reason = curl_easy_strerror(rec);
-				break;
-			}
-			if (!meta) continue;
-
-			if (meta->flags & CURLWS_CLOSE) {
-				disconnect_reason = "peer closed connection";
-				break;
-			}
-			if (meta->flags & CURLWS_PING) {
-				size_t sent = 0;
-				curl_ws_send(curl, recv_chunk.data(), nread, &sent, 0, CURLWS_PONG);
-				continue;
-			}
-			if (meta->flags & CURLWS_PONG) continue;
-
-			if (msg_accum.empty()) {
-				accum_binary = (meta->flags & CURLWS_BINARY) != 0;
-			}
-			if (nread > 0) {
-				if (msg_accum.size() + nread > 8 * 1024 * 1024) {
-					disconnect_reason = "frame too large";
-					break;
-				}
-				msg_accum.insert(msg_accum.end(), recv_chunk.begin(), recv_chunk.begin() + nread);
-			}
-			if (meta->bytesleft == 0 && (meta->flags & CURLWS_CONT) == 0) {
-				if (accum_binary) {
-					if (cb.on_binary) cb.on_binary(0, msg_accum);
-				} else {
-					if (cb.on_text) cb.on_text(0, std::string(msg_accum.begin(), msg_accum.end()));
-				}
-				msg_accum.clear();
-			}
-		}
-
-		size_t sent = 0;
-		curl_ws_send(curl, "", 0, &sent, 0, CURLWS_CLOSE);
-		if (headers) curl_slist_free_all(headers);
-		curl_easy_cleanup(curl);
-
-		bool was_running = running.exchange(false);
-		if (was_running && cb.on_disconnected)
-			cb.on_disconnected(disconnect_reason);
-#else
+		// Unified RFC 6455 over libcurl raw TLS (CURLOPT_CONNECT_ONLY=1L + HTTP/1.1):
+		// Works identically across Windows Schannel, macOS SecureTransport/LibreSSL, and Linux OpenSSL,
+		// and handles arbitrary frame sizes up to 16 MB cleanly without libcurl's 64 KB curl_ws_send fragmentation pitfalls.
 		run_raw_tls_ws();
-#endif
 	}
 
 public:
@@ -553,6 +440,7 @@ public:
 	bool Start(TransportCallbacks callbacks, std::string &err_out) override {
 		if (running) return true;
 		cb = std::move(callbacks);
+		stop_requested = false;
 		running = true;
 		worker = std::thread([this]() { run_loop(); });
 		(void)err_out;
@@ -560,6 +448,7 @@ public:
 	}
 
 	void Stop() override {
+		stop_requested = true;
 		running = false;
 		if (worker.joinable()) worker.join();
 	}

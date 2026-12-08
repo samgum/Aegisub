@@ -6632,3 +6632,503 @@ msgstr "現在のフレーム範囲"
 #: ../src/preferences.cpp:0
 msgid "Previous frame range"
 msgstr "前のフレーム範囲"
+
+
+# Real-time Collaboration (multi-language)
+msgid "&Collaboration"
+msgstr "共同編集(&C)"
+
+msgid "&Real-time Collaboration"
+msgstr "リアルタイム共同編集(&R)"
+
+msgid "&Start Real-time Collaboration..."
+msgstr "共同編集ルームを作成(&S)..."
+
+msgid "&Join Real-time Collaboration..."
+msgstr "共同編集ルームに参加(&J)..."
+
+msgid "Collaboration &Panel..."
+msgstr "共同編集パネル(&P)..."
+
+msgid "P2P &Voice Channel..."
+msgstr "P2P 音声チャンネル(&V)..."
+
+msgid "P2P Voice Channel"
+msgstr "P2P 音声チャンネル"
+
+msgid "Save &Local Copy..."
+msgstr "ローカルコピーを保存(&L)..."
+
+msgid "&Disconnect Collaboration"
+msgstr "共同編集から切断(&D)"
+
+msgid "&Lock Selected Lines (Collab)"
+msgstr "選択行をロック（共同編集）(&L)"
+
+msgid "&Unlock Selected Lines (Collab)"
+msgstr "選択行のロック解除（共同編集）(&U)"
+
+msgid "Real-time Collaboration Panel"
+msgstr "リアルタイム共同編集パネル"
+
+msgid "Collaborator Edit History"
+msgstr "共同編集者の変更履歴"
+
+msgid "View Edits..."
+msgstr "編集履歴を表示..."
+
+msgid "Save Local Copy..."
+msgstr "ローカルコピーを保存..."
+
+msgid "Issue Single-Use Invite..."
+msgstr "1回限りの招待コードを発行..."
+
+msgid "Invalid Nickname"
+msgstr "無効なニックネーム"
+
+msgid "Failed to Start Collaboration"
+msgstr "共同編集の開始に失敗しました"
+
+msgid "Start Real-time Collaboration"
+msgstr "リアルタイム共同編集を開始"
+
+msgid "Public / Self-hosted Relay Server (WSS)"
+msgstr "公開 / 自前リレーサーバー (WSS)"
+
+msgid "Direct / LAN Host (No Server Needed)"
+msgstr "LAN 直接ホスト（サーバー不要）"
+
+msgid "Connection Mode"
+msgstr "接続モード"
+
+msgid "Your Nickname:"
+msgstr "ニックネーム："
+
+msgid "Project Name:"
+msgstr "プロジェクト名："
+
+msgid "Relay Server Settings"
+msgstr "リレーサーバー設定"
+
+msgid "Relay WSS URL:"
+msgstr "リレー WSS URL："
+
+msgid "Host API Token:"
+msgstr "ホスト API トークン："
+
+msgid "Optional if relay is open; required on private host servers"
+msgstr "公開リレーでは空欄可；プライベートサーバーでは必須"
+
+msgid "Direct / LAN Host Settings"
+msgstr "LAN 直接ホスト設定"
+
+msgid "Listen Port (TCP):"
+msgstr "待受ポート (TCP)："
+
+msgid "Broadcast room on local network (UDP auto-discovery)"
+msgstr "LAN 内でルームをブロードキャスト（UDP 自動検出）"
+
+msgid "Room Permissions (Adjustable Anytime)"
+msgstr "ルーム権限設定（作成後も随時変更可能）"
+
+msgid "Default Role for Link Joins:"
+msgstr "リンク参加時のデフォルト役割："
+
+msgid "Editor (Full subtitle edit)"
+msgstr "編集者（字幕をフル編集）"
+
+msgid "Translator / Proofreader (Text & Meta)"
+msgstr "翻訳 / 校正（テキストと属性のみ）"
+
+msgid "Timer (Timing & Lines)"
+msgstr "タイミング担当（時間と行の追加・削除）"
+
+msgid "Typesetter (Styles & Tags)"
+msgstr "植字・スタイル担当（スタイルとタグ）"
+
+msgid "Viewer (Read-only)"
+msgstr "閲覧のみ（読み取り専用）"
+
+msgid "Bulk Edit Threshold (lines):"
+msgstr "一括編集の制限しきい値（行数）："
+
+msgid "Allow joining via Share Link (uncheck for single-use invite codes only)"
+msgstr "共有リンクでの参加を許可（オフ時は1回限り招待コードのみ）"
+
+msgid "Require Host approval before new link peers can view/edit"
+msgstr "新規参加者にホストの承認を必須にする"
+
+msgid "Start Sharing"
+msgstr "共有を開始"
+
+msgid "Please paste a Share Link, Single-Use Invite Code, or LAN IP:Port."
+msgstr "共有リンク、1回限りの招待コード、または LAN の IP:ポートを貼り付けてください。"
+
+msgid "Join Collaboration"
+msgstr "共同編集に参加"
+
+msgid "Failed to Join Collaboration"
+msgstr "共同編集への参加に失敗しました"
+
+msgid "Join Real-time Collaboration"
+msgstr "リアルタイム共同編集に参加"
+
+msgid "Paste a Share Link (https://... or aegisub-sync://...), a Single-Use Invite Code (e.g. SGMY-XXXX-XXXX),\na Room Code, or a Direct LAN address (IP:Port):"
+msgstr "共有リンク（https://... または aegisub-sync://...）、招待コード（例: SGMY-XXXX-XXXX）、\nルームコード、または LAN アドレス（IP:ポート）を貼り付けてください："
+
+msgid "Link / Invite Code / Address:"
+msgstr "リンク / 招待コード / アドレス："
+
+msgid "Relay Server (auto-filled):"
+msgstr "リレーサーバー（自動入力）："
+
+msgid "Used for short invite codes / room codes"
+msgstr "短い招待コードやルームコード接続に使用"
+
+msgid "Discovered LAN Rooms (Double-click to fill)"
+msgstr "検出された LAN ルーム（ダブルクリックで入力）"
+
+msgid "Project"
+msgstr "プロジェクト"
+
+msgid "Host"
+msgstr "ホスト"
+
+msgid "Address"
+msgstr "アドレス"
+
+msgid "Peers"
+msgstr "参加者数"
+
+msgid "Join Room"
+msgstr "ルームに参加"
+
+msgid "Edit Subtitle Text"
+msgstr "字幕テキストを編集"
+
+msgid "Edit Timestamps (Start/End)"
+msgstr "タイムスタンプを編集（開始/終了）"
+
+msgid "Edit Line Metadata (Style/Actor/Layer/Effect)"
+msgstr "行メタデータを編集（スタイル/話者/レイヤー/エフェクト）"
+
+msgid "Insert / Delete / Split Lines"
+msgstr "行の挿入 / 削除 / 分割"
+
+msgid "Reorder / Sort Lines"
+msgstr "行の並べ替え / ソート"
+
+msgid "Edit Styles ([V4+ Styles])"
+msgstr "スタイルを編集（[V4+ Styles]）"
+
+msgid "Edit Script Info / Resolution"
+msgstr "スクリプト情報 / 解像度を編集"
+
+msgid "Allow Bulk Edits (> threshold)"
+msgstr "しきい値を超える一括編集を許可"
+
+msgid "Claim / Lock Lines"
+msgstr "行のロック / 専有"
+
+msgid "Manage Members & Force Unlock"
+msgstr "メンバー管理と強制ロック解除"
+
+msgid "Role Preset:"
+msgstr "役割プリセット："
+
+msgid "Co-Host / Admin"
+msgstr "共同ホスト / 管理者"
+
+msgid "Editor"
+msgstr "編集者"
+
+msgid "Timer"
+msgstr "タイミング"
+
+msgid "Translator / Proofreader"
+msgstr "翻訳 / 校正"
+
+msgid "Typesetter"
+msgstr "植字・スタイル"
+
+msgid "Fine-Grained Permissions"
+msgstr "詳細権限設定"
+
+msgid "Issue Single-Use Invite Code"
+msgstr "1回限りの招待コードを発行"
+
+msgid "Collaborator Label:"
+msgstr "参加者メモ："
+
+msgid "e.g. Timer - Alex"
+msgstr "例：タイミング - 佐藤"
+
+msgid "Custom Code (optional):"
+msgstr "カスタムコード（任意）："
+
+msgid "Leave empty to auto-generate SGMY-XXXX-XXXX"
+msgstr "空欄で SGMY-XXXX-XXXX を自動生成"
+
+msgid "Assigned Role:"
+msgstr "割り当て役割："
+
+msgid "Max Uses (1 = single person):"
+msgstr "最大使用回数（1 = 1人専用）："
+
+msgid "Expires (minutes, 0 = none):"
+msgstr "有効期限（分、0 = 無期限）："
+
+msgid "Bound Permissions"
+msgstr "紐付け権限"
+
+msgid "Filter Collaborator:"
+msgstr "共同編集者で絞り込み："
+
+msgid "All Collaborators"
+msgstr "すべての共同編集者"
+
+msgid "Refresh"
+msgstr "更新"
+
+msgid "Rev"
+msgstr "リビジョン"
+
+msgid "Collaborator"
+msgstr "共同編集者"
+
+msgid "Type"
+msgstr "種類"
+
+msgid "Before"
+msgstr "変更前"
+
+msgid "After"
+msgstr "変更後"
+
+msgid "Tip: Double-click any record to jump directly to that subtitle line."
+msgstr "ヒント：履歴をダブルクリックすると該当の字幕行へ直接ジャンプします。"
+
+msgid "Session & Sharing"
+msgstr "セッションと共有"
+
+msgid "Not connected"
+msgstr "未接続"
+
+msgid "Copy Share Link"
+msgstr "共有リンクをコピー"
+
+msgid "Copy Direct URI"
+msgstr "直接 URI をコピー"
+
+msgid "Freeze Doc (Read-only)"
+msgstr "ドキュメントを凍結（読み取り専用）"
+
+msgid "Allow Share Link"
+msgstr "共有リンク参加を許可"
+
+msgid "Require Approval"
+msgstr "入室承認を必須にする"
+
+msgid "Collaborators & Permissions"
+msgstr "共同編集者と権限管理"
+
+msgid "Peer"
+msgstr "メンバー"
+
+msgid "Role"
+msgstr "役割"
+
+msgid "Active Line"
+msgstr "選択中の行"
+
+msgid "Status"
+msgstr "状態"
+
+msgid "Jump"
+msgstr "ジャンプ"
+
+msgid "Follow"
+msgstr "追従"
+
+msgid "Permissions..."
+msgstr "権限..."
+
+msgid "Approve"
+msgstr "承認"
+
+msgid "Kick"
+msgstr "キック"
+
+msgid "Make Host"
+msgstr "ホスト移譲"
+
+msgid "Lock Selected Lines"
+msgstr "選択行をロック"
+
+msgid "Unlock Selected Lines"
+msgstr "選択行をロック解除"
+
+msgid "Disconnect / Stop Sharing"
+msgstr "切断 / 共有を終了"
+
+msgid "Activity & Chat"
+msgstr "アクティビティとチャット"
+
+msgid "Send message to collaborators..."
+msgstr "共同編集者にメッセージを送信..."
+
+msgid "Send plain text message to collaborators..."
+msgstr "共同編集者にテキストを送信..."
+
+msgid "Send"
+msgstr "送信"
+
+msgid "Send Image..."
+msgstr "画像送信..."
+
+msgid "View Images"
+msgstr "画像を表示"
+
+msgid "P2P Voice..."
+msgstr "P2P 音声..."
+
+msgid "Shared Collaboration Images (RAM-only)"
+msgstr "共有画像（メモリ内のみ、サーバー保存なし）"
+
+msgid "Image:"
+msgstr "画像："
+
+msgid "Select Image to Share (E2EE, Zero Server Storage)"
+msgstr "共有する画像を選択（E2EE、サーバー保存なし）"
+
+msgid "Images (*.png;*.jpg;*.jpeg)|*.png;*.jpg;*.jpeg"
+msgstr "画像ファイル (*.png;*.jpg;*.jpeg)|*.png;*.jpg;*.jpeg"
+
+msgid "Send Image Failed"
+msgstr "画像の送信に失敗しました"
+
+msgid "Issue Invite Failed"
+msgstr "招待コードの発行に失敗しました"
+
+msgid "Single-use invite code issued and copied to clipboard:\n\n"
+msgstr "1回限りの招待コードを発行しクリップボードにコピーしました：\n\n"
+
+msgid "\n\nSend this short code directly to your collaborator (no website link needed)."
+msgstr "\n\nこのコードをそのまま共同編集者に送るだけで参加できます（Webリンク不要）。"
+
+msgid "Invite Code Issued"
+msgstr "招待コードを発行しました"
+
+msgid "Edit Permissions: "
+msgstr "権限を編集："
+
+msgid "Save Local Copy of Collaborative Subtitles"
+msgstr "共同編集字幕のローカルコピーを保存"
+
+msgid "Advanced Substation Alpha (*.ass)|*.ass"
+msgstr "Advanced Substation Alpha (*.ass)|*.ass"
+
+msgid "Local copy saved successfully (without affecting the shared room)."
+msgstr "ローカルコピーを保存しました（共有ルームには影響しません）。"
+
+msgid "Save Local Copy"
+msgstr "ローカルコピーを保存"
+
+msgid "Save Local Copy Failed"
+msgstr "ローカルコピーの保存に失敗しました"
+
+msgid "Offline - Start or Join a collaboration room from the Collaboration menu."
+msgstr "オフライン — 上部の「共同編集」メニューからルームを作成または参加してください"
+
+msgid " (You)"
+msgstr "（自分）"
+
+msgid "Waiting Approval"
+msgstr "承認待ち"
+
+msgid "Following"
+msgstr "追従中"
+
+msgid "Online"
+msgstr "オンライン"
+
+msgid "LAN"
+msgstr "LAN"
+
+msgid "Relay"
+msgstr "リレー"
+
+msgid "online"
+msgstr "人オンライン"
+
+msgid "Reconnecting"
+msgstr "再接続中"
+
+msgid "new"
+msgstr "件の新着"
+
+msgid "is speaking..."
+msgstr "が発言中..."
+
+msgid "joined voice"
+msgstr "が音声に参加"
+
+msgid "Collab"
+msgstr "共同編集"
+
+msgid "Collab Image"
+msgstr "共同編集画像"
+
+msgid "shared an image"
+msgstr "が画像を共有しました"
+
+msgid "Edit rejected by host: "
+msgstr "ホストが編集を拒否しました："
+
+msgid "Collaborative edit"
+msgstr "共同編集"
+
+msgid "Collaborative bulk edit"
+msgstr "共同一括編集"
+
+msgid "Permission denied: "
+msgstr "権限がありません："
+
+msgid "You do not have permission to lock lines."
+msgstr "行をロックする権限がありません。"
+
+msgid "Copied!"
+msgstr "コピー完了！"
+
+msgid "Start Room..."
+msgstr "ルーム作成..."
+
+msgid "Join Room..."
+msgstr "ルーム参加..."
+
+msgid "Collaboration"
+msgstr "共同編集"
+
+msgid "Collaboration ended: "
+msgstr "共同編集が終了しました："
+
+msgid "Collaboration session ended: "
+msgstr "共同編集セッションが終了しました："
+
+msgid "Collaboration disconnected: "
+msgstr "共同編集の接続が切れました："
+
+msgid "Collaboration Disconnected"
+msgstr "共同編集の切断"
+
+msgid "Collaboration connection interrupted, reconnecting..."
+msgstr "接続が中断されました。自動再接続中..."
+
+msgid "Collaboration host reconnected."
+msgstr "ホストが再接続しました。"
+
+msgid "Lost connection to the collaboration room and automatic reconnection failed.\n\nReason: "
+msgstr "共同編集ルームへの接続が切れ、自動再接続に失敗しました。\n\n理由："
+
+msgid "\n\nYour local subtitles are intact. You can re-host or re-join at any time."
+msgstr "\n\nローカルの字幕データはそのまま保持されています。いつでも再作成・再参加できます。"
