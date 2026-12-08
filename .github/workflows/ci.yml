@@ -7,66 +7,149 @@ on:
   pull_request:
     branches: [ master ]
   workflow_dispatch:
+    inputs:
+      build_windows_release:
+        description: "Build Windows x64 Release (.exe + .zip)"
+        required: true
+        type: boolean
+        default: false
+      build_macos_arm64_release:
+        description: "Build macOS Apple Silicon Release (.dmg)"
+        required: true
+        type: boolean
+        default: false
+      build_macos_x64_release:
+        description: "Build macOS Intel Release (.dmg)"
+        required: true
+        type: boolean
+        default: false
+      build_ubuntu_release:
+        description: "Build Ubuntu Linux Release + Source Tarball"
+        required: true
+        type: boolean
+        default: false
+      build_debug:
+        description: "Include Debug CI builds (Ubuntu / macOS)"
+        required: true
+        type: boolean
+        default: false
 
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
 
 jobs:
+  plan:
+    name: Select Build Matrix
+    runs-on: ubuntu-latest
+    outputs:
+      main_matrix: ${{ steps.select.outputs.main_matrix }}
+      has_main: ${{ steps.select.outputs.has_main }}
+      arm64_matrix: ${{ steps.select.outputs.arm64_matrix }}
+      has_arm64: ${{ steps.select.outputs.has_arm64 }}
+    steps:
+      - id: select
+        shell: python
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          IN_WIN_REL: ${{ inputs.build_windows_release }}
+          IN_MAC_ARM_REL: ${{ inputs.build_macos_arm64_release }}
+          IN_MAC_X64_REL: ${{ inputs.build_macos_x64_release }}
+          IN_UBUNTU_REL: ${{ inputs.build_ubuntu_release }}
+          IN_DEBUG: ${{ inputs.build_debug }}
+        run: |
+          import json, os
+
+          is_manual = os.environ["EVENT_NAME"] == "workflow_dispatch"
+          def enabled(env_key):
+              return (not is_manual) or (os.environ.get(env_key, "").lower() == "true")
+
+          win_args = (
+              "-Ddefault_library=static "
+              "--force-fallback-for=zlib,harfbuzz,freetype2,fribidi,libpng "
+              "-Dfallback_nasm=true "
+              "-Dfreetype2:harfbuzz=disabled "
+              "-Dharfbuzz:freetype=disabled "
+              "-Dharfbuzz:cairo=disabled "
+              "-Dharfbuzz:glib=disabled "
+              "-Dharfbuzz:gobject=disabled "
+              "-Dharfbuzz:tests=disabled "
+              "-Dharfbuzz:docs=disabled "
+              "-Dfribidi:tests=false "
+              "-Dfribidi:docs=false "
+              "-Dlibass:fontconfig=disabled"
+          )
+
+          main_candidates = [
+              ("IN_WIN_REL", {
+                  "name": "Windows MSVC Release",
+                  "os": "windows-2022",
+                  "msvc": True,
+                  "buildtype": "release",
+                  "args": win_args,
+              }),
+              ("IN_DEBUG", {
+                  "name": "Ubuntu Debug",
+                  "os": "ubuntu-latest",
+                  "buildtype": "debugoptimized",
+                  "args": "-Db_pch=false",
+              }),
+              ("IN_UBUNTU_REL", {
+                  "name": "Ubuntu Release",
+                  "os": "ubuntu-latest",
+                  "buildtype": "release",
+                  "args": "-Db_pch=false",
+              }),
+              ("IN_DEBUG", {
+                  "name": "macOS x86_64 Debug",
+                  "os": "macos-15-intel",
+                  "buildtype": "debugoptimized",
+                  "args": "-Ddefault_library=static -Dbuild_osx_bundle=false -Dlocal_boost=true --force-fallback-for=ffms2",
+              }),
+              ("IN_MAC_X64_REL", {
+                  "name": "macOS x86_64 Release",
+                  "os": "macos-15-intel",
+                  "buildtype": "release",
+                  "args": "-Ddefault_library=static -Dbuild_osx_bundle=true -Dlocal_boost=true --force-fallback-for=ffms2",
+              }),
+          ]
+
+          arm64_candidates = [
+              ("IN_MAC_ARM_REL", {
+                  "name": "macOS arm64 Release",
+                  "os": "macos-15",
+                  "buildtype": "release",
+                  "args": "-Ddefault_library=static -Dbuild_osx_bundle=true -Dlocal_boost=true --force-fallback-for=ffms2",
+              }),
+              ("IN_DEBUG", {
+                  "name": "macOS arm64 Debug",
+                  "os": "macos-15",
+                  "buildtype": "debugoptimized",
+                  "args": "-Ddefault_library=static -Dbuild_osx_bundle=false -Dlocal_boost=true --force-fallback-for=ffms2",
+              }),
+          ]
+
+          main_selected = [cfg for key, cfg in main_candidates if enabled(key)]
+          arm64_selected = [cfg for key, cfg in arm64_candidates if enabled(key)]
+
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as fh:
+              fh.write(f"main_matrix={json.dumps(main_selected)}\n")
+              fh.write(f"has_main={'true' if main_selected else 'false'}\n")
+              fh.write(f"arm64_matrix={json.dumps(arm64_selected)}\n")
+              fh.write(f"has_arm64={'true' if arm64_selected else 'false'}\n")
+
+          print("Selected main targets:", [c["name"] for c in main_selected])
+          print("Selected arm64 targets:", [c["name"] for c in arm64_selected])
+
   build:
+    needs: plan
+    if: ${{ needs.plan.outputs.has_main == 'true' }}
     name: ${{ matrix.config.name }}
     runs-on: ${{ matrix.config.os }}
 
     strategy:
       fail-fast: false
       matrix:
-        config:
-          - name: Windows MSVC Release
-            os: windows-2022
-            msvc: true
-            buildtype: release
-            args: >-
-              -Ddefault_library=static
-              --force-fallback-for=zlib,harfbuzz,freetype2,fribidi,libpng
-              -Dfallback_nasm=true
-              -Dfreetype2:harfbuzz=disabled
-              -Dharfbuzz:freetype=disabled
-              -Dharfbuzz:cairo=disabled
-              -Dharfbuzz:glib=disabled
-              -Dharfbuzz:gobject=disabled
-              -Dharfbuzz:tests=disabled
-              -Dharfbuzz:docs=disabled
-              -Dfribidi:tests=false
-              -Dfribidi:docs=false
-              -Dlibass:fontconfig=disabled
-          #- {
-          #  name: Windows MinGW,
-          #  os: windows-latest,
-          #  msvc: false
-          #}
-          - {
-            name: Ubuntu Debug,
-            os: ubuntu-latest,
-            buildtype: debugoptimized,
-            args: -Db_pch=false
-          }
-          - {
-            name: Ubuntu Release,
-            os: ubuntu-latest,
-            buildtype: release,
-            args: -Db_pch=false
-          }
-          - {
-            name: macOS x86_64 Debug,
-            os: macos-15-intel,
-            buildtype: debugoptimized,
-            args: -Ddefault_library=static -Dbuild_osx_bundle=false -Dlocal_boost=true --force-fallback-for=ffms2
-          }
-          - {
-            name: macOS x86_64 Release,
-            os: macos-15-intel,
-            buildtype: release,
-            args: -Ddefault_library=static -Dbuild_osx_bundle=true -Dlocal_boost=true --force-fallback-for=ffms2
-          }
+        config: ${{ fromJson(needs.plan.outputs.main_matrix) }}
 
     steps:
       - uses: actions/checkout@v6
@@ -280,6 +363,8 @@ jobs:
           if-no-files-found: error
 
   build_arm64:
+    needs: plan
+    if: ${{ needs.plan.outputs.has_arm64 == 'true' }}
     name: ${{ matrix.config.name }}
     runs-on: ${{ matrix.config.os }}
 
@@ -287,19 +372,7 @@ jobs:
       fail-fast: false
       max-parallel: 1
       matrix:
-        config:
-          - {
-            name: macOS arm64 Release,
-            os: macos-15,
-            buildtype: release,
-            args: -Ddefault_library=static -Dbuild_osx_bundle=true -Dlocal_boost=true --force-fallback-for=ffms2
-          }
-          - {
-            name: macOS arm64 Debug,
-            os: macos-15,
-            buildtype: debugoptimized,
-            args: -Ddefault_library=static -Dbuild_osx_bundle=false -Dlocal_boost=true --force-fallback-for=ffms2
-          }
+        config: ${{ fromJson(needs.plan.outputs.arm64_matrix) }}
 
     steps:
       - uses: actions/checkout@v6
