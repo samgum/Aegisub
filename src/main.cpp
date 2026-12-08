@@ -39,6 +39,7 @@
 
 #include "auto4_base.h"
 #include "auto4_lua_factory.h"
+#include "collab_controller.h"
 #include "compat.h"
 #include "crash_writer.h"
 #include "dialogs.h"
@@ -471,10 +472,38 @@ void AegisubApp::MacOpenFiles(wxArrayString const& filenames) {
 	OpenFiles(filenames);
 }
 
+void AegisubApp::MacOpenURL(const wxString &url) {
+	if (frames.empty()) return;
+	std::string s = from_wx(url);
+	if (s.rfind("aegisub-sync://", 0) == 0 && frames[0]->context && frames[0]->context->collab) {
+		std::string err;
+		if (frames[0]->context->collab->HandleSyncUri(s, err)) {
+			ShowCollabPanel(frames[0]->context.get());
+		} else {
+			wxMessageBox(to_wx(err), _("Failed to Join Collaboration"), wxOK | wxICON_ERROR, frames[0]);
+		}
+	}
+}
+
 void AegisubApp::OpenFiles(wxArrayStringsAdapter filenames) {
 	std::vector<agi::fs::path> files;
-	for (size_t i = 0; i < filenames.GetCount(); ++i)
-		files.push_back(from_wx(filenames[i]));
-	if (!files.empty())
+	std::string sync_uri;
+	for (size_t i = 0; i < filenames.GetCount(); ++i) {
+		std::string s = from_wx(filenames[i]);
+		if (s.rfind("aegisub-sync://", 0) == 0) {
+			sync_uri = s;
+		} else {
+			files.push_back(s);
+		}
+	}
+	if (!files.empty() && !frames.empty())
 		frames[0]->context->project->LoadList(files);
+	if (!sync_uri.empty() && !frames.empty() && frames[0]->context && frames[0]->context->collab) {
+		std::string err;
+		if (frames[0]->context->collab->HandleSyncUri(sync_uri, err)) {
+			ShowCollabPanel(frames[0]->context.get());
+		} else {
+			wxMessageBox(to_wx(err), _("Failed to Join Collaboration"), wxOK | wxICON_ERROR, frames[0]);
+		}
+	}
 }

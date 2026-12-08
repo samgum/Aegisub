@@ -73,6 +73,11 @@ public:
 		override
 #endif
 	;
+	void MacOpenURL(const wxString &url)
+#ifdef __APPLE__
+		override
+#endif
+	;
 };
 
 wxDECLARE_APP(AegisubApp);

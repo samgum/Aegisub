@@ -37,6 +37,7 @@
 #include "ass_dialogue.h"
 #include "ass_file.h"
 #include "base_grid.h"
+#include "collab_controller.h"
 #include "command/command.h"
 #include "compat.h"
 #include "dialogs.h"
@@ -260,6 +261,37 @@ SubsEditBox::SubsEditBox(wxWindow *parent, agi::Context *context)
 	if (show_original) {
 		split_box->SetValue(true);
 		DoOnSplit(true);
+	}
+
+	if (context && context->collab) {
+		connections.push_back(context->collab->AddStateListener([this] {
+			if (!c->collab->IsActive()) {
+				edit_ctrl->SetReadOnly(false);
+				start_time->Enable(controls_enabled);
+				end_time->Enable(controls_enabled);
+				duration->Enable(controls_enabled);
+				comment_box->Enable(controls_enabled);
+				style_box->Enable(controls_enabled);
+				actor_box->Enable(controls_enabled);
+				effect_box->Enable(controls_enabled);
+				layer->Enable(controls_enabled);
+				for (auto *m : margin) m->Enable(controls_enabled);
+				return;
+			}
+			bool can_text = controls_enabled && c->collab->CanLocalEditText();
+			bool can_time = controls_enabled && c->collab->CanLocalEditTime();
+			bool can_meta = controls_enabled && c->collab->CanLocalEditMeta();
+			edit_ctrl->SetReadOnly(!can_text);
+			start_time->Enable(can_time);
+			end_time->Enable(can_time);
+			duration->Enable(can_time);
+			comment_box->Enable(can_meta);
+			style_box->Enable(can_meta);
+			actor_box->Enable(can_meta);
+			effect_box->Enable(can_meta);
+			layer->Enable(can_meta);
+			for (auto *m : margin) m->Enable(can_meta);
+		}));
 	}
 }
 

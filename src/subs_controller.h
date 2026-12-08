@@ -127,9 +127,9 @@ public:
 	/// @brief Redo the last undone changes
 	void Redo();
 	/// Check if undo stack is empty
-	bool IsUndoStackEmpty() const { return undo_stack.size() <= 1; };
+	bool IsUndoStackEmpty() const;
 	/// Check if redo stack is empty
-	bool IsRedoStackEmpty() const { return redo_stack.empty(); };
+	bool IsRedoStackEmpty() const;
 	/// Get the description of the first undoable change
 	wxString GetUndoDescription() const;
 	/// Get the description of the first redoable change

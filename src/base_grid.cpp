@@ -36,6 +36,7 @@
 #include "ass_dialogue.h"
 #include "ass_file.h"
 #include "audio_box.h"
+#include "collab_controller.h"
 #include "compat.h"
 #include "grid_column.h"
 #include "options.h"
@@ -115,6 +116,8 @@ BaseGrid::BaseGrid(wxWindow* parent, agi::Context *context)
 		OPT_SUB("Subtitle/Overflow Highlight/Character Limit", [&](agi::OptionValue const&) { subtitle_overflow::InvalidateAll(); Refresh(false); }),
 		OPT_SUB("Subtitle/Grid/Hide Overrides", [&](agi::OptionValue const&) { Refresh(false); }),
 		context->project->AddVideoProviderListener([&](AsyncVideoProvider *) { subtitle_overflow::InvalidateAll(); Refresh(false); }),
+		context->collab->AddPresenceListener([&]{ Refresh(false); }),
+		context->collab->AddStateListener([&]{ Refresh(false); }),
 	});
 
 	Bind(wxEVT_CONTEXT_MENU, &BaseGrid::OnContextMenu, this);
@@ -439,6 +442,38 @@ void BaseGrid::OnPaint(wxPaintEvent &) {
 			if (paint_columns[j])
 				columns[j]->Paint(dc, x, y, curDiag, context);
 			x += columns[j]->Width();
+		}
+
+		// Collaboration presence indicators (left stripe, right nickname pill & lock icon)
+		if (context->collab && context->collab->IsActive() && curDiag->SyncUid != 0) {
+			auto peers = context->collab->GetPeersOnLine(curDiag->SyncUid);
+			uint32_t lock_owner = context->collab->GetLineLockOwner(curDiag->SyncUid);
+			if (!peers.empty()) {
+				int stripe_h = std::max(1, lineHeight / static_cast<int>(peers.size()));
+				for (size_t pi = 0; pi < peers.size(); ++pi) {
+					dc.SetPen(*wxTRANSPARENT_PEN);
+					dc.SetBrush(wxBrush(peers[pi].color));
+					dc.DrawRectangle(0, y + static_cast<int>(pi) * stripe_h, 4, stripe_h);
+				}
+				wxString badge = to_wx(peers[0].nickname);
+				if (peers.size() > 1)
+					badge += wxString::Format(" +%zu", peers.size() - 1);
+				if (lock_owner != 0)
+					badge = wxString::FromUTF8("\xF0\x9F\x94\x92 ") + badge;
+				wxSize ext = dc.GetTextExtent(badge);
+				int bx = std::max(grid_x + 4, w - ext.GetWidth() - 14);
+				dc.SetPen(*wxTRANSPARENT_PEN);
+				dc.SetBrush(wxBrush(peers[0].color));
+				dc.DrawRoundedRectangle(bx, y + 2, ext.GetWidth() + 10, std::max(10, lineHeight - 4), 4);
+				dc.SetTextForeground(*wxWHITE);
+				dc.DrawText(badge, bx + 5, y + 2);
+			} else if (lock_owner != 0) {
+				wxString badge = wxString::FromUTF8("\xF0\x9F\x94\x92");
+				wxSize ext = dc.GetTextExtent(badge);
+				int bx = std::max(grid_x + 4, w - ext.GetWidth() - 10);
+				dc.SetTextForeground(wxColour(210, 153, 34));
+				dc.DrawText(badge, bx, y + 2);
+			}
 		}
 
 		// Draw grid

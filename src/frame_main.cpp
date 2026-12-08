@@ -43,6 +43,7 @@
 #include "audio_controller.h"
 #include "audio_box.h"
 #include "base_grid.h"
+#include "collab_controller.h"
 #include "compat.h"
 #include "command/command.h"
 #include "dialog_detached_video.h"
@@ -133,7 +134,12 @@ FrameMain::FrameMain()
 	menu::GetMenuBar("main", this, (wxID_HIGHEST + 1) + 10000, context.get());
 
 	StartupLog("Create status bar");
-	CreateStatusBar(2);
+	CreateStatusBar(3);
+	int status_widths[3] = { -2, -1, 280 };
+	SetStatusWidths(3, status_widths);
+	BindConnection(context->collab->AddStateListener([this] {
+		SetStatusText(context->collab->GetStatusBarText(), 2);
+	}));
 
 	StartupLog("Set icon");
 #ifdef _WIN32
@@ -163,6 +169,8 @@ FrameMain::FrameMain()
 }
 
 FrameMain::~FrameMain () {
+	if (context && context->collab)
+		context->collab->Leave("Window closed");
 	context->project->CloseAudio();
 	context->project->CloseVideo();
 

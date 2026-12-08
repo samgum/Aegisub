@@ -114,6 +114,13 @@ Root: HKLM; Subkey: "SOFTWARE\Classes\Aegisub.Video.1\DefaultIcon"; ValueType: s
 Root: HKLM; Subkey: "SOFTWARE\Classes\Aegisub.Video.1\shell"; ValueType: string; ValueName: ""; ValueData: "open"; Flags: uninsdeletekey
 Root: HKLM; SubKey: "SOFTWARE\Classes\Aegisub.Video.1\shell\open"; ValueType: none; Flags: uninsdeletekey
 Root: HKLM; SubKey: "SOFTWARE\Classes\Aegisub.Video.1\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\aegisub.exe"" ""%L"""; Flags: uninsdeletekey
+; Custom URL protocol registration for one-click collaboration join (aegisub-sync://)
+Root: HKLM; Subkey: "SOFTWARE\Classes\aegisub-sync"; ValueType: string; ValueName: ""; ValueData: "URL:Aegisub Collaboration Protocol"; Flags: uninsdeletekey
+Root: HKLM; Subkey: "SOFTWARE\Classes\aegisub-sync"; ValueType: string; ValueName: "URL Protocol"; ValueData: ""; Flags: uninsdeletekey
+Root: HKLM; Subkey: "SOFTWARE\Classes\aegisub-sync\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: "{app}\aegisub.exe,0"; Flags: uninsdeletekey
+Root: HKLM; Subkey: "SOFTWARE\Classes\aegisub-sync\shell"; ValueType: none; Flags: uninsdeletekey
+Root: HKLM; Subkey: "SOFTWARE\Classes\aegisub-sync\shell\open"; ValueType: none; Flags: uninsdeletekey
+Root: HKLM; Subkey: "SOFTWARE\Classes\aegisub-sync\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\aegisub.exe"" ""%1"""; Flags: uninsdeletekey
 ; Default Programs registration
 Root: HKLM; Subkey: "SOFTWARE\Aegisub"; ValueType: none; Flags: uninsdeletekey
 Root: HKLM; Subkey: "SOFTWARE\Aegisub\Capabilities"; ValueType: none

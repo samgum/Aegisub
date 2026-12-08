@@ -122,6 +122,9 @@ struct AssDialogueBase {
 	/// the different versions of the file.
 	int Id;
 
+	/// Globally stable collaboration UID (memory-only, never serialized to .ass).
+	uint64_t SyncUid = 0;
+
 	int Row = -1;
 
 	/// Is this a comment line?

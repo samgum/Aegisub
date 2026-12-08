@@ -21,6 +21,7 @@ tests_src = [
     'tests/calltip_provider.cpp',
     'tests/character_count.cpp',
     'tests/charset.cpp',
+    'tests/collab_core.cpp',
     'tests/color.cpp',
     'tests/dialogue_lexer.cpp',
     'tests/format.cpp',

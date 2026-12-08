@@ -21,6 +21,7 @@
 #include "ass_file.h"
 #include "ass_info.h"
 #include "ass_style.h"
+#include "collab_controller.h"
 #include "compat.h"
 #include "command/command.h"
 #include "format.h"
@@ -308,6 +309,7 @@ void SubsController::SetFileName(agi::fs::path const& path) {
 }
 
 void SubsController::OnCommit(AssFileCommit c) {
+	if (context->collab && context->collab->IsApplyingRemote()) return;
 	if (c.message.empty() && !undo_stack.empty()) return;
 
 	commit_id = next_commit_id++;
@@ -367,6 +369,10 @@ void SubsController::OnTextSelectionChanged() {
 }
 
 void SubsController::Undo() {
+	if (context->collab && context->collab->IsActive()) {
+		context->collab->Undo();
+		return;
+	}
 	if (undo_stack.size() <= 1) return;
 	redo_stack.splice(redo_stack.end(), undo_stack, std::prev(undo_stack.end()));
 
@@ -378,6 +384,10 @@ void SubsController::Undo() {
 }
 
 void SubsController::Redo() {
+	if (context->collab && context->collab->IsActive()) {
+		context->collab->Redo();
+		return;
+	}
 	if (redo_stack.empty()) return;
 	undo_stack.splice(undo_stack.end(), redo_stack, std::prev(redo_stack.end()));
 
@@ -388,11 +398,27 @@ void SubsController::Redo() {
 	text_selection_connection.Unblock();
 }
 
+bool SubsController::IsUndoStackEmpty() const {
+	if (context->collab && context->collab->IsActive())
+		return !context->collab->CanUndo();
+	return undo_stack.size() <= 1;
+}
+
+bool SubsController::IsRedoStackEmpty() const {
+	if (context->collab && context->collab->IsActive())
+		return !context->collab->CanRedo();
+	return redo_stack.empty();
+}
+
 wxString SubsController::GetUndoDescription() const {
+	if (context->collab && context->collab->IsActive())
+		return context->collab->GetUndoDescription();
 	return IsUndoStackEmpty() ? wxString() : undo_stack.back().undo_description;
 }
 
 wxString SubsController::GetRedoDescription() const {
+	if (context->collab && context->collab->IsActive())
+		return context->collab->GetRedoDescription();
 	return IsRedoStackEmpty() ? wxString() : redo_stack.back().undo_description;
 }
 

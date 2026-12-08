@@ -572,6 +572,15 @@
 			"Thinking" : false,
 			"Cache" : true
 		},
+		"Collaboration" : {
+			"Nickname" : "",
+			"Relay URL" : "",
+			"Relay Access Token" : "",
+			"LAN Port" : 36921,
+			"LAN Discovery" : true,
+			"Auto Follow Video" : false,
+			"Bulk Op Threshold" : 50
+		},
 		"Furigana Annotation" : {
 			"Kana Mode" : 0,
 			"Outline Percent" : 50,

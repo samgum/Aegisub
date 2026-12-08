@@ -55,6 +55,7 @@ AssDialogue::AssDialogue(AssDialogue const& that)
 , AssEntryListHook(that)
 {
 	Id = ++next_id;
+	SyncUid = 0;
 }
 
 AssDialogue::AssDialogue(AssDialogueBase const& that) : AssDialogueBase(that) { }

@@ -13,6 +13,12 @@ libaegisub_src = [
     'audio/provider_pcm.cpp',
     'audio/provider_ram.cpp',
 
+    'collab/crypto.cpp',
+    'collab/permissions.cpp',
+    'collab/protocol.cpp',
+    'collab/transport_beast.cpp',
+    'collab/transport_wss.cpp',
+
     'common/calltip_provider.cpp',
     'common/character_count.cpp',
     'common/charset_6937.cpp',

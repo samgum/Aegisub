@@ -7583,3 +7583,55 @@ msgstr "信任作者並載入"
 #: ../src/project.cpp:0
 msgid "Do not load"
 msgstr "不載入"
+
+#: default_menu.json:0
+msgid "&Real-time Collaboration"
+msgstr "即時協作(&R)"
+
+#: ../src/command/collab.cpp:0
+msgid "&Start Real-time Collaboration..."
+msgstr "建立即時協作房間(&S)..."
+
+#: ../src/command/collab.cpp:0
+msgid "&Join Real-time Collaboration..."
+msgstr "加入即時協作房間(&J)..."
+
+#: ../src/command/collab.cpp:0
+msgid "Collaboration &Panel..."
+msgstr "協作面板與權限管理(&P)..."
+
+#: ../src/command/collab.cpp:0
+msgid "Save &Local Copy..."
+msgstr "儲存本機副本(&L)..."
+
+#: ../src/command/collab.cpp:0
+msgid "&Disconnect Collaboration"
+msgstr "中斷即時協作(&D)"
+
+#: ../src/command/collab.cpp:0
+msgid "&Lock Selected Lines (Collab)"
+msgstr "認領並鎖定所選列（協作）(&L)"
+
+#: ../src/command/collab.cpp:0
+msgid "&Unlock Selected Lines (Collab)"
+msgstr "解除所選列鎖定（協作）(&U)"
+
+#: ../src/dialog_collab_panel.cpp:0
+msgid "Real-time Collaboration Panel"
+msgstr "即時協作面板"
+
+#: ../src/dialog_collab_panel.cpp:0
+msgid "Collaborator Edit History"
+msgstr "協作者修改記錄"
+
+#: ../src/dialog_collab_panel.cpp:0
+msgid "View Edits..."
+msgstr "檢視修改記錄..."
+
+#: ../src/dialog_collab_panel.cpp:0
+msgid "Save Local Copy..."
+msgstr "儲存本機副本..."
+
+#: ../src/dialog_collab_panel.cpp:0
+msgid "Issue Single-Use Invite..."
+msgstr "簽發單人邀請碼..."

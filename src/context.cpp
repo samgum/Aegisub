@@ -19,6 +19,7 @@
 #include "ass_file.h"
 #include "audio_controller.h"
 #include "auto4_base.h"
+#include "collab_controller.h"
 #include "dialog_manager.h"
 #include "initial_line_state.h"
 #include "options.h"
@@ -44,6 +45,7 @@ Context::Context()
 , initialLineState(std::make_unique<InitialLineState>(this))
 , search(std::make_unique<SearchReplaceEngine>(this))
 , path(std::make_unique<Path>(*config::path))
+, collab(std::make_unique<collab::CollabController>(this))
 , dialog(std::make_unique<DialogManager>())
 {
 	subsController->SetSelectionController(selectionController.get());

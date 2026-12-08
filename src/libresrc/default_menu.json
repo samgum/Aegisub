@@ -25,6 +25,9 @@
         { "command" : "edit/line/paste" },
         { "command" : "edit/line/paste/over" },
         {},
+        { "command" : "collab/lock_selected" },
+        { "command" : "collab/unlock_selected" },
+        {},
         { "command" : "edit/line/delete" }
     ],
     "main" : "[Dummy, set in platform configs]",
@@ -125,6 +128,8 @@
         { "command" : "audio/open/noise" }
     ],
     "main/tools" : [
+        { "submenu" : "main/tools/collaboration", "text" : "&Real-time Collaboration" },
+        {},
         { "command" : "tool/lyrics_scroll" },
         {},
         { "command" : "tool/time/fix_common_errors" },
@@ -135,6 +140,17 @@
         { "command" : "tool/text/pair_check" },
         { "command" : "tool/ai/analysis_settings" },
         { "command" : "tool/text/furigana" }
+    ],
+    "main/tools/collaboration" : [
+        { "command" : "collab/host" },
+        { "command" : "collab/join" },
+        { "command" : "collab/panel" },
+        {},
+        { "command" : "collab/lock_selected" },
+        { "command" : "collab/unlock_selected" },
+        { "command" : "collab/save_copy" },
+        {},
+        { "command" : "collab/leave" }
     ],
     "main/view" : [
         { "command" : "app/language" },

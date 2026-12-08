@@ -106,6 +106,7 @@ if get_option('enable_update_checker')
     conf.set_quoted('UPDATE_CHECKER_SERVER', get_option('update_server'))
     conf.set_quoted('UPDATE_CHECKER_BASE_URL', get_option('update_url'))
 endif
+conf.set_quoted('COLLAB_DEFAULT_RELAY_URL', get_option('collab_default_relay'))
 
 deps = []
 
@@ -168,6 +169,12 @@ endif
 deps += boost_dep
 if host_machine.system() == 'windows'
     conf.set('BOOST_USE_WINDOWS_H', 1)
+    deps += [
+        cc.find_library('ws2_32', required: true),
+        cc.find_library('mswsock', required: true),
+        cc.find_library('iphlpapi', required: true),
+        cc.find_library('bcrypt', required: true),
+    ]
 endif
 
 deps += dependency('zlib')
@@ -374,7 +381,11 @@ if get_option('enable_update_checker')
         curl_options += 'openssl=enabled'
     endif
 
-    deps += dependency('libcurl', allow_fallback: true, default_options: curl_options)
+    curl_dep = dependency('libcurl', allow_fallback: true, default_options: curl_options)
+    deps += curl_dep
+    if curl_dep.type_name() == 'internal' or cc.has_function('curl_ws_send', prefix: '#include <curl/curl.h>', dependencies: curl_dep)
+        conf.set('WITH_CURL_WS', 1)
+    endif
 endif
 
 luajit = dependency('luajit', version: '>=2.0.0', required: get_option('system_luajit'),
