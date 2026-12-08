@@ -34,7 +34,7 @@ namespace {
 
 std::string json_to_str(json::Object const& o) {
 	std::ostringstream ss;
-	json::Writer::Write(o, ss);
+	agi::JsonWriter::Write(o, ss);
 	return ss.str();
 }
 

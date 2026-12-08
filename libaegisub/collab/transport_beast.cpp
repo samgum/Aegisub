@@ -531,7 +531,7 @@ bool LanDiscovery::StartAnnouncing(uint16_t ws_port, std::string room_name, std:
 			obj["max_peers"] = int64_t(max_peers);
 			obj["enc"] = encrypted;
 			std::ostringstream ss;
-			json::Writer::Write(obj, ss);
+			agi::JsonWriter::Write(obj, ss);
 			std::string payload = ss.str();
 
 			beast::error_code ec;
