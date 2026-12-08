@@ -415,7 +415,8 @@ std::vector<SyncOp> ComputeInverseOps(SyncShadowState const& before_shadow,
 
 int ApplyOpsToAssFile(AssFile &ass,
                       SyncShadowState &shadow,
-                      std::vector<SyncOp> const& ops) {
+                      std::vector<SyncOp> const& ops,
+                      AssFile *keep_alive) {
 	int commit_type = 0;
 
 	std::unordered_map<uint64_t, AssDialogue *> by_uid;
@@ -434,7 +435,10 @@ int ApplyOpsToAssFile(AssFile &ass,
 			break;
 		}
 		case SyncOpKind::StylesReplace: {
-			ass.Styles.clear_and_dispose([](AssStyle *s) { delete s; });
+			if (keep_alive)
+				keep_alive->Styles.splice(keep_alive->Styles.end(), ass.Styles);
+			else
+				ass.Styles.clear_and_dispose([](AssStyle *s) { delete s; });
 			for (auto const& raw : op.styles_raw)
 				ass.Styles.push_back(*new AssStyle(raw));
 			if (ass.Styles.empty())
@@ -456,7 +460,10 @@ int ApplyOpsToAssFile(AssFile &ass,
 		case SyncOpKind::LineDelete: {
 			if (auto it = by_uid.find(op.uid); it != by_uid.end()) {
 				AssDialogue *ptr = it->second;
-				ass.Events.erase_and_dispose(ass.iterator_to(*ptr), [](AssDialogue *p) { delete p; });
+				if (keep_alive)
+					keep_alive->Events.splice(keep_alive->Events.end(), ass.Events, ass.iterator_to(*ptr));
+				else
+					ass.Events.erase_and_dispose(ass.iterator_to(*ptr), [](AssDialogue *p) { delete p; });
 				by_uid.erase(it);
 				shadow.lines.erase(op.uid);
 				shadow.line_order.erase(std::remove(shadow.line_order.begin(), shadow.line_order.end(), op.uid), shadow.line_order.end());
@@ -548,12 +555,16 @@ int ApplyOpsToAssFile(AssFile &ass,
 
 void ApplyFullSnapshotToAssFile(AssFile &ass,
                                 SyncShadowState &shadow,
-                                SyncShadowState const& incoming) {
+                                SyncShadowState const& incoming,
+                                AssFile *keep_alive) {
 	ass.Info.clear();
 	for (auto const& kv : incoming.info)
 		ass.Info.emplace_back(kv.first, kv.second);
 
-	ass.Styles.clear_and_dispose([](AssStyle *s) { delete s; });
+	if (keep_alive)
+		keep_alive->Styles.splice(keep_alive->Styles.end(), ass.Styles);
+	else
+		ass.Styles.clear_and_dispose([](AssStyle *s) { delete s; });
 	for (auto const& raw : incoming.styles_raw)
 		ass.Styles.push_back(*new AssStyle(raw));
 	if (ass.Styles.empty())
@@ -564,7 +575,10 @@ void ApplyFullSnapshotToAssFile(AssFile &ass,
 		ass.Extradata.push_back(ExtradataEntry{e.id, e.key, e.value});
 	ass.next_extradata_id = incoming.next_extradata_id;
 
-	ass.Events.clear_and_dispose([](AssDialogue *d) { delete d; });
+	if (keep_alive)
+		keep_alive->Events.splice(keep_alive->Events.end(), ass.Events);
+	else
+		ass.Events.clear_and_dispose([](AssDialogue *d) { delete d; });
 	int row = 0;
 	for (uint64_t uid : incoming.line_order) {
 		auto it = incoming.lines.find(uid);

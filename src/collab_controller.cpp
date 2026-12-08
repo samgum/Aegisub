@@ -500,7 +500,7 @@ void CollabController::Leave(std::string const& reason) {
 }
 
 std::string CollabController::GetShareWebLink() const {
-	if (mode_ == SessionMode::LanHost) return GetShareProtocolUri();
+	if (mode_ == SessionMode::LanHost || mode_ == SessionMode::LanPeer) return GetShareProtocolUri();
 	std::string origin = RelayHttpOrigin();
 	if (origin.empty() || room_code_.empty()) return {};
 	std::string link = origin + "/join/" + room_code_;
@@ -515,6 +515,9 @@ std::string CollabController::GetShareProtocolUri() const {
 		if (has_room_key_)
 			uri += "#k=" + Base64UrlEncode(room_key_.data(), room_key_.size());
 		return uri;
+	}
+	if (mode_ == SessionMode::LanPeer) {
+		return {};
 	}
 	if (relay_url_.empty() || room_code_.empty()) return {};
 	std::string uri = "aegisub-sync://v1/join?relay=" + UrlEncode(relay_url_) + "&room=" + UrlEncode(room_code_);
@@ -1013,8 +1016,20 @@ void CollabController::HandleEncryptedAppMessage(uint32_t from_peer, json::Objec
 		if (auto it = msg.find("doc"); it != msg.end()) {
 			auto incoming = DeserializeShadow(static_cast<json::Object const&>(it->second));
 			applying_remote_ = true;
-			ApplyFullSnapshotToAssFile(*context_->ass, shadow_, incoming);
-			context_->ass->Commit("", AssFile::COMMIT_NEW);
+			{
+				// Keep old AssDialogue/AssStyle alive until AFTER Commit & SelectionController update
+				AssFile keep_alive;
+				ApplyFullSnapshotToAssFile(*context_->ass, shadow_, incoming, &keep_alive);
+				context_->ass->Commit("", AssFile::COMMIT_NEW);
+				if (context_->selectionController) {
+					if (!context_->ass->Events.empty()) {
+						AssDialogue *first = &context_->ass->Events.front();
+						context_->selectionController->SetSelectionAndActive({first}, first);
+					} else {
+						context_->selectionController->SetSelectionAndActive({}, nullptr);
+					}
+				}
+			}
 			applying_remote_ = false;
 			document_synced_ = true;
 			local_undo_.Clear();
@@ -1277,20 +1292,24 @@ void CollabController::ApplyRemoteOpsToContext(std::vector<SyncOp> const& ops) {
 	}
 
 	applying_remote_ = true;
-	int commit_type = ApplyOpsToAssFile(*context_->ass, shadow_, ops);
-	if (commit_type != 0) {
-		// Restore valid active line pointer before announcing commit if needed
-		if (context_->selectionController && (commit_type & AssFile::COMMIT_DIAG_ADDREM)) {
-			AssDialogue *found = nullptr;
-			for (auto &d : context_->ass->Events) {
-				if (d.SyncUid == active_uid) { found = &d; break; }
+	{
+		AssFile keep_alive;
+		int commit_type = ApplyOpsToAssFile(*context_->ass, shadow_, ops, &keep_alive);
+		if (commit_type != 0) {
+			context_->ass->Commit("", commit_type);
+			if (context_->selectionController && (commit_type & AssFile::COMMIT_DIAG_ADDREM)) {
+				AssDialogue *found = nullptr;
+				for (auto &d : context_->ass->Events) {
+					if (d.SyncUid == active_uid) { found = &d; break; }
+				}
+				if (!found && !context_->ass->Events.empty())
+					found = &context_->ass->Events.front();
+				if (found)
+					context_->selectionController->SetSelectionAndActive({found}, found);
+				else
+					context_->selectionController->SetSelectionAndActive({}, nullptr);
 			}
-			if (!found && !context_->ass->Events.empty())
-				found = &context_->ass->Events.front();
-			if (found)
-				context_->selectionController->SetSelectionAndActive({found}, found);
 		}
-		context_->ass->Commit("", commit_type);
 	}
 	applying_remote_ = false;
 	PresenceChanged();
@@ -1467,9 +1486,20 @@ void CollabController::SubmitLocalOps(wxString const& desc, std::vector<SyncOp> 
 
 void CollabController::RevertLocalToShadow(std::string const& reason) {
 	applying_remote_ = true;
-	SyncShadowState snap = shadow_;
-	ApplyFullSnapshotToAssFile(*context_->ass, shadow_, snap);
-	context_->ass->Commit("", AssFile::COMMIT_NEW);
+	{
+		AssFile keep_alive;
+		SyncShadowState snap = shadow_;
+		ApplyFullSnapshotToAssFile(*context_->ass, shadow_, snap, &keep_alive);
+		context_->ass->Commit("", AssFile::COMMIT_NEW);
+		if (context_->selectionController) {
+			if (!context_->ass->Events.empty()) {
+				AssDialogue *first = &context_->ass->Events.front();
+				context_->selectionController->SetSelectionAndActive({first}, first);
+			} else {
+				context_->selectionController->SetSelectionAndActive({}, nullptr);
+			}
+		}
+	}
 	applying_remote_ = false;
 	NotifyStatusBar(_("Permission denied: ") + to_wx(reason));
 }

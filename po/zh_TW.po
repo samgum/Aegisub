@@ -7998,3 +7998,6 @@ msgstr "權限不足："
 
 msgid "You do not have permission to lock lines."
 msgstr "你沒有鎖定字幕行的權限。"
+
+msgid "Copied!"
+msgstr "已複製！"

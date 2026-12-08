@@ -3,6 +3,7 @@
 #include <libaegisub/signal.h>
 
 #include <wx/dialog.h>
+#include <wx/timer.h>
 
 namespace agi {
 	struct Context;
@@ -37,10 +38,12 @@ class DialogCollaboration final : public wxDialog, private agi::signal::Connecti
 
 	wxTextCtrl *chat_log_;
 	wxTextCtrl *chat_input_;
+	wxTimer copy_reset_timer_;
 
 	void RefreshAll();
 	void OnChatReceived(agi::collab::ChatMessage const& msg);
 	uint32_t SelectedPeerId() const;
+	void FlashCopied(wxButton *btn);
 
 public:
 	explicit DialogCollaboration(agi::Context *c);

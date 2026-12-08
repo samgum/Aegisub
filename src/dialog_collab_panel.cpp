@@ -372,11 +372,18 @@ DialogCollaboration::DialogCollaboration(agi::Context *c)
 	BindConnection(c_->collab->AddPresenceListener(&DialogCollaboration::RefreshAll, this));
 	BindConnection(c_->collab->AddChatListener(&DialogCollaboration::OnChatReceived, this));
 
+	copy_reset_timer_.Bind(wxEVT_TIMER, [this](wxTimerEvent &) {
+		copy_web_btn_->SetLabel(_("Copy Share Link"));
+		copy_uri_btn_->SetLabel(_("Copy Direct URI"));
+	});
+
 	copy_web_btn_->Bind(wxEVT_BUTTON, [this](wxCommandEvent &) {
 		CopyToClipboard(to_wx(c_->collab->GetShareWebLink()));
+		FlashCopied(copy_web_btn_);
 	});
 	copy_uri_btn_->Bind(wxEVT_BUTTON, [this](wxCommandEvent &) {
 		CopyToClipboard(to_wx(c_->collab->GetShareProtocolUri()));
+		FlashCopied(copy_uri_btn_);
 	});
 	issue_invite_btn_->Bind(wxEVT_BUTTON, [this](wxCommandEvent &) {
 		DialogIssueInvite dlg(this);
@@ -462,6 +469,13 @@ DialogCollaboration::DialogCollaboration(agi::Context *c)
 	for (auto const& cm : c_->collab->ChatHistory())
 		OnChatReceived(cm);
 	RefreshAll();
+}
+
+void DialogCollaboration::FlashCopied(wxButton *btn) {
+	copy_web_btn_->SetLabel(_("Copy Share Link"));
+	copy_uri_btn_->SetLabel(_("Copy Direct URI"));
+	if (btn) btn->SetLabel(_("Copied!"));
+	copy_reset_timer_.StartOnce(1500);
 }
 
 uint32_t DialogCollaboration::SelectedPeerId() const {

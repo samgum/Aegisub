@@ -102,14 +102,19 @@ std::vector<SyncOp> ComputeInverseOps(SyncShadowState const& before_shadow,
                                       std::vector<SyncOp> const& forward_ops);
 
 /// Applies ops to `ass` and updates `shadow`, returning the combined AssFile::CommitType mask.
+/// If `keep_alive` is non-null, removed AssDialogue/AssStyle nodes are spliced into it so callers
+/// can keep old pointers alive until after AssFile::Commit and SelectionController updates.
 int ApplyOpsToAssFile(AssFile &ass,
                       SyncShadowState &shadow,
-                      std::vector<SyncOp> const& ops);
+                      std::vector<SyncOp> const& ops,
+                      AssFile *keep_alive = nullptr);
 
 /// Replaces `ass` completely from a full SyncShadowState snapshot.
+/// If `keep_alive` is non-null, old Events/Styles are swapped into it to prevent use-after-free.
 void ApplyFullSnapshotToAssFile(AssFile &ass,
                                 SyncShadowState &shadow,
-                                SyncShadowState const& incoming);
+                                SyncShadowState const& incoming,
+                                AssFile *keep_alive = nullptr);
 
 /// Computes deterministic SHA-256 hex digest of the document for integrity checks.
 std::string ComputeDocumentHash(SyncShadowState const& shadow);
