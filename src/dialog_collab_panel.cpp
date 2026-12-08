@@ -276,15 +276,21 @@ public:
 } // namespace
 
 DialogCollaboration::DialogCollaboration(agi::Context *c)
-: wxDialog(c->parent, wxID_ANY, _("Real-time Collaboration Panel"), wxDefaultPosition, wxSize(560, 620), wxDEFAULT_DIALOG_STYLE | wxRESIZE_BORDER)
+: wxDialog(c->parent, wxID_ANY, _("Real-time Collaboration Panel"), wxDefaultPosition, wxDefaultSize, wxDEFAULT_DIALOG_STYLE | wxRESIZE_BORDER)
 , c_(c)
 {
 	auto *root = new wxBoxSizer(wxVERTICAL);
 
 	// 1. Room status & sharing
 	auto *info_box = new wxStaticBoxSizer(wxVERTICAL, this, _("Session & Sharing"));
+	auto *status_row = new wxBoxSizer(wxHORIZONTAL);
 	status_label_ = new wxStaticText(this, wxID_ANY, _("Not connected"));
-	info_box->Add(status_label_, 0, wxEXPAND | wxALL, 4);
+	auto *quick_host_btn = new wxButton(this, wxID_ANY, _("Start Room..."));
+	auto *quick_join_btn = new wxButton(this, wxID_ANY, _("Join Room..."));
+	status_row->Add(status_label_, 1, wxALIGN_CENTER_VERTICAL | wxRIGHT, 8);
+	status_row->Add(quick_host_btn, 0, wxRIGHT, 6);
+	status_row->Add(quick_join_btn, 0);
+	info_box->Add(status_row, 0, wxEXPAND | wxALL, 4);
 
 	share_link_ctrl_ = new wxTextCtrl(this, wxID_ANY, "", wxDefaultPosition, wxDefaultSize, wxTE_READONLY);
 	info_box->Add(share_link_ctrl_, 0, wxEXPAND | wxLEFT | wxRIGHT | wxBOTTOM, 4);
@@ -310,11 +316,12 @@ DialogCollaboration::DialogCollaboration(agi::Context *c)
 
 	// 2. Members & Permissions
 	auto *mem_box = new wxStaticBoxSizer(wxVERTICAL, this, _("Collaborators & Permissions"));
-	members_list_ = new wxListCtrl(this, wxID_ANY, wxDefaultPosition, wxSize(-1, 160), wxLC_REPORT | wxLC_SINGLE_SEL);
-	members_list_->InsertColumn(0, _("Peer"), wxLIST_FORMAT_LEFT, 150);
-	members_list_->InsertColumn(1, _("Role"), wxLIST_FORMAT_LEFT, 100);
-	members_list_->InsertColumn(2, _("Active Line"), wxLIST_FORMAT_LEFT, 85);
-	members_list_->InsertColumn(3, _("Status"), wxLIST_FORMAT_LEFT, 120);
+	members_list_ = new wxListCtrl(this, wxID_ANY, wxDefaultPosition, FromDIP(wxSize(-1, 150)), wxLC_REPORT | wxLC_SINGLE_SEL);
+	members_list_->SetMinSize(FromDIP(wxSize(-1, 140)));
+	members_list_->InsertColumn(0, _("Peer"), wxLIST_FORMAT_LEFT, FromDIP(180));
+	members_list_->InsertColumn(1, _("Role"), wxLIST_FORMAT_LEFT, FromDIP(110));
+	members_list_->InsertColumn(2, _("Active Line"), wxLIST_FORMAT_LEFT, FromDIP(95));
+	members_list_->InsertColumn(3, _("Status"), wxLIST_FORMAT_LEFT, FromDIP(130));
 	mem_box->Add(members_list_, 1, wxEXPAND | wxALL, 4);
 
 	auto *mem_btns1 = new wxBoxSizer(wxHORIZONTAL);
@@ -353,7 +360,8 @@ DialogCollaboration::DialogCollaboration(agi::Context *c)
 
 	// 4. Activity & Chat
 	auto *chat_box = new wxStaticBoxSizer(wxVERTICAL, this, _("Activity & Chat"));
-	chat_log_ = new wxTextCtrl(this, wxID_ANY, "", wxDefaultPosition, wxSize(-1, 130), wxTE_MULTILINE | wxTE_READONLY);
+	chat_log_ = new wxTextCtrl(this, wxID_ANY, "", wxDefaultPosition, FromDIP(wxSize(-1, 135)), wxTE_MULTILINE | wxTE_READONLY);
+	chat_log_->SetMinSize(FromDIP(wxSize(-1, 120)));
 	chat_box->Add(chat_log_, 1, wxEXPAND | wxALL, 4);
 	auto *send_row = new wxBoxSizer(wxHORIZONTAL);
 	chat_input_ = new wxTextCtrl(this, wxID_ANY, "", wxDefaultPosition, wxDefaultSize, wxTE_PROCESS_ENTER);
@@ -365,8 +373,11 @@ DialogCollaboration::DialogCollaboration(agi::Context *c)
 	root->Add(chat_box, 1, wxEXPAND | wxLEFT | wxRIGHT | wxBOTTOM, 6);
 
 	SetSizerAndFit(root);
-	SetMinSize(wxSize(620, 560));
-	SetSize(wxSize(640, 580));
+	SetMinSize(FromDIP(wxSize(680, 620)));
+	SetSize(FromDIP(wxSize(720, 660)));
+
+	quick_host_btn->Bind(wxEVT_BUTTON, [this](wxCommandEvent &) { ShowCollabHostDialog(c_); });
+	quick_join_btn->Bind(wxEVT_BUTTON, [this](wxCommandEvent &) { ShowCollabJoinDialog(c_); });
 
 	BindConnection(c_->collab->AddStateListener(&DialogCollaboration::RefreshAll, this));
 	BindConnection(c_->collab->AddPresenceListener(&DialogCollaboration::RefreshAll, this));

@@ -8001,3 +8001,9 @@ msgstr "你沒有鎖定字幕行的權限。"
 
 msgid "Copied!"
 msgstr "已複製！"
+
+msgid "Start Room..."
+msgstr "發起房間..."
+
+msgid "Join Room..."
+msgstr "加入房間..."

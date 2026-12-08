@@ -8460,3 +8460,9 @@ msgstr "你没有锁定字幕行的权限。"
 
 msgid "Copied!"
 msgstr "已复制！"
+
+msgid "Start Room..."
+msgstr "发起房间..."
+
+msgid "Join Room..."
+msgstr "加入房间..."
