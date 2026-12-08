@@ -880,7 +880,12 @@ void CollabController::HandleControlJson(uint32_t from_peer, json::Object const&
 		ack["room_code"] = room_code_;
 		ack["assigned_role"] = RoleToString(m.role);
 		ack["assigned_perm_mask"] = int64_t(m.perm_mask);
-		if (!wrapped_out.empty()) ack["wrapped_room_key"] = wrapped_out;
+		if (!wrapped_out.empty()) {
+			ack["wrapped_room_key"] = wrapped_out;
+		} else if (policy_.link_enabled && !m.pending_approval && has_room_key_) {
+			// LAN direct discovery joins do not carry #k= in UDP beacons; share session key directly over LAN
+			ack["lan_session_key"] = Base64UrlEncode(room_key_.data(), room_key_.size());
+		}
 		SendControlJson(from_peer, ack);
 
 		if (!m.pending_approval) {
@@ -905,6 +910,14 @@ void CollabController::HandleControlJson(uint32_t from_peer, json::Object const&
 				room_key_ = *unwrapped;
 				has_room_key_ = true;
 			}
+		} else if (!has_room_key_) {
+			std::string lan_key_b64 = jstr(msg, "lan_session_key");
+			if (!lan_key_b64.empty()) {
+				if (auto raw = Base64UrlDecode(lan_key_b64); raw && raw->size() == 32) {
+					std::memcpy(room_key_.data(), raw->data(), 32);
+					has_room_key_ = true;
+				}
+			}
 		}
 		CollabMember self;
 		self.peer_id = self_peer_id_;
@@ -916,6 +929,19 @@ void CollabController::HandleControlJson(uint32_t from_peer, json::Object const&
 		members_[self_peer_id_] = self;
 		PushSystemChat("Connected to LAN room " + room_code_);
 		StateChanged();
+		return;
+	}
+
+	if (t == "lan_key" && mode_ == SessionMode::LanPeer) {
+		if (!has_room_key_) {
+			std::string lan_key_b64 = jstr(msg, "lan_session_key");
+			if (!lan_key_b64.empty()) {
+				if (auto raw = Base64UrlDecode(lan_key_b64); raw && raw->size() == 32) {
+					std::memcpy(room_key_.data(), raw->data(), 32);
+					has_room_key_ = true;
+				}
+			}
+		}
 		return;
 	}
 }
@@ -1604,6 +1630,12 @@ void CollabController::ApprovePendingPeer(uint32_t peer_id, bool accept) {
 		return;
 	}
 	it->second.pending_approval = false;
+	if (mode_ == SessionMode::LanHost && has_room_key_) {
+		json::Object key_msg;
+		key_msg["t"] = "lan_key";
+		key_msg["lan_session_key"] = Base64UrlEncode(room_key_.data(), room_key_.size());
+		SendControlJson(peer_id, key_msg);
+	}
 	SendFullSnapshotTo(peer_id);
 	BroadcastRoomState();
 	PushSystemChat("Approved " + it->second.nickname + " to join.");

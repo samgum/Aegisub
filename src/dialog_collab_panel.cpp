@@ -317,22 +317,25 @@ DialogCollaboration::DialogCollaboration(agi::Context *c)
 	members_list_->InsertColumn(3, _("Status"), wxLIST_FORMAT_LEFT, 120);
 	mem_box->Add(members_list_, 1, wxEXPAND | wxALL, 4);
 
-	auto *mem_btns = new wxBoxSizer(wxHORIZONTAL);
+	auto *mem_btns1 = new wxBoxSizer(wxHORIZONTAL);
 	jump_btn_ = new wxButton(this, wxID_ANY, _("Jump"));
 	follow_btn_ = new wxButton(this, wxID_ANY, _("Follow"));
 	auto *edits_btn = new wxButton(this, wxID_ANY, _("View Edits..."));
+	mem_btns1->Add(jump_btn_, 0, wxRIGHT, 6);
+	mem_btns1->Add(follow_btn_, 0, wxRIGHT, 6);
+	mem_btns1->Add(edits_btn, 0);
+	mem_box->Add(mem_btns1, 0, wxLEFT | wxRIGHT | wxBOTTOM, 4);
+
+	auto *mem_btns2 = new wxBoxSizer(wxHORIZONTAL);
 	perms_btn_ = new wxButton(this, wxID_ANY, _("Permissions..."));
 	approve_btn_ = new wxButton(this, wxID_ANY, _("Approve"));
 	kick_btn_ = new wxButton(this, wxID_ANY, _("Kick"));
 	transfer_btn_ = new wxButton(this, wxID_ANY, _("Make Host"));
-	mem_btns->Add(jump_btn_, 0, wxRIGHT, 4);
-	mem_btns->Add(follow_btn_, 0, wxRIGHT, 4);
-	mem_btns->Add(edits_btn, 0, wxRIGHT, 4);
-	mem_btns->Add(perms_btn_, 0, wxRIGHT, 4);
-	mem_btns->Add(approve_btn_, 0, wxRIGHT, 4);
-	mem_btns->Add(kick_btn_, 0, wxRIGHT, 4);
-	mem_btns->Add(transfer_btn_, 0);
-	mem_box->Add(mem_btns, 0, wxLEFT | wxRIGHT | wxBOTTOM, 4);
+	mem_btns2->Add(perms_btn_, 0, wxRIGHT, 6);
+	mem_btns2->Add(approve_btn_, 0, wxRIGHT, 6);
+	mem_btns2->Add(kick_btn_, 0, wxRIGHT, 6);
+	mem_btns2->Add(transfer_btn_, 0);
+	mem_box->Add(mem_btns2, 0, wxLEFT | wxRIGHT | wxBOTTOM, 4);
 	root->Add(mem_box, 1, wxEXPAND | wxLEFT | wxRIGHT | wxBOTTOM, 6);
 
 	// 3. Line Locks & Save Local Copy
@@ -361,7 +364,9 @@ DialogCollaboration::DialogCollaboration(agi::Context *c)
 	chat_box->Add(send_row, 0, wxEXPAND | wxLEFT | wxRIGHT | wxBOTTOM, 4);
 	root->Add(chat_box, 1, wxEXPAND | wxLEFT | wxRIGHT | wxBOTTOM, 6);
 
-	SetSizer(root);
+	SetSizerAndFit(root);
+	SetMinSize(wxSize(620, 560));
+	SetSize(wxSize(640, 580));
 
 	BindConnection(c_->collab->AddStateListener(&DialogCollaboration::RefreshAll, this));
 	BindConnection(c_->collab->AddPresenceListener(&DialogCollaboration::RefreshAll, this));
