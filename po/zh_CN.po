@@ -8094,3 +8094,366 @@ msgstr "保存本地副本..."
 #: ../src/dialog_collab_panel.cpp:0
 msgid "Issue Single-Use Invite..."
 msgstr "签发单人邀请码..."
+
+msgid "Invalid Nickname"
+msgstr "昵称不合法"
+
+msgid "Failed to Start Collaboration"
+msgstr "发起实时协作失败"
+
+msgid "Start Real-time Collaboration"
+msgstr "发起实时协作"
+
+msgid "Public / Self-hosted Relay Server (WSS)"
+msgstr "公网 / 自托管中转服务器 (WSS)"
+
+msgid "Direct / LAN Host (No Server Needed)"
+msgstr "局域网直连主机（无需服务器）"
+
+msgid "Connection Mode"
+msgstr "连接模式"
+
+msgid "Your Nickname:"
+msgstr "你的昵称："
+
+msgid "Project Name:"
+msgstr "项目名称："
+
+msgid "Relay Server Settings"
+msgstr "中转服务器设置"
+
+msgid "Relay WSS URL:"
+msgstr "中转 WSS 地址："
+
+msgid "Host API Token:"
+msgstr "房主 API 令牌："
+
+msgid "Optional if relay is open; required on private host servers"
+msgstr "公开中转可留空；私人中转服务器需填写桌面令牌"
+
+msgid "Direct / LAN Host Settings"
+msgstr "局域网直连主机设置"
+
+msgid "Listen Port (TCP):"
+msgstr "监听端口 (TCP)："
+
+msgid "Broadcast room on local network (UDP auto-discovery)"
+msgstr "在局域网内广播房间（UDP 自动发现）"
+
+msgid "Room Permissions (Adjustable Anytime)"
+msgstr "房间权限设置（开房后可随时调整）"
+
+msgid "Default Role for Link Joins:"
+msgstr "链接加入时的默认角色："
+
+msgid "Editor (Full subtitle edit)"
+msgstr "协作者（完整编辑字幕）"
+
+msgid "Translator / Proofreader (Text & Meta)"
+msgstr "翻译 / 校对（仅文本与行属性）"
+
+msgid "Timer (Timing & Lines)"
+msgstr "打轴（仅时间轴与增删行）"
+
+msgid "Typesetter (Styles & Tags)"
+msgstr "特效 / 样式（样式与特效标签）"
+
+msgid "Viewer (Read-only)"
+msgstr "只读观摩（仅查看与保存副本）"
+
+msgid "Bulk Edit Threshold (lines):"
+msgstr "批量修改保护阈值（行数）："
+
+msgid "Allow joining via Share Link (uncheck for single-use invite codes only)"
+msgstr "允许通过分享链接加入（取消勾选则仅限单人一次性邀请码）"
+
+msgid "Require Host approval before new link peers can view/edit"
+msgstr "开启房主审批候诊室（新成员需经批准后才可查看/编辑）"
+
+msgid "Start Sharing"
+msgstr "开始协作共享"
+
+msgid "Please paste a Share Link, Single-Use Invite Code, or LAN IP:Port."
+msgstr "请粘贴分享链接、单人一次性邀请码或局域网 IP:端口。"
+
+msgid "Join Collaboration"
+msgstr "加入实时协作"
+
+msgid "Failed to Join Collaboration"
+msgstr "加入实时协作失败"
+
+msgid "Join Real-time Collaboration"
+msgstr "加入实时协作房间"
+
+msgid "Paste a Share Link (https://... or aegisub-sync://...), a Single-Use Invite Code (e.g. SGMY-XXXX-XXXX),\na Room Code, or a Direct LAN address (IP:Port):"
+msgstr "请粘贴分享链接（https://... 或 aegisub-sync://...）、单人一次性邀请码（如 SGMY-XXXX-XXXX）、\n房间号或局域网直连地址（IP:端口）："
+
+msgid "Link / Invite Code / Address:"
+msgstr "链接 / 邀请码 / 地址："
+
+msgid "Relay Server (auto-filled):"
+msgstr "中转服务器（自动填充）："
+
+msgid "Used for short invite codes / room codes"
+msgstr "用于短邀请码或房间号连接"
+
+msgid "Discovered LAN Rooms (Double-click to fill)"
+msgstr "局域网内发现的房间（双击自动填入）"
+
+msgid "Project"
+msgstr "项目"
+
+msgid "Host"
+msgstr "房主"
+
+msgid "Address"
+msgstr "地址"
+
+msgid "Peers"
+msgstr "在线人数"
+
+msgid "Join Room"
+msgstr "加入房间"
+
+msgid "Edit Subtitle Text"
+msgstr "编辑字幕正文文本"
+
+msgid "Edit Timestamps (Start/End)"
+msgstr "编辑时间轴（开始/结束时间）"
+
+msgid "Edit Line Metadata (Style/Actor/Layer/Effect)"
+msgstr "编辑行属性（样式/说话人/图层/特效）"
+
+msgid "Insert / Delete / Split Lines"
+msgstr "插入 / 删除 / 拆分字幕行"
+
+msgid "Reorder / Sort Lines"
+msgstr "调整行序 / 排序字幕行"
+
+msgid "Edit Styles ([V4+ Styles])"
+msgstr "编辑样式表（[V4+ Styles]）"
+
+msgid "Edit Script Info / Resolution"
+msgstr "编辑脚本信息 / 分辨率"
+
+msgid "Allow Bulk Edits (> threshold)"
+msgstr "允许超阈值大批量修改"
+
+msgid "Claim / Lock Lines"
+msgstr "认领 / 锁定字幕行"
+
+msgid "Manage Members & Force Unlock"
+msgstr "管理成员与强制解锁"
+
+msgid "Role Preset:"
+msgstr "角色预设："
+
+msgid "Co-Host / Admin"
+msgstr "副房主 / 管理员"
+
+msgid "Editor"
+msgstr "协作者"
+
+msgid "Timer"
+msgstr "打轴"
+
+msgid "Translator / Proofreader"
+msgstr "翻译 / 校对"
+
+msgid "Typesetter"
+msgstr "特效 / 样式"
+
+msgid "Fine-Grained Permissions"
+msgstr "细粒度权限设置"
+
+msgid "Issue Single-Use Invite Code"
+msgstr "签发单人一次性邀请码"
+
+msgid "Collaborator Label:"
+msgstr "协作者备注："
+
+msgid "e.g. Timer - Alex"
+msgstr "例如：打轴 - 小李"
+
+msgid "Custom Code (optional):"
+msgstr "自定义邀请码（可选）："
+
+msgid "Leave empty to auto-generate SGMY-XXXX-XXXX"
+msgstr "留空将自动生成 SGMY-XXXX-XXXX"
+
+msgid "Assigned Role:"
+msgstr "分配角色："
+
+msgid "Max Uses (1 = single person):"
+msgstr "最大核销人数（1 = 严格一码一人）："
+
+msgid "Expires (minutes, 0 = none):"
+msgstr "有效期（分钟，0 = 永不过期）："
+
+msgid "Bound Permissions"
+msgstr "绑定权限"
+
+msgid "Filter Collaborator:"
+msgstr "筛选协作者："
+
+msgid "All Collaborators"
+msgstr "全部协作者"
+
+msgid "Refresh"
+msgstr "刷新"
+
+msgid "Rev"
+msgstr "版本"
+
+msgid "Collaborator"
+msgstr "协作者"
+
+msgid "Type"
+msgstr "操作类型"
+
+msgid "Before"
+msgstr "修改前"
+
+msgid "After"
+msgstr "修改后"
+
+msgid "Tip: Double-click any record to jump directly to that subtitle line."
+msgstr "提示：双击任意一条记录即可直接跳转到对应字幕行。"
+
+msgid "Session & Sharing"
+msgstr "会话与分享"
+
+msgid "Not connected"
+msgstr "未连接"
+
+msgid "Copy Share Link"
+msgstr "复制分享链接"
+
+msgid "Copy Direct URI"
+msgstr "复制直连口令"
+
+msgid "Freeze Doc (Read-only)"
+msgstr "全局冻结（只读保护）"
+
+msgid "Allow Share Link"
+msgstr "允许链接加入"
+
+msgid "Require Approval"
+msgstr "开启入房审批"
+
+msgid "Collaborators & Permissions"
+msgstr "协作者与权限管理"
+
+msgid "Peer"
+msgstr "成员"
+
+msgid "Role"
+msgstr "角色"
+
+msgid "Active Line"
+msgstr "当前选中行"
+
+msgid "Status"
+msgstr "状态"
+
+msgid "Jump"
+msgstr "跳转"
+
+msgid "Follow"
+msgstr "跟随进度"
+
+msgid "Permissions..."
+msgstr "权限..."
+
+msgid "Approve"
+msgstr "批准加入"
+
+msgid "Kick"
+msgstr "踢出"
+
+msgid "Make Host"
+msgstr "移交房主"
+
+msgid "Lock Selected Lines"
+msgstr "锁定选中行"
+
+msgid "Unlock Selected Lines"
+msgstr "解锁选中行"
+
+msgid "Disconnect / Stop Sharing"
+msgstr "断开连接 / 停止协作"
+
+msgid "Activity & Chat"
+msgstr "动态与房间聊天"
+
+msgid "Send message to collaborators..."
+msgstr "向协作者发送消息..."
+
+msgid "Send"
+msgstr "发送"
+
+msgid "Issue Invite Failed"
+msgstr "签发邀请码失败"
+
+msgid "Single-use invite code issued and copied to clipboard:\n\n"
+msgstr "单人一次性邀请码已签发并复制到剪贴板：\n\n"
+
+msgid "\n\nSend this short code directly to your collaborator (no website link needed)."
+msgstr "\n\n直接把这串短码发给协作者即可在 Aegisub 中加入（无需网页链接）。"
+
+msgid "Invite Code Issued"
+msgstr "邀请码签发成功"
+
+msgid "Edit Permissions: "
+msgstr "调整权限："
+
+msgid "Save Local Copy of Collaborative Subtitles"
+msgstr "保存当前协同字幕的本地副本"
+
+msgid "Advanced Substation Alpha (*.ass)|*.ass"
+msgstr "ASS 字幕文件 (*.ass)|*.ass"
+
+msgid "Local copy saved successfully (without affecting the shared room)."
+msgstr "本地副本已成功保存（不会影响共享房间内的协作进度）。"
+
+msgid "Save Local Copy"
+msgstr "保存本地副本"
+
+msgid "Save Local Copy Failed"
+msgstr "保存本地副本失败"
+
+msgid "Offline - Start or Join a collaboration room from Tools menu."
+msgstr "未连接 - 请从「工具 → 实时协作」菜单发起或加入协作房间。"
+
+msgid " (You)"
+msgstr "（我）"
+
+msgid "Waiting Approval"
+msgstr "等待审批"
+
+msgid "Following"
+msgstr "正在跟随"
+
+msgid "Online"
+msgstr "在线"
+
+msgid "LAN"
+msgstr "局域网"
+
+msgid "Relay"
+msgstr "中转"
+
+msgid "online"
+msgstr "人在线"
+
+msgid "Edit rejected by host: "
+msgstr "修改已被房主拒绝："
+
+msgid "Collaborative edit"
+msgstr "协同编辑"
+
+msgid "Permission denied: "
+msgstr "权限不足："
+
+msgid "You do not have permission to lock lines."
+msgstr "你没有锁定字幕行的权限。"
