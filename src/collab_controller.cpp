@@ -43,7 +43,7 @@ bool parse_json_obj(std::string_view text, json::Object &out) {
 		std::istringstream ss{std::string(text)};
 		json::UnknownElement root;
 		json::Reader::Read(root, ss);
-		out = static_cast<json::Object const&>(root);
+		out = std::move(static_cast<json::Object&>(root));
 		return true;
 	} catch (...) {
 		return false;
