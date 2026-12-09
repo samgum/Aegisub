@@ -48,6 +48,8 @@ def main() -> int:
     assert_contains("src/collab_controller.cpp", "BroadcastFullSnapshot")
     assert_contains("src/collab_controller.cpp", "RequestResyncFromHost")
     assert_contains("src/collab_controller.cpp", "SendChatImage")
+    assert_contains("libaegisub/collab/transport_wss.cpp", "CURLOPT_SSL_SESSIONID_CACHE, 0L")
+    assert_contains("libaegisub/collab/transport_wss.cpp", "CURLOPT_CONNECTTIMEOUT, 604800L")
     assert_contains("src/libresrc/default_menu_platform.json", '"main/collaboration"')
     assert_contains("src/libresrc/osx/default_menu.json", '"main/collaboration"')
     assert_not_contains("src/collab_controller.cpp", "sgmy.org")

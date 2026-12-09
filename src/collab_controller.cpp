@@ -552,7 +552,8 @@ wxString CollabController::GetStatusBarText() const {
 		state_str = wxString::FromUTF8("\xE2\x9F\xB3 ") + _("Reconnecting") + " ";
 	else
 		state_str = wxString::FromUTF8("\xE2\x97\x8B ");
-	wxString txt = state_str + mode_str + " | " + to_wx(room_code_) +
+	wxString txt = state_str + mode_str +
+	       (room_code_.empty() ? wxString() : (" | " + to_wx(room_code_))) +
 	       wxString::Format(" | %zu ", members_.size()) + _("online") +
 	       " | " + to_wx(RoleToString(SelfRole()));
 	if (unread_messages_ > 0)

@@ -177,6 +177,11 @@ class CurlWssTransport final : public ISyncTransport {
 		curl_easy_setopt(curl, CURLOPT_CONNECTTIMEOUT, 15L);
 		curl_easy_setopt(curl, CURLOPT_NOSIGNAL, 1L);
 		curl_easy_setopt(curl, CURLOPT_USERAGENT, "Aegisub-Collab/1");
+		// Disable TLS session cache on CONNECT_ONLY handles: in libcurl 8.12.x,
+		// Windows Schannel (SEC_I_RENEGOTIATE on TLS 1.3 NewSessionTicket) and OpenSSL
+		// attempt to store session tickets during curl_easy_recv() after curl_easy_perform()
+		// has detached the internal multi handle, returning CURLE_BAD_FUNCTION_ARGUMENT.
+		curl_easy_setopt(curl, CURLOPT_SSL_SESSIONID_CACHE, 0L);
 
 		CURLcode rc = curl_easy_perform(curl);
 		if (rc != CURLE_OK) {
@@ -187,6 +192,11 @@ class CurlWssTransport final : public ISyncTransport {
 			if (cb.on_disconnected) cb.on_disconnected(err);
 			return;
 		}
+
+		// Extend connect timeout post-handshake (7 days, fits safely in 32-bit Windows long ms)
+		// so Schannel TLS 1.3 key updates / SEC_I_RENEGOTIATE during curl_easy_recv() never hit
+		// Curl_timeleft() expiry on long-lived WebSocket sessions.
+		curl_easy_setopt(curl, CURLOPT_CONNECTTIMEOUT, 604800L);
 
 		// Perform RFC 6455 HTTP/1.1 Upgrade handshake over the established TLS connection
 		auto key_bytes = RandomBytes(16);
@@ -219,7 +229,7 @@ class CurlWssTransport final : public ISyncTransport {
 
 		// Read HTTP response headers until \r\n\r\n
 		std::vector<uint8_t> rx_buf;
-		std::vector<uint8_t> tmp(16384);
+		std::vector<uint8_t> tmp(65536);
 		size_t hdr_end = std::string::npos;
 		auto hs_deadline = std::chrono::steady_clock::now() + std::chrono::seconds(15);
 		while (!stop_requested.load()) {
