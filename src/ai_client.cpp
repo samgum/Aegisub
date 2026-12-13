@@ -277,14 +277,14 @@ std::vector<ProviderPreset> const& GetProviderPresets() {
 	static const std::vector<ProviderPreset> presets = {
 		{ "DeepSeek", "https://api.deepseek.com", "deepseek-flash", true },
 		{ "DeepSeek Pro (V4)", "https://api.deepseek.com", "deepseek-v4-pro", true },
-		{ "Google Gemini (OpenAI-compatible)", "https://generativelanguage.googleapis.com/v1beta/openai", "gemini-4-hydrogen", true },
-		{ "OpenRouter", "https://openrouter.ai/api/v1", "google/gemini-4-hydrogen", true },
+		{ "Google Gemini (OpenAI-compatible)", "https://generativelanguage.googleapis.com/v1beta/openai", "gemini-4-neon", true },
+		{ "OpenRouter", "https://openrouter.ai/api/v1", "google/gemini-4-neon", true },
 		{ "Alibaba Cloud Bailian (Qwen 3.8)", "https://dashscope.aliyuncs.com/compatible-mode/v1", "qwen3.8-max", true },
-		{ "OpenAI", "https://api.openai.com/v1", "gpt-5.5", true },
+		{ "OpenAI", "https://api.openai.com/v1", "gpt-6.3-astra", true },
 		{ "xAI Grok", "https://api.x.ai/v1", "grok-4.7", true },
 		{ "Ollama (Local)", "http://127.0.0.1:11434/v1", "qwen3:14b", false },
 		{ "LM Studio (Local)", "http://127.0.0.1:1234/v1", "local-model", false },
-		{ "OpenAI-compatible custom", "https://api.openai.com/v1", "gpt-5.5", true }
+		{ "OpenAI-compatible custom", "https://api.openai.com/v1", "gpt-6.3-astra", true }
 	};
 	return presets;
 }
@@ -313,16 +313,16 @@ bool IsLocalEndpoint(std::string const& base_url) {
 std::string SanitizeModelId(std::string model) {
 	boost::trim(model);
 	std::string lower = to_lower_copy(model);
-	// Migrate retired pre-mid-2026 model IDs to their current active replacements.
+	// Migrate retired / sunsetting model IDs to their active replacements.
 	if (lower == "deepseek-chat")
 		return "deepseek-flash";
 	if (lower == "deepseek-reasoner")
 		return "deepseek-v4-pro";
-	if (lower == "gemini-2.5-flash" || lower == "gemini-2.5-flash-preview")
+	if (lower == "gemini-2.5-flash" || lower == "gemini-2.5-flash-preview" || lower == "gemini-4-argon")
 		return "gemini-4-neon";
 	if (lower == "gemini-2.5-pro")
 		return "gemini-4-hydrogen";
-	if (lower == "google/gemini-2.5-flash")
+	if (lower == "google/gemini-2.5-flash" || lower == "google/gemini-4-argon")
 		return "google/gemini-4-neon";
 	if (lower == "google/gemini-2.5-pro")
 		return "google/gemini-4-hydrogen";

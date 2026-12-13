@@ -9287,3 +9287,31 @@ msgstr "德语"
 
 msgid "Spanish"
 msgstr "西班牙语"
+
+
+msgid "AI partial-range timing"
+msgstr "AI 局部区间打轴"
+
+msgid "Selected subtitle lines time range (Partial timing)"
+msgstr "当前选中字幕行区间（局部打轴 / 局部重打）"
+
+msgid "Custom time range (Partial timing, mm:ss or hh:mm:ss)"
+msgstr "自定义时间区间（局部打轴，mm:ss 或 hh:mm:ss）"
+
+msgid "From Current"
+msgstr "取当前位置"
+
+msgid "Replace all subtitles (Ctrl+Z undoable)"
+msgstr "替换全部字幕（支持 Ctrl+Z 撤销）"
+
+msgid "Replace ONLY lines inside this time range (keep outside lines)"
+msgstr "仅替换该时间区间内的字幕（保留区间外全部原字幕）"
+
+msgid "Use all current project subtitle lines"
+msgstr "使用当前工程的全部字幕行"
+
+msgid "Use selected subtitle lines only (Partial alignment)"
+msgstr "仅使用当前选中的字幕行（局部对轴）"
+
+msgid "Replaced %d line(s) in range [%s - %s] with %d new timed line(s) (outside lines untouched, Ctrl+Z to undo)."
+msgstr "已替换 %d 行旧字幕（区间 [%s - %s]），写入 %d 行新时间轴（区间外字幕完好保留，按 Ctrl+Z 可撤销）。"

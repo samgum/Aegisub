@@ -66,12 +66,12 @@ def test_ai_model_compat_and_translator():
     assert "deepseek-flash" in ai_cpp
     assert "deepseek-v4-pro" in ai_cpp
     assert "gemini-4-neon" in ai_cpp
-    assert "gemini-4-hydrogen" in ai_cpp
     assert "gpt-transcribe" in ai_cpp
-    assert "gpt-5.5" in ai_cpp
+    assert "gpt-6.3-astra" in ai_cpp
     assert "grok-4.7" in ai_cpp
     assert "qwen3.8-max" in ai_cpp
     assert "gemini-2.5-flash" not in cfg
+    assert "gemini-4-argon" not in cfg
     assert "deepseek-chat" not in cfg
 
     assert "ShowAITranslateDialog" in tr_cpp
@@ -147,10 +147,11 @@ def test_ai_timing_review_and_lrc_workbench():
     assert "RunLocalForcedAligner(" in ai_cpp
     assert "SanitizeModelId(" in ai_cpp
 
-    # AI Auto-Timing & Forced Alignment dialog
+    # AI Auto-Timing & Forced Alignment dialog (incl. partial-range timing)
     assert "ShowAITimingDialog" in timing_cpp
     assert "align_script_to_whisper_words" in timing_cpp
     assert "PlanSilenceAwareChunks" in timing_cpp
+    assert "Replace ONLY lines inside this time range" in timing_cpp
     assert '"AI Timing"' in cfg
 
     # AI Review dialog & upgraded AI Translate placeholder guard

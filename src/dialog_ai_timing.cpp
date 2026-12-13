@@ -15,6 +15,7 @@
 #include "options.h"
 #include "project.h"
 #include "selection_controller.h"
+#include "video_controller.h"
 
 #include <libaegisub/audio/provider.h>
 
@@ -522,6 +523,8 @@ class DialogAITiming final : public wxDialog {
 	wxChoice *range_choice;
 	wxTextCtrl *range_start_ctrl;
 	wxTextCtrl *range_end_ctrl;
+	wxButton *set_start_cur_btn;
+	wxButton *set_end_cur_btn;
 	wxSpinCtrl *chunk_sec_spin;
 	wxSpinCtrl *silence_win_spin;
 	wxStaticText *chunk_estimate_label;
@@ -607,16 +610,30 @@ class DialogAITiming final : public wxDialog {
 		start_btn->Enable(!running);
 	}
 
+	int64_t GetCurrentCursorMs() const {
+		if (c->videoController && c->project && c->project->VideoProvider()) {
+			int frame = c->videoController->GetFrameN();
+			return std::max<int64_t>(0, static_cast<int64_t>(c->project->Timecodes().TimeAtFrame(frame)));
+		}
+		if (c->selectionController) {
+			if (auto *active = c->selectionController->GetActiveLine())
+				return std::max<int64_t>(0, static_cast<int64_t>(static_cast<int>(active->Start)));
+		}
+		return 0;
+	}
+
 	void UpdateModeVisibility() {
 		int mode = task_mode_choice->GetSelection();
 		bool is_align = (mode == 1 || mode == 2);
 		source_text_mode->Enable(is_align);
 		load_project_text_btn->Enable(is_align);
-		transcript_ctrl->Enable(is_align && source_text_mode->GetSelection() == 1);
+		transcript_ctrl->Enable(is_align && source_text_mode->GetSelection() == 2);
 
 		bool custom_range = (range_choice->GetSelection() == 2);
 		range_start_ctrl->Enable(custom_range);
 		range_end_ctrl->Enable(custom_range);
+		set_start_cur_btn->Enable(custom_range);
+		set_end_cur_btn->Enable(custom_range);
 	}
 
 	void LoadProjectLinesToBox() {
@@ -638,10 +655,10 @@ class DialogAITiming final : public wxDialog {
 		log_ctrl->AppendText(msg + "\n");
 	}
 
-	void ApplyAlignedLines(std::vector<AlignedLine> const& lines, int out_mode) {
+	void ApplyAlignedLines(std::vector<AlignedLine> const& lines, int out_mode, int64_t range_start_ms, int64_t range_end_ms) {
 		if (lines.empty()) return;
 
-		if (out_mode == 2) {
+		if (out_mode == 3) {
 			// Update existing dialogue lines in place by source_line_id
 			std::map<int, AlignedLine const*> by_id;
 			for (auto const& l : lines)
@@ -662,6 +679,42 @@ class DialogAITiming final : public wxDialog {
 				AppendLog(fmt_tl("Updated %d existing subtitle lines in place (press Ctrl+Z to undo).", static_cast<int>(updated)));
 				return;
 			}
+		}
+
+		if (out_mode == 1) {
+			// Partial-range replacement: remove ONLY dialogue lines whose midpoint falls inside [range_start_ms, range_end_ms],
+			// preserving all outside lines and comments untouched, and splice new lines in chronological order.
+			size_t removed = 0;
+			for (auto it = c->ass->Events.begin(); it != c->ass->Events.end(); ) {
+				auto cur = it++;
+				if (cur->Comment) continue;
+				int64_t s = static_cast<int>(cur->Start);
+				int64_t e = static_cast<int>(cur->End);
+				int64_t mid = (s + e) / 2;
+				if (mid >= range_start_ms && mid <= range_end_ms) {
+					AssDialogue *ptr = &(*cur);
+					c->ass->Events.erase(cur);
+					delete ptr;
+					++removed;
+				}
+			}
+
+			auto insert_pos = c->ass->Events.begin();
+			while (insert_pos != c->ass->Events.end() && static_cast<int>(insert_pos->Start) < range_start_ms)
+				++insert_pos;
+
+			for (auto const& l : lines) {
+				auto *d = new AssDialogue;
+				d->Start = static_cast<int>(l.start_ms);
+				d->End = static_cast<int>(l.end_ms);
+				d->Style = "Default";
+				d->Text = l.text;
+				c->ass->Events.insert(insert_pos, *d);
+			}
+			c->ass->Commit(_("AI partial-range timing"), AssFile::COMMIT_DIAG_ADDREM | AssFile::COMMIT_DIAG_FULL);
+			AppendLog(fmt_tl("Replaced %d line(s) in range [%s - %s] with %d new timed line(s) (outside lines untouched, Ctrl+Z to undo).",
+				static_cast<int>(removed), format_hms(range_start_ms), format_hms(range_end_ms), static_cast<int>(lines.size())));
+			return;
 		}
 
 		if (out_mode == 0)
@@ -690,11 +743,11 @@ class DialogAITiming final : public wxDialog {
 		if (idx >= 0 && static_cast<size_t>(idx) < presets.size())
 			add_unique(presets[idx].model);
 		if (idx == 0) {
-			for (char const* m : { "gemini-4-neon", "gemini-4-hydrogen", "gemini-4-carbon", "gemini-4-argon", "gemini-3.8-flash", "gemini-3.5-flash-lite" })
+			for (char const* m : { "gemini-4-neon", "gemini-4-hydrogen", "gemini-4-carbon", "gemini-3.8-flash", "gemini-3.5-flash-lite" })
 				add_unique(m);
 		}
 		else if (idx == 1) {
-			for (char const* m : { "google/gemini-4-neon", "google/gemini-4-hydrogen", "google/gemini-4-carbon", "google/gemini-4-argon", "google/gemini-3.8-flash", "openai/gpt-audio", "qwen/qwen3.8-omni-flash" })
+			for (char const* m : { "google/gemini-4-neon", "google/gemini-4-hydrogen", "google/gemini-4-carbon", "google/gemini-3.8-flash", "openai/gpt-6.3-astra", "openai/gpt-audio", "qwen/qwen3.8-omni-flash" })
 				add_unique(m);
 		}
 		else if (idx == 2) {
@@ -762,9 +815,12 @@ class DialogAITiming final : public wxDialog {
 
 		std::vector<std::pair<int, std::string>> target_lines;
 		if (task_mode == 1 || task_mode == 2) {
-			if (source_text_mode->GetSelection() == 0) {
+			int src_sel = source_text_mode->GetSelection();
+			if (src_sel == 0 || src_sel == 1) {
+				auto const& sel_set = c->selectionController->GetSelectedSet();
 				for (auto const& d : c->ass->Events) {
 					if (d.Comment) continue;
+					if (src_sel == 1 && sel_set.find(const_cast<AssDialogue*>(&d)) == sel_set.end()) continue;
 					std::string txt = d.GetStrippedText();
 					boost::trim(txt);
 					if (!txt.empty())
@@ -1043,14 +1099,14 @@ class DialogAITiming final : public wxDialog {
 
 			bool cancelled = cancel_token->load();
 			if (alive_token->load() && wxTheApp) {
-				wxTheApp->CallAfter([this, alive_token, all_lines = std::move(all_lines), out_mode, cancelled, had_error, last_error] {
+				wxTheApp->CallAfter([this, alive_token, all_lines = std::move(all_lines), out_mode, range_start_ms, range_end_ms, cancelled, had_error, last_error] {
 					if (!alive_token->load()) return;
 					running = false;
 					start_btn->Enable(true);
 					stop_btn->Enable(false);
 
 					if (!all_lines.empty())
-						ApplyAlignedLines(all_lines, out_mode);
+						ApplyAlignedLines(all_lines, out_mode, range_start_ms, range_end_ms);
 
 					if (cancelled)
 						AppendLog(_("AI timing cancelled."));
@@ -1113,13 +1169,15 @@ public:
 
 		wxArrayString ranges;
 		ranges.Add(_("Full audio track (auto-segmented for long movies)"));
-		ranges.Add(_("Selected subtitle lines time range"));
-		ranges.Add(_("Custom time range (mm:ss or hh:mm:ss)"));
+		ranges.Add(_("Selected subtitle lines time range (Partial timing)"));
+		ranges.Add(_("Custom time range (Partial timing, mm:ss or hh:mm:ss)"));
 		range_choice = new wxChoice(this, -1, wxDefaultPosition, wxDefaultSize, ranges);
-		range_choice->SetSelection(0);
+		range_choice->SetSelection(c->selectionController->GetSelectedSet().size() > 1 ? 1 : 0);
 
-		range_start_ctrl = new wxTextCtrl(this, -1, "00:00", wxDefaultPosition, FromDIP(wxSize(90, -1)));
-		range_end_ctrl = new wxTextCtrl(this, -1, "05:00", wxDefaultPosition, FromDIP(wxSize(90, -1)));
+		range_start_ctrl = new wxTextCtrl(this, -1, "00:00", wxDefaultPosition, FromDIP(wxSize(82, -1)));
+		set_start_cur_btn = new wxButton(this, -1, _("From Current"));
+		range_end_ctrl = new wxTextCtrl(this, -1, "05:00", wxDefaultPosition, FromDIP(wxSize(82, -1)));
+		set_end_cur_btn = new wxButton(this, -1, _("From Current"));
 
 		int saved_chunk = std::clamp<int>(static_cast<int>(OPT_GET("Tool/AI Timing/Chunk Seconds")->GetInt()), 30, 600);
 		int saved_win = std::clamp<int>(static_cast<int>(OPT_GET("Tool/AI Timing/Silence Window Seconds")->GetInt()), 0, 45);
@@ -1134,17 +1192,19 @@ public:
 		lang_choice->SetSelection(0);
 
 		wxArrayString out_modes;
-		out_modes.Add(_("Replace current subtitles (Ctrl+Z undoable)"));
+		out_modes.Add(_("Replace all subtitles (Ctrl+Z undoable)"));
+		out_modes.Add(_("Replace ONLY lines inside this time range (keep outside lines)"));
 		out_modes.Add(_("Append to current subtitles"));
 		out_modes.Add(_("Update timestamps of existing lines in place"));
 		output_mode_choice = new wxChoice(this, -1, wxDefaultPosition, wxDefaultSize, out_modes);
-		output_mode_choice->SetSelection(0);
+		output_mode_choice->SetSelection(range_choice->GetSelection() != 0 ? 1 : 0);
 
 		wxArrayString src_modes;
-		src_modes.Add(_("Use current project subtitle text"));
+		src_modes.Add(_("Use all current project subtitle lines"));
+		src_modes.Add(_("Use selected subtitle lines only (Partial alignment)"));
 		src_modes.Add(_("Use pasted untimed script / lyrics below"));
 		source_text_mode = new wxChoice(this, -1, wxDefaultPosition, wxDefaultSize, src_modes);
-		source_text_mode->SetSelection(0);
+		source_text_mode->SetSelection(c->selectionController->GetSelectedSet().size() > 1 ? 1 : 0);
 		load_project_text_btn = new wxButton(this, -1, _("Load Project Text"));
 		transcript_ctrl = new wxTextCtrl(this, -1, "", wxDefaultPosition, FromDIP(wxSize(-1, 130)), wxTE_MULTILINE);
 		transcript_ctrl->SetHint(_("Paste untimed dialogue or lyrics here (one line per cue) for Forced Alignment..."));
@@ -1182,9 +1242,11 @@ public:
 		auto *range_row = new wxBoxSizer(wxHORIZONTAL);
 		range_row->Add(range_choice, wxSizerFlags(1).CenterVertical().Border(wxRIGHT, 6));
 		range_row->Add(new wxStaticText(this, -1, _("Start:")), wxSizerFlags().CenterVertical().Border(wxRIGHT, 4));
-		range_row->Add(range_start_ctrl, wxSizerFlags().CenterVertical().Border(wxRIGHT, 6));
+		range_row->Add(range_start_ctrl, wxSizerFlags().CenterVertical().Border(wxRIGHT, 4));
+		range_row->Add(set_start_cur_btn, wxSizerFlags().CenterVertical().Border(wxRIGHT, 8));
 		range_row->Add(new wxStaticText(this, -1, _("End:")), wxSizerFlags().CenterVertical().Border(wxRIGHT, 4));
-		range_row->Add(range_end_ctrl, wxSizerFlags().CenterVertical());
+		range_row->Add(range_end_ctrl, wxSizerFlags().CenterVertical().Border(wxRIGHT, 4));
+		range_row->Add(set_end_cur_btn, wxSizerFlags().CenterVertical());
 
 		seg_grid->Add(new wxStaticText(this, -1, _("Audio Range:")), wxSizerFlags().CenterVertical());
 		seg_grid->Add(range_row, wxSizerFlags(1).Expand());
@@ -1234,16 +1296,32 @@ public:
 		preset_choice->Bind(wxEVT_CHOICE, &DialogAITiming::OnPresetChanged, this);
 		task_mode_choice->Bind(wxEVT_CHOICE, [this](wxCommandEvent&) {
 			if (task_mode_choice->GetSelection() != 0 && output_mode_choice->GetSelection() == 0)
-				output_mode_choice->SetSelection(2);
+				output_mode_choice->SetSelection(3);
 			UpdateModeVisibility();
 		});
 		source_text_mode->Bind(wxEVT_CHOICE, [this](wxCommandEvent&) { UpdateModeVisibility(); });
-		range_choice->Bind(wxEVT_CHOICE, [this](wxCommandEvent&) { UpdateModeVisibility(); UpdateAudioAndChunkPreview(); });
+		range_choice->Bind(wxEVT_CHOICE, [this](wxCommandEvent&) {
+			int rsel = range_choice->GetSelection();
+			if (rsel != 0 && task_mode_choice->GetSelection() == 0)
+				output_mode_choice->SetSelection(1);
+			else if (rsel == 0 && output_mode_choice->GetSelection() == 1)
+				output_mode_choice->SetSelection(0);
+			UpdateModeVisibility();
+			UpdateAudioAndChunkPreview();
+		});
+		set_start_cur_btn->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) {
+			range_start_ctrl->SetValue(to_wx(format_hms(GetCurrentCursorMs())));
+			UpdateAudioAndChunkPreview();
+		});
+		set_end_cur_btn->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) {
+			range_end_ctrl->SetValue(to_wx(format_hms(GetCurrentCursorMs())));
+			UpdateAudioAndChunkPreview();
+		});
 		range_start_ctrl->Bind(wxEVT_TEXT, [this](wxCommandEvent&) { UpdateAudioAndChunkPreview(); });
 		range_end_ctrl->Bind(wxEVT_TEXT, [this](wxCommandEvent&) { UpdateAudioAndChunkPreview(); });
 		chunk_sec_spin->Bind(wxEVT_SPINCTRL, [this](wxSpinEvent&) { UpdateAudioAndChunkPreview(); });
 		load_project_text_btn->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) {
-			source_text_mode->SetSelection(1);
+			source_text_mode->SetSelection(2);
 			LoadProjectLinesToBox();
 			UpdateModeVisibility();
 		});
