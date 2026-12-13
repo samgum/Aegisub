@@ -48,6 +48,9 @@ Write-Output 'Make install'
 meson install --no-rebuild --destdir $InstallerDir
 Write-Output 'Gathering files'
 Copy-New-Item $InstallerDir\bin\aegisub.exe  $PortableOutputDir
+if (Test-Path "$InstallerDir\bin\aegisub-cli.exe") {
+    Copy-New-Item $InstallerDir\bin\aegisub-cli.exe  $PortableOutputDir
+}
 
 Write-Output 'Copying - translations'
 Copy-New-Items "$InstallerDir\share\locale\*"  "$PortableOutputDir\locale" -Recurse

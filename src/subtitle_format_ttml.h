@@ -13,7 +13,7 @@
 // OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 
 /// @file subtitle_format_ttml.h
-/// @brief Reading TTML/DFXP timed text (including word-level <span> timing)
+/// @brief Reading and writing TTML/DFXP timed text (including word-level <span> timing and Apple Music metadata)
 /// @ingroup subtitle_io
 
 #pragma once
@@ -25,5 +25,7 @@ public:
 	TTMLSubtitleFormat();
 
 	std::vector<std::string> GetReadWildcards() const override;
+	std::vector<std::string> GetWriteWildcards() const override;
 	void ReadFile(AssFile *target, agi::fs::path const& filename, agi::vfr::Framerate const& fps, const char *encoding) const override;
+	void WriteFile(const AssFile *src, agi::fs::path const& filename, agi::vfr::Framerate const& fps, const char *encoding = "") const override;
 };

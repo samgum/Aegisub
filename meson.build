@@ -526,3 +526,26 @@ aegisub = executable('aegisub', aegisub_src, version_h, libresrc_headers, aegisu
                      install_dir: bindir,
                      dependencies: deps,
                      win_subsystem: 'windows')
+
+cli_deps = [boost_dep, dependency('threads')]
+if host_machine.system() == 'windows'
+    cli_deps += [
+        cc.find_library('ws2_32', required: true),
+        cc.find_library('mswsock', required: true),
+        cc.find_library('bcrypt', required: true),
+    ]
+endif
+
+aegisub_cli = executable('aegisub-cli',
+                         files(
+                             'src/cli_main.cpp',
+                             'libaegisub/common/cajun/elements.cpp',
+                             'libaegisub/common/cajun/reader.cpp',
+                             'libaegisub/common/cajun/writer.cpp',
+                         ),
+                         cpp_args: aegisub_defines,
+                         include_directories: [libaegisub_inc, include_directories('src')],
+                         install: true,
+                         install_dir: bindir,
+                         dependencies: cli_deps,
+                         win_subsystem: 'console')

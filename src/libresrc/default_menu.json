@@ -129,6 +129,7 @@
     ],
     "main/tools" : [
         { "command" : "tool/lyrics_scroll" },
+        { "command" : "tool/lyrics/lrc_ttml_editor" },
         {},
         { "command" : "tool/time/fix_common_errors" },
         { "command" : "tool/time/stitch" },
@@ -136,8 +137,12 @@
         { "command" : "tool/text/cleanup" },
         { "command" : "tool/text/chinese_convert" },
         { "command" : "tool/text/pair_check" },
+        {},
+        { "command" : "tool/ai/translate" },
         { "command" : "tool/ai/analysis_settings" },
-        { "command" : "tool/text/furigana" }
+        { "command" : "tool/text/furigana" },
+        {},
+        { "command" : "tool/control_bridge" }
     ],
     "main/collaboration" : [
         { "command" : "collab/panel" },

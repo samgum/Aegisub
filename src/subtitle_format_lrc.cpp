@@ -13,7 +13,7 @@
 // OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 
 /// @file subtitle_format_lrc.cpp
-/// @brief Reading LRC lyrics, including the enhanced (syllable-level, "A2")
+/// @brief Reading and writing LRC lyrics, including the enhanced (syllable-level, "A2")
 /// variant with inline <mm:ss.xx> word timestamps. Word timestamps map to
 /// ASS \kf sweeping karaoke durations so the import is karaoke-ready, and a
 /// trailing word timestamp (as exported by Apple Music) marks the line end.
@@ -23,20 +23,26 @@
 
 #include "ass_dialogue.h"
 #include "ass_file.h"
+#include "ass_karaoke.h"
 #include "options.h"
 #include "text_file_reader.h"
+#include "text_file_writer.h"
 
+#include <libaegisub/ass/karaoke.h>
 #include <libaegisub/ass/time.h>
 #include <libaegisub/log.h>
 
 #include <algorithm>
+#include <cctype>
 #include <charconv>
 #include <cmath>
 #include <cstdint>
+#include <cstdio>
 #include <limits>
 #include <string>
 #include <vector>
 
+#include <boost/algorithm/string/replace.hpp>
 #include <boost/algorithm/string/trim.hpp>
 
 namespace {
@@ -48,7 +54,7 @@ struct LrcLine {
 	bool has_syllables = false;
 };
 
-// Parse "mm:ss", "mm:ss.xx" or "mm:ss.xxx" (leading [ already consumed).
+// Parse "mm:ss", "mm:ss.xx", "mm:ss.xxx", or colon-centisecond "mm:ss:xx" (leading [ already consumed).
 // Returns milliseconds, or -1 if the tag is not a timestamp.
 int64_t ParseLrcTimestamp(std::string const& body) {
 	size_t colon = body.find(':');
@@ -64,6 +70,12 @@ int64_t ParseLrcTimestamp(std::string const& body) {
 	if (!parse_integer(std::string_view(body).substr(0, colon), minutes)) return -1;
 
 	size_t dot = body.find('.', colon);
+	if (dot == std::string::npos) {
+		// Accept common non-standard colon centiseconds "[mm:ss:xx]"
+		size_t second_colon = body.find(':', colon + 1);
+		if (second_colon != std::string::npos)
+			dot = second_colon;
+	}
 	// A string_view's explicit length is never npos: that produces an
 	// invalid pointer range for from_chars on ordinary [mm:ss] timestamps.
 	size_t sec_end = dot == std::string::npos ? body.size() : dot;
@@ -87,6 +99,32 @@ int64_t ParseLrcTimestamp(std::string const& body) {
 	return (minutes * 60 + seconds) * 1000 + frac_ms;
 }
 
+std::string FormatLrcTimestamp(int64_t ms) {
+	if (ms < 0) ms = 0;
+	int64_t total_cs = (ms + 5) / 10;
+	int64_t cs = total_cs % 100;
+	int64_t total_sec = total_cs / 100;
+	int64_t sec = total_sec % 60;
+	int64_t min = total_sec / 60;
+	char buf[32];
+	std::snprintf(buf, sizeof(buf), "%02lld:%02lld.%02lld",
+		static_cast<long long>(min),
+		static_cast<long long>(sec),
+		static_cast<long long>(cs));
+	return buf;
+}
+
+bool HasKaraokeTag(std::string const& raw_text) {
+	return raw_text.find("\\k") != std::string::npos
+		|| raw_text.find("\\K") != std::string::npos;
+}
+
+std::string ToLowerAscii(std::string s) {
+	for (char& ch : s)
+		ch = static_cast<char>(std::tolower(static_cast<unsigned char>(ch)));
+	return s;
+}
+
 // Parse one bracketed tag body; returns true when it is a timestamp whose
 // value is written to ms_out, false for metadata/other tags.
 bool TryParseTag(std::string const& body, int64_t& ms_out) {
@@ -106,11 +144,16 @@ std::vector<std::string> LrcSubtitleFormat::GetReadWildcards() const {
 	return {"lrc"};
 }
 
+std::vector<std::string> LrcSubtitleFormat::GetWriteWildcards() const {
+	return {"lrc"};
+}
+
 void LrcSubtitleFormat::ReadFile(AssFile *target, agi::fs::path const& filename, agi::vfr::Framerate const&, const char *encoding) const {
 	TextFileReader file(filename, encoding, false);
 	target->LoadDefault(false, OPT_GET("Subtitle Format/TXT/Default Style Catalog")->GetString());
 
 	int64_t offset_ms = 0;
+	std::string meta_ti, meta_ar, meta_al, meta_by;
 	std::vector<LrcLine> lines;
 	std::vector<int64_t> clear_markers;
 	std::vector<std::string> untimed_lines;
@@ -159,7 +202,20 @@ void LrcSubtitleFormat::ReadFile(AssFile *target, agi::fs::path const& filename,
 						offset_ms = off; // applied to all rows after reading the file
 				}
 			}
-			// other metadata tags (ti/ar/al/by/re/ve/...) are ignored
+			else {
+				auto colon_pos = body.find(':');
+				if (colon_pos != std::string::npos) {
+					std::string key = ToLowerAscii(body.substr(0, colon_pos));
+					std::string val = body.substr(colon_pos + 1);
+					boost::trim(val);
+					if (!val.empty()) {
+						if (key == "ti") meta_ti = val;
+						else if (key == "ar") meta_ar = val;
+						else if (key == "al") meta_al = val;
+						else if (key == "by") meta_by = val;
+					}
+				}
+			}
 
 			pos = close + 1;
 		}
@@ -271,16 +327,36 @@ void LrcSubtitleFormat::ReadFile(AssFile *target, agi::fs::path const& filename,
 	// for words shorter than 500 ms. Only missing/invalid ends need a fallback.
 	auto karaoke_cs = [](int64_t ms) { return static_cast<int>((ms + 5) / 10); };
 
+	if (!meta_ti.empty() && !meta_ar.empty())
+		target->SetScriptInfo("Title", meta_ar + " - " + meta_ti);
+	else if (!meta_ti.empty())
+		target->SetScriptInfo("Title", meta_ti);
+	if (!meta_ti.empty()) target->SetScriptInfo("LRC Title", meta_ti);
+	if (!meta_ar.empty()) target->SetScriptInfo("LRC Artist", meta_ar);
+	if (!meta_al.empty()) target->SetScriptInfo("LRC Album", meta_al);
+	if (!meta_by.empty()) target->SetScriptInfo("LRC By", meta_by);
+
 	for (size_t i = 0; i < lines.size(); ++i) {
 		auto const& cur = lines[i];
-		int64_t end_ms = i + 1 < lines.size() ? lines[i + 1].start_ms : cur.start_ms + 5000;
+		// Bilingual / dual-track LRC files often put original and translated
+		// lines at the exact same timestamp. Look ahead past equal-start
+		// siblings so both lines share the real duration instead of getting
+		// truncated to 500 ms.
+		size_t next_distinct = i + 1;
+		while (next_distinct < lines.size() && lines[next_distinct].start_ms == cur.start_ms)
+			++next_distinct;
+		bool is_bilingual_sibling = i > 0 && lines[i - 1].start_ms == cur.start_ms;
+
+		int64_t end_ms = next_distinct < lines.size() ? lines[next_distinct].start_ms : cur.start_ms + 5000;
 		auto clear_it = std::upper_bound(clear_markers.begin(), clear_markers.end(), cur.start_ms);
 		if (clear_it != clear_markers.end() && *clear_it < end_ms)
 			end_ms = *clear_it;
 		if (cur.end_marker_ms >= 0)
 			end_ms = cur.end_marker_ms;
-		if (i + 1 < lines.size() && end_ms > lines[i + 1].start_ms)
+		if (i + 1 < lines.size() && lines[i + 1].start_ms > cur.start_ms && end_ms > lines[i + 1].start_ms)
 			end_ms = lines[i + 1].start_ms;
+		else if (next_distinct < lines.size() && end_ms > lines[next_distinct].start_ms)
+			end_ms = lines[next_distinct].start_ms;
 		if (end_ms <= cur.start_ms) end_ms = cur.start_ms + 500;
 
 		// The events list uses an auto-unlink intrusive hook and owns its
@@ -290,6 +366,8 @@ void LrcSubtitleFormat::ReadFile(AssFile *target, agi::fs::path const& filename,
 		auto diag = new AssDialogue;
 		diag->Start = agi::Time(static_cast<int>(std::clamp<int64_t>(cur.start_ms, 0, std::numeric_limits<int>::max())));
 		diag->End = agi::Time(static_cast<int>(std::clamp<int64_t>(end_ms, 0, std::numeric_limits<int>::max())));
+		if (is_bilingual_sibling)
+			diag->Actor = "translation";
 
 		if (cur.has_syllables && !cur.syllables.empty()) {
 			// \kf takes centiseconds of *duration per segment* and sweeps the
@@ -318,5 +396,102 @@ void LrcSubtitleFormat::ReadFile(AssFile *target, agi::fs::path const& filename,
 		}
 
 		target->Events.push_back(*diag);
+	}
+}
+
+void LrcSubtitleFormat::WriteFile(const AssFile *src, agi::fs::path const& filename, agi::vfr::Framerate const&, const char *encoding) const {
+	TextFileWriter file(filename, encoding ? encoding : "");
+
+	auto write_meta = [&](char const* tag, std::string_view value) {
+		if (value.empty()) return;
+		std::string clean(value);
+		boost::replace_all(clean, "\r", "");
+		boost::replace_all(clean, "\n", " ");
+		boost::trim(clean);
+		if (!clean.empty())
+			file.WriteLineToFile("[" + std::string(tag) + ":" + clean + "]");
+	};
+
+	auto lrc_ti = src->GetScriptInfo("LRC Title");
+	auto title = src->GetScriptInfo("Title");
+	if (!lrc_ti.empty())
+		write_meta("ti", lrc_ti);
+	else if (!title.empty() && title != "Default Aegisub file")
+		write_meta("ti", title);
+	write_meta("ar", src->GetScriptInfo("LRC Artist"));
+	write_meta("al", src->GetScriptInfo("LRC Album"));
+	write_meta("by", src->GetScriptInfo("LRC By"));
+
+	std::vector<const AssDialogue*> rows;
+	for (auto const& line : src->Events) {
+		if (!line.Comment)
+			rows.push_back(&line);
+	}
+	std::stable_sort(rows.begin(), rows.end(), [](const AssDialogue *a, const AssDialogue *b) {
+		return a->Start < b->Start;
+	});
+
+	for (size_t i = 0; i < rows.size(); ++i) {
+		auto const* line = rows[i];
+		int64_t start_ms = line->Start;
+		int64_t end_ms = line->End;
+		std::string line_ts = "[" + FormatLrcTimestamp(start_ms) + "]";
+
+		bool wrote_karaoke = false;
+		if (HasKaraokeTag(line->Text.get())) {
+			auto syls = ParseKaraokeSyllables(line);
+			std::string enhanced;
+			int64_t last_end_ms = start_ms;
+			bool any_text = false;
+			for (auto const& syl : syls) {
+				std::string seg = syl.text;
+				boost::replace_all(seg, "\\N", " ");
+				boost::replace_all(seg, "\\n", " ");
+				boost::replace_all(seg, "\\h", " ");
+				if (seg.empty()) {
+					last_end_ms = std::max<int64_t>(last_end_ms, static_cast<int64_t>(syl.start_time) + syl.duration);
+					continue;
+				}
+				any_text = true;
+				enhanced += "<" + FormatLrcTimestamp(syl.start_time) + ">" + seg;
+				last_end_ms = std::max<int64_t>(last_end_ms, static_cast<int64_t>(syl.start_time) + syl.duration);
+			}
+			if (any_text) {
+				int64_t marker_end = end_ms > start_ms ? end_ms : last_end_ms;
+				enhanced += "<" + FormatLrcTimestamp(marker_end) + ">";
+				file.WriteLineToFile(line_ts + enhanced);
+				wrote_karaoke = true;
+			}
+		}
+
+		if (!wrote_karaoke) {
+			std::string text = line->GetStrippedText();
+			boost::replace_all(text, "\\h", " ");
+			boost::replace_all(text, "\\n", "\\N");
+			size_t pos = 0;
+			bool wrote_any = false;
+			while (pos <= text.size()) {
+				size_t br = text.find("\\N", pos);
+				std::string part = br == std::string::npos ? text.substr(pos) : text.substr(pos, br - pos);
+				boost::trim(part);
+				if (!part.empty()) {
+					file.WriteLineToFile(line_ts + part);
+					wrote_any = true;
+				}
+				if (br == std::string::npos) break;
+				pos = br + 2;
+			}
+			if (!wrote_any) continue;
+		}
+
+		size_t next_distinct = i + 1;
+		while (next_distinct < rows.size() && rows[next_distinct]->Start == line->Start)
+			++next_distinct;
+		if (next_distinct == i + 1 && !wrote_karaoke && end_ms > start_ms) {
+			bool need_clear = (next_distinct == rows.size())
+				|| (static_cast<int64_t>(rows[next_distinct]->Start) - end_ms >= 3000);
+			if (need_clear)
+				file.WriteLineToFile("[" + FormatLrcTimestamp(end_ms) + "]");
+		}
 	}
 }

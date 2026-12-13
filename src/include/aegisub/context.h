@@ -37,6 +37,7 @@ namespace Automation4 { class ScriptManager; }
 
 namespace agi {
 class Path;
+class ControlBridge;
 namespace collab { class CollabController; }
 
 struct Context {
@@ -54,6 +55,7 @@ struct Context {
 	std::unique_ptr<SearchReplaceEngine> search;
 	std::unique_ptr<Path> path;
 	std::unique_ptr<collab::CollabController> collab;
+	std::unique_ptr<ControlBridge> controlBridge;
 
 	// Things that should probably be in some sort of UI-context-model
 	wxWindow *parent = nullptr;

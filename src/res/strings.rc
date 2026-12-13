@@ -30,6 +30,10 @@ BEGIN
 	10109 "Aegisub audio file"
 	// Association name for .mkv, .avi, .avs, other video formats
 	10110 "Aegisub video file"
+	// Association name for .lrc
+	10111 "Aegisub LRC lyrics"
+	// Association name for .ttml and .dfxp
+	10112 "Aegisub TTML timed text"
 END
 
 #pragma code_page(65001)

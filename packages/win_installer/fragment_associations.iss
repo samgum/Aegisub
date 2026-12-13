@@ -15,6 +15,9 @@ Root: HKLM; Subkey: "SOFTWARE\Classes\Applications\aegisub.exe\SupportedTypes"; 
 Root: HKLM; Subkey: "SOFTWARE\Classes\Applications\aegisub.exe\SupportedTypes"; ValueType: string; ValueName: ".ass"; ValueData: ""; Flags: uninsdeletekey
 Root: HKLM; Subkey: "SOFTWARE\Classes\Applications\aegisub.exe\SupportedTypes"; ValueType: string; ValueName: ".ssa"; ValueData: ""; Flags: uninsdeletekey
 Root: HKLM; Subkey: "SOFTWARE\Classes\Applications\aegisub.exe\SupportedTypes"; ValueType: string; ValueName: ".srt"; ValueData: ""; Flags: uninsdeletekey
+Root: HKLM; Subkey: "SOFTWARE\Classes\Applications\aegisub.exe\SupportedTypes"; ValueType: string; ValueName: ".lrc"; ValueData: ""; Flags: uninsdeletekey
+Root: HKLM; Subkey: "SOFTWARE\Classes\Applications\aegisub.exe\SupportedTypes"; ValueType: string; ValueName: ".ttml"; ValueData: ""; Flags: uninsdeletekey
+Root: HKLM; Subkey: "SOFTWARE\Classes\Applications\aegisub.exe\SupportedTypes"; ValueType: string; ValueName: ".dfxp"; ValueData: ""; Flags: uninsdeletekey
 Root: HKLM; Subkey: "SOFTWARE\Classes\Applications\aegisub.exe\SupportedTypes"; ValueType: string; ValueName: ".sub"; ValueData: ""; Flags: uninsdeletekey
 Root: HKLM; Subkey: "SOFTWARE\Classes\Applications\aegisub.exe\SupportedTypes"; ValueType: string; ValueName: ".ttxt"; ValueData: ""; Flags: uninsdeletekey
 Root: HKLM; Subkey: "SOFTWARE\Classes\Applications\aegisub.exe\SupportedTypes"; ValueType: string; ValueName: ".txt"; ValueData: ""; Flags: uninsdeletekey
@@ -74,6 +77,22 @@ Root: HKLM; Subkey: "SOFTWARE\Classes\Aegisub.TTXT.1\DefaultIcon"; ValueType: st
 Root: HKLM; Subkey: "SOFTWARE\Classes\Aegisub.TTXT.1\shell"; ValueType: string; ValueName: ""; ValueData: "open"; Flags: uninsdeletekey
 Root: HKLM; SubKey: "SOFTWARE\Classes\Aegisub.TTXT.1\shell\open"; ValueType: none; Flags: uninsdeletekey
 Root: HKLM; SubKey: "SOFTWARE\Classes\Aegisub.TTXT.1\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\aegisub.exe"" ""%L"""; Flags: uninsdeletekey
+; Class for .lrc files
+Root: HKLM; Subkey: "SOFTWARE\Classes\Aegisub.LRC.1"; ValueType: string; ValueName: ""; ValueData: "Aegisub LRC lyrics"; Flags: uninsdeletekey
+Root: HKLM; Subkey: "SOFTWARE\Classes\Aegisub.LRC.1"; ValueType: dword; ValueName: "EditFlags"; ValueData: $af0; Flags: uninsdeletekey
+Root: HKLM; Subkey: "SOFTWARE\Classes\Aegisub.LRC.1"; ValueType: string; ValueName: "FriendlyTypeName"; ValueData: "@{app}\aegisub.exe,-10111"; Flags: uninsdeletekey
+Root: HKLM; Subkey: "SOFTWARE\Classes\Aegisub.LRC.1\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: "{app}\aegisub.exe,0"; Flags: uninsdeletekey
+Root: HKLM; Subkey: "SOFTWARE\Classes\Aegisub.LRC.1\shell"; ValueType: string; ValueName: ""; ValueData: "open"; Flags: uninsdeletekey
+Root: HKLM; SubKey: "SOFTWARE\Classes\Aegisub.LRC.1\shell\open"; ValueType: none; Flags: uninsdeletekey
+Root: HKLM; SubKey: "SOFTWARE\Classes\Aegisub.LRC.1\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\aegisub.exe"" ""%L"""; Flags: uninsdeletekey
+; Class for .ttml / .dfxp files
+Root: HKLM; Subkey: "SOFTWARE\Classes\Aegisub.TTML.1"; ValueType: string; ValueName: ""; ValueData: "Aegisub TTML timed text"; Flags: uninsdeletekey
+Root: HKLM; Subkey: "SOFTWARE\Classes\Aegisub.TTML.1"; ValueType: dword; ValueName: "EditFlags"; ValueData: $af0; Flags: uninsdeletekey
+Root: HKLM; Subkey: "SOFTWARE\Classes\Aegisub.TTML.1"; ValueType: string; ValueName: "FriendlyTypeName"; ValueData: "@{app}\aegisub.exe,-10112"; Flags: uninsdeletekey
+Root: HKLM; Subkey: "SOFTWARE\Classes\Aegisub.TTML.1\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: "{app}\aegisub.exe,0"; Flags: uninsdeletekey
+Root: HKLM; Subkey: "SOFTWARE\Classes\Aegisub.TTML.1\shell"; ValueType: string; ValueName: ""; ValueData: "open"; Flags: uninsdeletekey
+Root: HKLM; SubKey: "SOFTWARE\Classes\Aegisub.TTML.1\shell\open"; ValueType: none; Flags: uninsdeletekey
+Root: HKLM; SubKey: "SOFTWARE\Classes\Aegisub.TTML.1\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\aegisub.exe"" ""%L"""; Flags: uninsdeletekey
 ; Class for .mks files
 Root: HKLM; Subkey: "SOFTWARE\Classes\Aegisub.MKS.1"; ValueType: string; ValueName: ""; ValueData: "Aegisub Matroska subtitles"; Flags: uninsdeletekey
 Root: HKLM; Subkey: "SOFTWARE\Classes\Aegisub.MKS.1"; ValueType: dword; ValueName: "EditFlags"; ValueData: $af0; Flags: uninsdeletekey
@@ -129,6 +148,9 @@ Root: HKLM; Subkey: "SOFTWARE\Aegisub\Capabilities\FileAssociations"; ValueType:
 Root: HKLM; Subkey: "SOFTWARE\Aegisub\Capabilities\FileAssociations"; ValueType: string; ValueName: ".ass"; ValueData: "Aegisub.ASSA.1"
 Root: HKLM; Subkey: "SOFTWARE\Aegisub\Capabilities\FileAssociations"; ValueType: string; ValueName: ".ssa"; ValueData: "Aegisub.SSA.1"
 Root: HKLM; Subkey: "SOFTWARE\Aegisub\Capabilities\FileAssociations"; ValueType: string; ValueName: ".srt"; ValueData: "Aegisub.SRT.1"
+Root: HKLM; Subkey: "SOFTWARE\Aegisub\Capabilities\FileAssociations"; ValueType: string; ValueName: ".lrc"; ValueData: "Aegisub.LRC.1"
+Root: HKLM; Subkey: "SOFTWARE\Aegisub\Capabilities\FileAssociations"; ValueType: string; ValueName: ".ttml"; ValueData: "Aegisub.TTML.1"
+Root: HKLM; Subkey: "SOFTWARE\Aegisub\Capabilities\FileAssociations"; ValueType: string; ValueName: ".dfxp"; ValueData: "Aegisub.TTML.1"
 Root: HKLM; Subkey: "SOFTWARE\Aegisub\Capabilities\FileAssociations"; ValueType: string; ValueName: ".ttxt"; ValueData: "Aegisub.TTXT.1"
 Root: HKLM; Subkey: "SOFTWARE\Aegisub\Capabilities\FileAssociations"; ValueType: string; ValueName: ".mks"; ValueData: "Aegisub.MKS.1"
 Root: HKLM; Subkey: "SOFTWARE\RegisteredApplications"; ValueType: string; ValueName: "Aegisub"; ValueData: "SOFTWARE\Aegisub\Capabilities"; Flags: uninsdeletevalue
@@ -151,6 +173,18 @@ Root: HKLM; Subkey: "SOFTWARE\Classes\.ssa\OpenWithProgids"; ValueType: string; 
 Root: HKLM; SubKey: "SOFTWARE\Classes\.srt"; ValueType: string; ValueData: "Aegisub.SRT.1"; Flags: createvalueifdoesntexist
 Root: HKLM; SubKey: "SOFTWARE\Classes\.srt"; ValueType: string; ValueName: "PerceivedType"; ValueData: "text"; Flags: createvalueifdoesntexist
 Root: HKLM; Subkey: "SOFTWARE\Classes\.srt\OpenWithProgids"; ValueType: string; ValueName: "Aegisub.SRT.1"; Flags: uninsdeletevalue
+; Default handler for .lrc
+Root: HKLM; SubKey: "SOFTWARE\Classes\.lrc"; ValueType: string; ValueData: "Aegisub.LRC.1"; Flags: createvalueifdoesntexist
+Root: HKLM; SubKey: "SOFTWARE\Classes\.lrc"; ValueType: string; ValueName: "PerceivedType"; ValueData: "text"; Flags: createvalueifdoesntexist
+Root: HKLM; Subkey: "SOFTWARE\Classes\.lrc\OpenWithProgids"; ValueType: string; ValueName: "Aegisub.LRC.1"; Flags: uninsdeletevalue
+; Default handler for .ttml
+Root: HKLM; SubKey: "SOFTWARE\Classes\.ttml"; ValueType: string; ValueData: "Aegisub.TTML.1"; Flags: createvalueifdoesntexist
+Root: HKLM; SubKey: "SOFTWARE\Classes\.ttml"; ValueType: string; ValueName: "PerceivedType"; ValueData: "text"; Flags: createvalueifdoesntexist
+Root: HKLM; Subkey: "SOFTWARE\Classes\.ttml\OpenWithProgids"; ValueType: string; ValueName: "Aegisub.TTML.1"; Flags: uninsdeletevalue
+; Default handler for .dfxp
+Root: HKLM; SubKey: "SOFTWARE\Classes\.dfxp"; ValueType: string; ValueData: "Aegisub.TTML.1"; Flags: createvalueifdoesntexist
+Root: HKLM; SubKey: "SOFTWARE\Classes\.dfxp"; ValueType: string; ValueName: "PerceivedType"; ValueData: "text"; Flags: createvalueifdoesntexist
+Root: HKLM; Subkey: "SOFTWARE\Classes\.dfxp\OpenWithProgids"; ValueType: string; ValueName: "Aegisub.TTML.1"; Flags: uninsdeletevalue
 ; Default handler for .ttxt
 Root: HKLM; SubKey: "SOFTWARE\Classes\.ttxt"; ValueType: string; ValueData: "Aegisub.TTXT.1"; Flags: createvalueifdoesntexist
 Root: HKLM; SubKey: "SOFTWARE\Classes\.ttxt"; ValueType: string; ValueName: "PerceivedType"; ValueData: "text"; Flags: createvalueifdoesntexist

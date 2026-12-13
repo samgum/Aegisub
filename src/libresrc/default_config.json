@@ -565,12 +565,25 @@
 			"Enabled" : false,
 			"Provider" : 0,
 			"Base URL" : "https://api.deepseek.com",
-			"Model" : "deepseek-v4-pro",
+			"Model" : "deepseek-chat",
 			"Target Language" : "",
 			"Temperature" : 1.0,
 			"Max Tokens" : 1200,
 			"Thinking" : false,
 			"Cache" : true
+		},
+		"AI Translate" : {
+			"Source Language" : "Auto-detect",
+			"Target Language" : "Simplified Chinese",
+			"Domain" : 0,
+			"Output Mode" : 0,
+			"Batch Size" : 20,
+			"Preserve Tags" : true,
+			"Glossary" : ""
+		},
+		"Control Bridge" : {
+			"Enabled" : true,
+			"Port" : 0
 		},
 		"Collaboration" : {
 			"Nickname" : "",

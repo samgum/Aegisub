@@ -13,7 +13,7 @@
 // OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 
 /// @file subtitle_format_lrc.h
-/// @brief Reading LRC lyrics (including enhanced/syllable LRC)
+/// @brief Reading and writing LRC lyrics (including enhanced/syllable LRC)
 /// @ingroup subtitle_io
 
 #pragma once
@@ -25,5 +25,7 @@ public:
 	LrcSubtitleFormat();
 
 	std::vector<std::string> GetReadWildcards() const override;
+	std::vector<std::string> GetWriteWildcards() const override;
 	void ReadFile(AssFile *target, agi::fs::path const& filename, agi::vfr::Framerate const& fps, const char *encoding) const override;
+	void WriteFile(const AssFile *src, agi::fs::path const& filename, agi::vfr::Framerate const& fps, const char *encoding = "") const override;
 };

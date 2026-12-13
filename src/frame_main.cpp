@@ -45,6 +45,7 @@
 #include "base_grid.h"
 #include "collab_controller.h"
 #include "compat.h"
+#include "control_bridge.h"
 #include "command/command.h"
 #include "dialog_detached_video.h"
 #include "dialog_manager.h"
@@ -177,10 +178,17 @@ FrameMain::FrameMain()
 	Show();
 	SetDisplayMode(1, 1);
 
+	if (OPT_GET("Tool/Control Bridge/Enabled")->GetBool() && context->controlBridge) {
+		int pref_port = static_cast<int>(OPT_GET("Tool/Control Bridge/Port")->GetInt());
+		context->controlBridge->Start(static_cast<uint16_t>(std::max(0, std::min(65535, pref_port))));
+	}
+
 	StartupLog("Leaving FrameMain constructor");
 }
 
 FrameMain::~FrameMain () {
+	if (context && context->controlBridge)
+		context->controlBridge->Stop();
 	if (context && context->collab)
 		context->collab->Leave("Window closed");
 	context->project->CloseAudio();

@@ -4,6 +4,7 @@
 // purpose with or without fee is hereby granted, provided that the above
 // copyright notice and this permission notice appear in all copies.
 
+#include "ai_client.h"
 #include "ass_dialogue.h"
 #include "compat.h"
 #include "dialogs.h"
@@ -25,12 +26,14 @@
 #include <string>
 #include <thread>
 #include <utility>
+#include <vector>
 
 #include <wx/app.h>
 #include <wx/button.h>
 #include <wx/checkbox.h>
 #include <wx/choice.h>
 #include <wx/clipbrd.h>
+#include <wx/combobox.h>
 #include <wx/dataobj.h>
 #include <wx/dialog.h>
 #include <wx/msgdlg.h>
@@ -56,10 +59,14 @@ struct ProviderPreset {
 };
 
 ProviderPreset const provider_presets[] = {
-	{ "DeepSeek", "https://api.deepseek.com", "deepseek-v4-pro" },
+	{ "DeepSeek", "https://api.deepseek.com", "deepseek-chat" },
 	{ "OpenRouter", "https://openrouter.ai/api/v1", "deepseek/deepseek-chat-v3.1" },
-	{ "Gemini OpenAI-compatible", "https://generativelanguage.googleapis.com/v1beta/openai", "gemini-3-flash-preview" },
+	{ "Gemini OpenAI-compatible", "https://generativelanguage.googleapis.com/v1beta/openai", "gemini-2.5-flash" },
 	{ "Alibaba Cloud Bailian", "https://dashscope.aliyuncs.com/compatible-mode/v1", "qwen3.5-plus" },
+	{ "OpenAI", "https://api.openai.com/v1", "gpt-5.2" },
+	{ "xAI Grok", "https://api.x.ai/v1", "grok-4-1-fast-non-reasoning" },
+	{ "Ollama (Local)", "http://127.0.0.1:11434/v1", "qwen2.5:14b" },
+	{ "LM Studio (Local)", "http://127.0.0.1:1234/v1", "local-model" },
 	{ "OpenAI-compatible custom", "https://api.openai.com/v1", "gpt-5.2" }
 };
 
@@ -253,9 +260,11 @@ bool call_ai(std::string const& body, std::string const& base_url, std::string c
 	}
 
 	curl_slist *headers = nullptr;
-	std::string auth = "Authorization: Bearer " + api_key;
 	headers = curl_slist_append(headers, "Content-Type: application/json");
-	headers = curl_slist_append(headers, auth.c_str());
+	if (!api_key.empty()) {
+		std::string auth = "Authorization: Bearer " + api_key;
+		headers = curl_slist_append(headers, auth.c_str());
+	}
 	headers = curl_slist_append(headers, "Accept: application/json");
 
 	std::string url = chat_completions_url(base_url);
@@ -268,6 +277,9 @@ bool call_ai(std::string const& body, std::string const& base_url, std::string c
 	curl_easy_setopt(curl, CURLOPT_TIMEOUT, 60L);
 	curl_easy_setopt(curl, CURLOPT_FOLLOWLOCATION, 1L);
 	curl_easy_setopt(curl, CURLOPT_NOSIGNAL, 1L);
+#ifdef _WIN32
+	curl_easy_setopt(curl, CURLOPT_SSL_SESSIONID_CACHE, 0L);
+#endif
 
 	CURLcode code = curl_easy_perform(curl);
 	long http_code = 0;
@@ -291,20 +303,79 @@ class DialogAIAnalysisSettings final : public wxDialog {
 	wxCheckBox *enabled;
 	wxChoice *provider;
 	wxTextCtrl *base_url;
-	wxTextCtrl *model;
+	wxComboBox *model;
+	wxButton *fetch_models_btn;
+	wxButton *test_conn_btn;
+	wxStaticText *status_text;
 	wxTextCtrl *api_key;
 	wxTextCtrl *target_language;
 	wxTextCtrl *temperature;
 	wxSpinCtrl *max_tokens;
 	wxCheckBox *thinking;
 	wxCheckBox *cache;
+	std::shared_ptr<std::atomic_bool> alive = std::make_shared<std::atomic_bool>(true);
 
 	void OnProvider(wxCommandEvent&) {
 		int sel = provider->GetSelection();
 		if (sel >= 0 && sel < static_cast<int>(sizeof(provider_presets) / sizeof(provider_presets[0]))) {
 			base_url->ChangeValue(provider_presets[sel].base_url);
-			model->ChangeValue(provider_presets[sel].model);
+			model->SetValue(provider_presets[sel].model);
 		}
+	}
+
+	void OnFetchModels(wxCommandEvent&) {
+		std::string url = from_wx(base_url->GetValue());
+		std::string key = from_wx(api_key->GetValue());
+		fetch_models_btn->Enable(false);
+		status_text->SetLabel(_("Fetching models from endpoint..."));
+		auto alive_token = alive;
+		std::thread([this, alive_token, url, key] {
+			std::vector<std::string> models;
+			std::string err;
+			bool ok = agi::ai::FetchModels(url, key, models, err);
+			if (alive_token->load() && wxTheApp) {
+				wxTheApp->CallAfter([this, alive_token, ok, models = std::move(models), err = std::move(err)] {
+					if (!alive_token->load()) return;
+					fetch_models_btn->Enable(true);
+					if (!ok) {
+						status_text->SetLabel(to_wx("Fetch models failed: " + err.substr(0, 140)));
+						return;
+					}
+					wxString current = model->GetValue();
+					model->Clear();
+					for (auto const& m : models)
+						model->Append(to_wx(m));
+					if (!current.empty())
+						model->SetValue(current);
+					else if (!models.empty())
+						model->SetValue(to_wx(models.front()));
+					status_text->SetLabel(wxString::Format(_("Loaded %zu models from endpoint."), models.size()));
+				});
+			}
+		}).detach();
+	}
+
+	void OnTestConnection(wxCommandEvent&) {
+		std::string url = from_wx(base_url->GetValue());
+		std::string key = from_wx(api_key->GetValue());
+		std::string mdl = from_wx(model->GetValue());
+		test_conn_btn->Enable(false);
+		status_text->SetLabel(_("Testing model connection..."));
+		auto alive_token = alive;
+		std::thread([this, alive_token, url, key, mdl] {
+			std::string info, err;
+			bool ok = agi::ai::TestConnection(url, key, mdl, info, err);
+			if (alive_token->load() && wxTheApp) {
+				wxTheApp->CallAfter([this, alive_token, ok, info = std::move(info), err = std::move(err)] {
+					if (!alive_token->load()) return;
+					test_conn_btn->Enable(true);
+					if (ok)
+						status_text->SetLabel(to_wx(info));
+					else
+						status_text->SetLabel(to_wx("Test failed: " + err.substr(0, 160)));
+				});
+			}
+		}).detach();
 	}
 
 	void OnOK(wxCommandEvent&) {
@@ -312,6 +383,7 @@ class DialogAIAnalysisSettings final : public wxDialog {
 			wxMessageBox(_("Only enable thinking when you know the selected model supports reasoning parameters. Unsupported models may reject the request."), _("AI Grammar Analysis Settings"), wxICON_INFORMATION);
 		}
 		session_api_key = from_wx(api_key->GetValue());
+		agi::ai::SetSessionApiKey(session_api_key);
 		OPT_SET("Tool/AI Analysis/Enabled")->SetBool(enabled->GetValue());
 		OPT_SET("Tool/AI Analysis/Provider")->SetInt(provider->GetSelection());
 		OPT_SET("Tool/AI Analysis/Base URL")->SetString(from_wx(base_url->GetValue()));
@@ -325,9 +397,16 @@ class DialogAIAnalysisSettings final : public wxDialog {
 	}
 
 public:
+	~DialogAIAnalysisSettings() {
+		alive->store(false);
+	}
+
 	DialogAIAnalysisSettings(wxWindow *parent)
-	: wxDialog(parent, -1, _("AI Grammar Analysis Settings"))
+	: wxDialog(parent, -1, _("AI Model & Analysis Settings"))
 	{
+		if (session_api_key.empty())
+			session_api_key = agi::ai::GetSessionApiKey();
+
 		enabled = new wxCheckBox(this, -1, _("Enable AI button beside the subtitle text box"));
 		enabled->SetValue(OPT_GET("Tool/AI Analysis/Enabled")->GetBool());
 
@@ -339,8 +418,23 @@ public:
 		provider->SetSelection(std::max(0, std::min(provider_selection, static_cast<int>(providers.size()) - 1)));
 
 		base_url = new wxTextCtrl(this, -1, to_wx(OPT_GET("Tool/AI Analysis/Base URL")->GetString()));
-		model = new wxTextCtrl(this, -1, to_wx(OPT_GET("Tool/AI Analysis/Model")->GetString()));
+		wxArrayString model_choices;
+		std::string saved_model = OPT_GET("Tool/AI Analysis/Model")->GetString();
+		if (!saved_model.empty()) model_choices.push_back(to_wx(saved_model));
+		for (auto const& preset : provider_presets) {
+			if (saved_model != preset.model)
+				model_choices.push_back(preset.model);
+		}
+		model = new wxComboBox(this, -1, to_wx(saved_model), wxDefaultPosition, wxDefaultSize, model_choices, wxCB_DROPDOWN);
+		fetch_models_btn = new wxButton(this, -1, _("Fetch Models"));
+		test_conn_btn = new wxButton(this, -1, _("Test"));
+		auto model_row = new wxBoxSizer(wxHORIZONTAL);
+		model_row->Add(model, wxSizerFlags(1).Expand().Border(wxRIGHT, 4));
+		model_row->Add(fetch_models_btn, wxSizerFlags(0).Center().Border(wxRIGHT, 4));
+		model_row->Add(test_conn_btn, wxSizerFlags(0).Center());
+
 		api_key = new wxTextCtrl(this, -1, to_wx(session_api_key), wxDefaultPosition, wxDefaultSize, wxTE_PASSWORD);
+		api_key->SetHint(_("Optional for local endpoints (Ollama / LM Studio); or set AEGISUB_AI_API_KEY"));
 		target_language = new wxTextCtrl(this, -1, to_wx(OPT_GET("Tool/AI Analysis/Target Language")->GetString().empty() ? default_target_language() : OPT_GET("Tool/AI Analysis/Target Language")->GetString()));
 		temperature = new wxTextCtrl(this, -1, wxString::Format("%.2f", OPT_GET("Tool/AI Analysis/Temperature")->GetDouble()));
 		max_tokens = new wxSpinCtrl(this, -1, "", wxDefaultPosition, wxDefaultSize, wxSP_ARROW_KEYS, 128, 32000, OPT_GET("Tool/AI Analysis/Max Tokens")->GetInt());
@@ -348,6 +442,7 @@ public:
 		thinking->SetValue(OPT_GET("Tool/AI Analysis/Thinking")->GetBool());
 		cache = new wxCheckBox(this, -1, _("Cache identical analysis results in this session"));
 		cache->SetValue(OPT_GET("Tool/AI Analysis/Cache")->GetBool());
+		status_text = new wxStaticText(this, -1, _("Shared by AI Grammar Analysis and AI Subtitle Translation. Incompatible model parameters auto-fallback."));
 
 		auto grid = new wxFlexGridSizer(2, 8, 6);
 		grid->AddGrowableCol(1, 1);
@@ -356,7 +451,7 @@ public:
 		grid->Add(new wxStaticText(this, -1, _("Base URL")), wxSizerFlags().Center().Right());
 		grid->Add(base_url, wxSizerFlags(1).Expand());
 		grid->Add(new wxStaticText(this, -1, _("Model")), wxSizerFlags().Center().Right());
-		grid->Add(model, wxSizerFlags(1).Expand());
+		grid->Add(model_row, wxSizerFlags(1).Expand());
 		grid->Add(new wxStaticText(this, -1, _("API key (kept in memory only)")), wxSizerFlags().Center().Right());
 		grid->Add(api_key, wxSizerFlags(1).Expand());
 		grid->Add(new wxStaticText(this, -1, _("Default target language")), wxSizerFlags().Center().Right());
@@ -371,12 +466,15 @@ public:
 		main->Add(grid, wxSizerFlags(1).Expand().Border(wxLEFT | wxRIGHT | wxBOTTOM));
 		main->Add(thinking, wxSizerFlags().Expand().Border(wxLEFT | wxRIGHT | wxBOTTOM));
 		main->Add(cache, wxSizerFlags().Expand().Border(wxLEFT | wxRIGHT | wxBOTTOM));
+		main->Add(status_text, wxSizerFlags().Expand().Border(wxLEFT | wxRIGHT | wxBOTTOM));
 		main->Add(CreateButtonSizer(wxOK | wxCANCEL), wxSizerFlags().Expand().Border(wxLEFT | wxRIGHT | wxBOTTOM));
 		SetSizerAndFit(main);
-		SetMinSize(wxSize(620, -1));
+		SetMinSize(wxSize(680, -1));
 		CenterOnParent();
 
 		provider->Bind(wxEVT_CHOICE, &DialogAIAnalysisSettings::OnProvider, this);
+		fetch_models_btn->Bind(wxEVT_BUTTON, &DialogAIAnalysisSettings::OnFetchModels, this);
+		test_conn_btn->Bind(wxEVT_BUTTON, &DialogAIAnalysisSettings::OnTestConnection, this);
 		Bind(wxEVT_BUTTON, &DialogAIAnalysisSettings::OnOK, this, wxID_OK);
 	}
 };
@@ -394,13 +492,16 @@ class DialogAIAnalysis final : public wxDialog {
 			if (!OPT_GET("Tool/AI Analysis/Enabled")->GetBool())
 				return;
 		}
-		if (session_api_key.empty()) {
+		std::string base_url = OPT_GET("Tool/AI Analysis/Base URL")->GetString();
+		std::string resolved_key = agi::ai::ResolveApiKey(base_url, session_api_key);
+		if (resolved_key.empty() && !agi::ai::IsLocalEndpoint(base_url)) {
 			DialogAIAnalysisSettings(this).ShowModal();
-			if (session_api_key.empty())
+			base_url = OPT_GET("Tool/AI Analysis/Base URL")->GetString();
+			resolved_key = agi::ai::ResolveApiKey(base_url, session_api_key);
+			if (resolved_key.empty() && !agi::ai::IsLocalEndpoint(base_url))
 				return;
 		}
 
-		std::string base_url = OPT_GET("Tool/AI Analysis/Base URL")->GetString();
 		std::string model = OPT_GET("Tool/AI Analysis/Model")->GetString();
 		std::string target = from_wx(target_language->GetValue());
 		double temp = OPT_GET("Tool/AI Analysis/Temperature")->GetDouble();
@@ -437,7 +538,7 @@ class DialogAIAnalysis final : public wxDialog {
 		if (analyze_button)
 			analyze_button->Enable(false);
 		auto alive_token = alive;
-		std::string api_key = session_api_key;
+		std::string api_key = resolved_key;
 		bool cache_enabled = OPT_GET("Tool/AI Analysis/Cache")->GetBool();
 		wxTextCtrl *result_ctrl = result;
 		wxButton *button = analyze_button;
@@ -447,7 +548,9 @@ class DialogAIAnalysis final : public wxDialog {
 			bool ok = call_ai(request_body, base_url, api_key, raw_response, error);
 			std::string content;
 			if (ok) {
-				content = extract_message_content(raw_response);
+				std::string reasoning;
+				if (!agi::ai::ExtractContentFromChatJson(raw_response, content, reasoning))
+					content = extract_message_content(raw_response);
 				if (content.empty())
 					content = raw_response;
 				if (cache_enabled) {

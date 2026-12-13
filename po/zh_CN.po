@@ -8558,3 +8558,115 @@ msgstr "与协作房间的连接中断，且多次自动重连失败。\n\n原�
 
 msgid "\n\nYour local subtitles are intact. You can re-host or re-join at any time."
 msgstr "\n\n你本地的字幕内容完好无损，可以随时重新发起或重新加入房间。"
+
+
+msgid "AI Subtitle &Translation..."
+msgstr "AI 字幕翻译(&T)..."
+
+msgid "AI Subtitle Translation"
+msgstr "AI 字幕翻译"
+
+msgid "Batch-translate subtitles or lyrics with OpenAI-compatible or local AI models"
+msgstr "使用 OpenAI 兼容或本地 AI 模型批量翻译字幕或歌词"
+
+msgid "&LRC / TTML Lyrics Editor..."
+msgstr "LRC / TTML 歌词编辑器(&L)..."
+
+msgid "LRC / TTML Lyrics Editor"
+msgstr "LRC / TTML 歌词编辑器"
+
+msgid "Edit, clean, import and export LRC and Apple Music TTML timed lyrics"
+msgstr "编辑、清理、导入和导出 LRC 与 Apple Music TTML 时间轴歌词"
+
+msgid "Local Control &Bridge (CLI / MCP)..."
+msgstr "本地控制接口 (CLI / MCP)(&B)..."
+
+msgid "Local Control Bridge (CLI / MCP)"
+msgstr "本地控制接口 (CLI / MCP)"
+
+msgid "Manage the loopback API bridge for aegisub-cli and AI MCP agents"
+msgstr "管理供 aegisub-cli 和 AI MCP 智能体使用的本机回环控制接口"
+
+msgid "AI Model & Analysis Settings"
+msgstr "AI 模型与分析设置"
+
+msgid "AI Model Settings..."
+msgstr "AI 模型设置..."
+
+msgid "Fetch Models"
+msgstr "获取模型列表"
+
+msgid "Start Translation"
+msgstr "开始翻译"
+
+msgid "Source language"
+msgstr "源语言"
+
+msgid "Translation style"
+msgstr "翻译风格"
+
+msgid "Output mode"
+msgstr "输出模式"
+
+msgid "Dual-track style"
+msgstr "双轨译文样式"
+
+msgid "Lines per batch"
+msgstr "每批行数"
+
+msgid "Glossary & Custom Prompt:"
+msgstr "术语表与自定义提示词："
+
+msgid "Replace original text"
+msgstr "替换原文"
+
+msgid "Bilingual single line (Translation on top / Original below)"
+msgstr "双语单行（译文在上 / 原文在下）"
+
+msgid "Bilingual single line (Original on top / Translation below)"
+msgstr "双语单行（原文在上 / 译文在下）"
+
+msgid "Dual-track rows (Keep original, insert translated row)"
+msgstr "双轨双行（保留原行，下方插入译文行）"
+
+msgid "Film / TV Dialogue (natural & concise)"
+msgstr "影视对白（自然口语、简洁易读）"
+
+msgid "Song Lyrics (poetic & rhythmic)"
+msgstr "歌词翻译（保留意象、韵律与情感）"
+
+msgid "Documentary / Technical (faithful terminology)"
+msgstr "纪录片/专业内容（术语准确）"
+
+msgid "Preserve leading ASS override tags (e.g. {\\an8}, {\\pos(...)})"
+msgstr "保护行首 ASS 特效标签（如 {\\an8}、{\\pos(...)}）"
+
+msgid "Generate from Project"
+msgstr "从当前工程生成"
+
+msgid "Clean Genius Tags"
+msgstr "清理 Genius 段落标记"
+
+msgid "Remove Blank Lines"
+msgstr "移除空行"
+
+msgid "Apply to Project (Replace)"
+msgstr "应用到工程（替换）"
+
+msgid "Append / Merge into Project"
+msgstr "追加 / 合并到工程"
+
+msgid "Enable local loopback control bridge (127.0.0.1 only)"
+msgstr "启用本机回环控制接口（仅监听 127.0.0.1）"
+
+msgid "Preferred port (0 = auto):"
+msgstr "优先端口（0 = 自动分配）："
+
+msgid "Apply / Restart Bridge"
+msgstr "应用 / 重启接口"
+
+msgid "Copy MCP Config"
+msgstr "复制 MCP 配置"
+
+msgid "MCP & CLI quick setup:"
+msgstr "MCP 与 CLI 快速配置："

@@ -20,6 +20,7 @@
 #include "audio_controller.h"
 #include "auto4_base.h"
 #include "collab_controller.h"
+#include "control_bridge.h"
 #include "dialog_manager.h"
 #include "initial_line_state.h"
 #include "options.h"
@@ -46,6 +47,7 @@ Context::Context()
 , search(std::make_unique<SearchReplaceEngine>(this))
 , path(std::make_unique<Path>(*config::path))
 , collab(std::make_unique<collab::CollabController>(this))
+, controlBridge(std::make_unique<ControlBridge>(this))
 , dialog(std::make_unique<DialogManager>())
 {
 	subsController->SetSelectionController(selectionController.get());

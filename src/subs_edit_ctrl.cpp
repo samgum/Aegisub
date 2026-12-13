@@ -48,6 +48,7 @@
 #include <libaegisub/ass/dialogue_parser.h>
 #include <libaegisub/calltip_provider.h>
 #include <libaegisub/character_count.h>
+#include <libaegisub/dispatch.h>
 #include <libaegisub/spellchecker.h>
 
 #include <boost/algorithm/string/predicate.hpp>
@@ -55,9 +56,63 @@
 #include <functional>
 
 #include <wx/clipbrd.h>
+#include <wx/dataobj.h>
+#include <wx/dnd.h>
 #include <wx/intl.h>
 #include <wx/menu.h>
 #include <wx/settings.h>
+
+namespace {
+class EditBoxDropTarget final : public wxDropTarget {
+	SubsTextEditCtrl *ctrl;
+	agi::Context *context;
+	wxFileDataObject *file_data;
+	wxTextDataObject *text_data;
+public:
+	EditBoxDropTarget(SubsTextEditCtrl *ctrl, agi::Context *context)
+	: ctrl(ctrl)
+	, context(context)
+	{
+		auto composite = new wxDataObjectComposite;
+		file_data = new wxFileDataObject;
+		text_data = new wxTextDataObject;
+		composite->Add(file_data, true);
+		composite->Add(text_data, false);
+		SetDataObject(composite);
+	}
+
+	wxDragResult OnData(wxCoord x, wxCoord y, wxDragResult def) override {
+		if (!GetData())
+			return wxDragNone;
+		auto composite = static_cast<wxDataObjectComposite*>(GetDataObject());
+		auto fmt = composite->GetReceivedFormat();
+		if (fmt.GetType() == wxDF_FILENAME) {
+			std::vector<agi::fs::path> files;
+			for (wxString const& fn : file_data->GetFilenames())
+				files.push_back(from_wx(fn));
+			if (!files.empty() && context && context->project) {
+				agi::dispatch::Main().Async([ctx = context, files = std::move(files)] {
+					ctx->project->LoadList(files);
+				});
+				return wxDragCopy;
+			}
+			return wxDragNone;
+		}
+		if (fmt.GetType() == wxDF_UNICODETEXT || fmt.GetType() == wxDF_TEXT) {
+			wxString text = text_data->GetText();
+			if (!text.empty() && ctrl) {
+				int pos = ctrl->PositionFromPoint(wxPoint(x, y));
+				if (pos >= 0)
+					ctrl->InsertText(pos, text);
+				else
+					ctrl->ReplaceSelection(text);
+				return def;
+			}
+		}
+		return wxDragNone;
+	}
+};
+}
 
 // Maximum number of languages (locales)
 // It should be above 100 (at least 242) and probably not more than 1000
@@ -123,6 +178,7 @@ SubsTextEditCtrl::SubsTextEditCtrl(wxWindow* parent, wxSize wsize, long style, a
 	Bind(wxEVT_MENU, bind(&SubsTextEditCtrl::SelectAll, this), EDIT_MENU_SELECT_ALL);
 
 	if (context) {
+		SetDropTarget(new EditBoxDropTarget(this, context));
 		Bind(wxEVT_MENU, bind(&cmd::call, "edit/line/split/preserve", context), EDIT_MENU_SPLIT_PRESERVE);
 		Bind(wxEVT_MENU, bind(&cmd::call, "edit/line/split/estimate", context), EDIT_MENU_SPLIT_ESTIMATE);
 		Bind(wxEVT_MENU, bind(&cmd::call, "edit/line/split/video", context), EDIT_MENU_SPLIT_VIDEO);

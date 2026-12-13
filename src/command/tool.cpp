@@ -1800,10 +1800,43 @@ struct tool_ai_analysis_settings final : public Command {
 	CMD_NAME("tool/ai/analysis_settings")
 	STR_MENU("AI Grammar Analysis &Settings...")
 	STR_DISP("AI Grammar Analysis Settings")
-	STR_HELP("Configure OpenAI-compatible AI grammar analysis")
+	STR_HELP("Configure OpenAI-compatible AI models for grammar analysis and translation")
 
 	void operator()(agi::Context *c) override {
 		ShowAIAnalysisSettingsDialog(c->parent);
+	}
+};
+
+struct tool_ai_translate final : public Command {
+	CMD_NAME("tool/ai/translate")
+	STR_MENU("AI Subtitle &Translation...")
+	STR_DISP("AI Subtitle Translation")
+	STR_HELP("Batch-translate subtitles or lyrics with OpenAI-compatible or local AI models")
+
+	void operator()(agi::Context *c) override {
+		ShowAITranslateDialog(c);
+	}
+};
+
+struct tool_lyrics_lrc_ttml_editor final : public Command {
+	CMD_NAME("tool/lyrics/lrc_ttml_editor")
+	STR_MENU("&LRC / TTML Lyrics Editor...")
+	STR_DISP("LRC / TTML Lyrics Editor")
+	STR_HELP("Edit, clean, import and export LRC and Apple Music TTML timed lyrics")
+
+	void operator()(agi::Context *c) override {
+		ShowLrcTtmlEditorDialog(c);
+	}
+};
+
+struct tool_control_bridge final : public Command {
+	CMD_NAME("tool/control_bridge")
+	STR_MENU("Local Control &Bridge (CLI / MCP)...")
+	STR_DISP("Local Control Bridge (CLI / MCP)")
+	STR_HELP("Manage the loopback API bridge for aegisub-cli and AI MCP agents")
+
+	void operator()(agi::Context *c) override {
+		ShowControlBridgeDialog(c);
 	}
 };
 
@@ -1942,6 +1975,9 @@ namespace cmd {
 		reg(std::make_unique<tool_text_chinese_convert>());
 		reg(std::make_unique<tool_text_pair_check>());
 		reg(std::make_unique<tool_ai_analysis_settings>());
+		reg(std::make_unique<tool_ai_translate>());
+		reg(std::make_unique<tool_lyrics_lrc_ttml_editor>());
+		reg(std::make_unique<tool_control_bridge>());
 		reg(std::make_unique<tool_text_furigana>());
 		reg(std::make_unique<tool_time_fix_common_errors>());
 		reg(std::make_unique<tool_time_postprocess>());

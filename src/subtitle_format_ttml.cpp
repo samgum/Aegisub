@@ -13,19 +13,23 @@
 // OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 
 /// @file subtitle_format_ttml.cpp
-/// @brief Reading TTML (Timed Text Markup Language) / DFXP subtitles.
+/// @brief Reading and writing TTML (Timed Text Markup Language) / DFXP subtitles.
 /// Paragraphs (<p>) map to dialogue lines; word-level <span begin=..> timing
 /// maps to ASS \kf sweeping karaoke durations; <br/> becomes \N. Namespaced
 /// documents (any prefix, or a default namespace) are handled by comparing
-/// local names.
+/// local names. Supports Apple Music metadata (ttm:agent speakers,
+/// itunes:songPart sections, translations and transliterations).
 /// @ingroup subtitle_io
 
 #include "subtitle_format_ttml.h"
 
 #include "ass_dialogue.h"
 #include "ass_file.h"
+#include "ass_karaoke.h"
 #include "options.h"
+#include "text_file_writer.h"
 
+#include <libaegisub/ass/karaoke.h>
 #include <libaegisub/ass/time.h>
 
 #include <wx/xml/xml.h>
@@ -35,12 +39,16 @@
 #include <charconv>
 #include <cmath>
 #include <cstdint>
+#include <cstdio>
 #include <limits>
 #include <locale>
+#include <map>
+#include <set>
 #include <sstream>
 #include <string>
 #include <vector>
 
+#include <boost/algorithm/string/replace.hpp>
 #include <boost/algorithm/string/trim.hpp>
 
 namespace {
@@ -147,7 +155,109 @@ struct TtmlParagraph {
 	std::string karaoke_text; // ASS text with \k segments when timed spans exist
 	bool has_karaoke = false;
 	std::vector<TtmlSegment> segments;
+	std::string actor;
+	std::string effect;
+	std::string song_part;
+	std::string itunes_key;
 };
+
+struct TtmlAuxLine {
+	std::string lang;
+	std::string text;
+	bool is_transliteration = false;
+};
+
+std::string GetLocalAttr(wxXmlNode const* node, std::string_view local_name) {
+	for (auto attr = node->GetAttributes(); attr; attr = attr->GetNext()) {
+		std::string name = attr->GetName().ToStdString(wxConvUTF8);
+		auto pos = name.find(':');
+		if (pos != std::string::npos) name = name.substr(pos + 1);
+		if (name == local_name)
+			return attr->GetValue().ToStdString(wxConvUTF8);
+	}
+	return {};
+}
+
+std::string FormatTtmlTime(int64_t ms) {
+	if (ms < 0) ms = 0;
+	int64_t frac = ms % 1000;
+	int64_t total_sec = ms / 1000;
+	int64_t sec = total_sec % 60;
+	int64_t total_min = total_sec / 60;
+	int64_t min = total_min % 60;
+	int64_t hrs = total_min / 60;
+	char buf[32];
+	std::snprintf(buf, sizeof(buf), "%02lld:%02lld:%02lld.%03lld",
+		static_cast<long long>(hrs),
+		static_cast<long long>(min),
+		static_cast<long long>(sec),
+		static_cast<long long>(frac));
+	return buf;
+}
+
+std::string XmlEscape(std::string_view text) {
+	std::string out;
+	out.reserve(text.size() + 16);
+	for (char ch : text) {
+		switch (ch) {
+			case '&': out += "&amp;"; break;
+			case '<': out += "&lt;"; break;
+			case '>': out += "&gt;"; break;
+			case '"': out += "&quot;"; break;
+			case '\'': out += "&apos;"; break;
+			default: out += ch; break;
+		}
+	}
+	return out;
+}
+
+std::string SanitizeXmlId(std::string const& raw) {
+	std::string out;
+	out.reserve(raw.size() + 2);
+	for (unsigned char ch : raw) {
+		if (std::isalnum(ch) || ch == '_' || ch == '-' || ch == '.')
+			out.push_back(static_cast<char>(ch));
+		else
+			out.push_back('_');
+	}
+	if (out.empty() || (!std::isalpha(static_cast<unsigned char>(out.front())) && out.front() != '_'))
+		out.insert(out.begin(), 'v');
+	return out;
+}
+
+bool HasTtmlKaraokeTag(std::string const& raw_text) {
+	return raw_text.find("\\k") != std::string::npos
+		|| raw_text.find("\\K") != std::string::npos;
+}
+
+std::string EscapeAndBreakXml(std::string text) {
+	boost::replace_all(text, "\\h", " ");
+	boost::replace_all(text, "\\n", "\\N");
+	std::string out;
+	size_t pos = 0;
+	while (pos <= text.size()) {
+		size_t br = text.find("\\N", pos);
+		if (br == std::string::npos) {
+			out += XmlEscape(std::string_view(text).substr(pos));
+			break;
+		}
+		out += XmlEscape(std::string_view(text).substr(pos, br - pos));
+		out += "<br/>";
+		pos = br + 2;
+	}
+	return out;
+}
+
+std::string BuildEffectLabel(std::string const& song_part, std::string const& role_tag) {
+	std::string out;
+	if (!song_part.empty())
+		out = "songPart:" + song_part;
+	if (!role_tag.empty()) {
+		if (!out.empty()) out += ";";
+		out += role_tag;
+	}
+	return out;
+}
 
 // Determine (begin, end) for a paragraph from begin/end/dur attributes.
 bool ParseParagraphTimes(wxXmlNode const* p, int64_t& begin_ms, int64_t& end_ms) {
@@ -384,6 +494,10 @@ std::vector<std::string> TTMLSubtitleFormat::GetReadWildcards() const {
 	return {"ttml", "dfxp", "xml"};
 }
 
+std::vector<std::string> TTMLSubtitleFormat::GetWriteWildcards() const {
+	return {"ttml", "dfxp"};
+}
+
 void TTMLSubtitleFormat::ReadFile(AssFile *target, agi::fs::path const& filename, agi::vfr::Framerate const&, const char *) const {
 	target->LoadDefault(false, OPT_GET("Subtitle Format/TTXT/Default Style Catalog")->GetString());
 
@@ -393,22 +507,94 @@ void TTMLSubtitleFormat::ReadFile(AssFile *target, agi::fs::path const& filename
 	if (!doc.GetRoot() || !IsElement(doc.GetRoot(), "tt"))
 		throw SubtitleFormatParseError("Invalid TTML file: root element is not <tt>.");
 
+	// Extract <head>/<metadata>: speaker agents (ttm:agent) and Apple Music
+	// <iTunesMetadata> translations/transliterations keyed by itunes:key.
+	std::map<std::string, std::string> agent_names;
+	std::map<std::string, std::vector<TtmlAuxLine>> aux_by_key;
+	{
+		std::vector<wxXmlNode*> meta_stack{doc.GetRoot()};
+		while (!meta_stack.empty()) {
+			wxXmlNode *cur = meta_stack.back();
+			meta_stack.pop_back();
+			if (cur->GetType() != wxXML_ELEMENT_NODE) continue;
+
+			if (IsElement(cur, "agent")) {
+				std::string id = GetLocalAttr(cur, "id");
+				if (!id.empty()) {
+					std::string display = id;
+					for (auto ch = cur->GetChildren(); ch; ch = ch->GetNext()) {
+						if (ch->GetType() == wxXML_ELEMENT_NODE && IsElement(ch, "name")) {
+							std::string nm = CollectVisibleText(ch);
+							boost::trim(nm);
+							if (!nm.empty()) {
+								display = nm;
+								break;
+							}
+						}
+					}
+					agent_names[id] = display;
+				}
+				continue;
+			}
+			if (IsElement(cur, "translation") || IsElement(cur, "transliteration")) {
+				bool is_translit = IsElement(cur, "transliteration");
+				std::string lang = GetLocalAttr(cur, "lang");
+				for (auto ch = cur->GetChildren(); ch; ch = ch->GetNext()) {
+					if (ch->GetType() != wxXML_ELEMENT_NODE || !IsElement(ch, "text")) continue;
+					std::string key = GetLocalAttr(ch, "for");
+					std::string txt = CollectVisibleText(ch);
+					boost::trim(txt);
+					if (!key.empty() && !txt.empty())
+						aux_by_key[key].push_back({lang, std::move(txt), is_translit});
+				}
+				continue;
+			}
+			if (IsElement(cur, "body")) continue;
+
+			std::vector<wxXmlNode*> children;
+			for (auto child = cur->GetChildren(); child; child = child->GetNext())
+				children.push_back(child);
+			meta_stack.insert(meta_stack.end(), children.rbegin(), children.rend());
+		}
+	}
+
 	std::vector<TtmlParagraph> paragraphs;
 
 	// Depth-first search for <p> elements anywhere below the root (they live
 	// under body/div in valid TTML, but real-world files vary).
+	struct WalkItem {
+		wxXmlNode *node;
+		std::string song_part;
+	};
 	for (auto node = doc.GetRoot(); node; node = node->GetNext()) {
 		if (node->GetType() != wxXML_ELEMENT_NODE) continue;
 
 		// Iterative traversal from this top-level node.
-		std::vector<wxXmlNode*> stack{node};
+		std::vector<WalkItem> stack{{node, {}}};
 		while (!stack.empty()) {
-			wxXmlNode *cur = stack.back();
+			WalkItem item = std::move(stack.back());
 			stack.pop_back();
+			wxXmlNode *cur = item.node;
 			if (cur->GetType() != wxXML_ELEMENT_NODE) continue;
+			if (IsElement(cur, "head")) continue;
+
+			std::string cur_part = item.song_part;
+			if (IsElement(cur, "div")) {
+				std::string sp = GetLocalAttr(cur, "songPart");
+				if (!sp.empty()) cur_part = sp;
+			}
 
 			if (IsElement(cur, "p")) {
 				TtmlParagraph para;
+				para.song_part = cur_part;
+				para.itunes_key = GetLocalAttr(cur, "key");
+				std::string agent_id = GetLocalAttr(cur, "agent");
+				if (!agent_id.empty()) {
+					auto it = agent_names.find(agent_id);
+					para.actor = it != agent_names.end() ? it->second : agent_id;
+				}
+				para.effect = BuildEffectLabel(para.song_part, "");
+
 				bool paragraph_timed = ParseParagraphTimes(cur, para.begin_ms, para.end_ms);
 				if (!paragraph_timed) {
 					bool has_begin = false;
@@ -427,6 +613,22 @@ void TTMLSubtitleFormat::ReadFile(AssFile *target, agi::fs::path const& filename
 
 				std::string plain;
 				BuildParagraphText(cur, plain, para.has_karaoke, para.segments);
+
+				auto append_aux_rows = [&](TtmlParagraph const& base_para) {
+					if (base_para.itunes_key.empty()) return;
+					auto aux_it = aux_by_key.find(base_para.itunes_key);
+					if (aux_it == aux_by_key.end()) return;
+					for (auto const& aux : aux_it->second) {
+						TtmlParagraph aux_para;
+						aux_para.begin_ms = base_para.begin_ms;
+						aux_para.end_ms = base_para.end_ms;
+						aux_para.karaoke_text = aux.text;
+						std::string role = aux.is_transliteration ? "transliteration" : "translation";
+						aux_para.actor = aux.lang.empty() ? role : (role + ":" + aux.lang);
+						aux_para.effect = BuildEffectLabel(base_para.song_part, role);
+						paragraphs.push_back(std::move(aux_para));
+					}
+				};
 
 				boost::trim_left(plain);
 				if (para.has_karaoke) {
@@ -497,16 +699,23 @@ void TTMLSubtitleFormat::ReadFile(AssFile *target, agi::fs::path const& filename
 							? std::max(bg_max_end, harmony.begin_ms)
 							: std::max(para.end_ms, harmony.begin_ms);
 						harmony.karaoke_text = build_karaoke(bg_segs, harmony.begin_ms, harmony.end_ms);
+						harmony.actor = para.actor;
+						harmony.song_part = para.song_part;
+						harmony.effect = BuildEffectLabel(para.song_part, "x-bg");
 						boost::trim(harmony.karaoke_text);
 						para.karaoke_text = plain + build_karaoke(lead_segs, para.begin_ms, para.end_ms);
 						boost::trim(para.karaoke_text);
 
 						if (!harmony.karaoke_text.empty() && !para.karaoke_text.empty()) {
+							TtmlParagraph lead_copy = para;
 							paragraphs.push_back(std::move(para));
+							append_aux_rows(lead_copy);
 							paragraphs.push_back(std::move(harmony));
 							continue;
 						}
 					}
+					if (!bg_segs.empty() && lead_segs.empty())
+						para.effect = BuildEffectLabel(para.song_part, "x-bg");
 					para.karaoke_text = plain + build_karaoke(para.segments, para.begin_ms, para.end_ms);
 				}
 				else {
@@ -515,7 +724,9 @@ void TTMLSubtitleFormat::ReadFile(AssFile *target, agi::fs::path const& filename
 
 				boost::trim(para.karaoke_text);
 				if (para.karaoke_text.empty()) continue;
+				TtmlParagraph lead_copy = para;
 				paragraphs.push_back(std::move(para));
+				append_aux_rows(lead_copy);
 				continue; // do not recurse into a <p>
 			}
 
@@ -524,7 +735,8 @@ void TTMLSubtitleFormat::ReadFile(AssFile *target, agi::fs::path const& filename
 			std::vector<wxXmlNode*> children;
 			for (auto child = cur->GetChildren(); child; child = child->GetNext())
 				children.push_back(child);
-			stack.insert(stack.end(), children.rbegin(), children.rend());
+			for (auto it = children.rbegin(); it != children.rend(); ++it)
+				stack.push_back({*it, cur_part});
 		}
 	}
 
@@ -543,6 +755,126 @@ void TTMLSubtitleFormat::ReadFile(AssFile *target, agi::fs::path const& filename
 		diag->Start = agi::Time(std::max<int64_t>(para.begin_ms, 0));
 		diag->End = agi::Time(std::max(para.end_ms, para.begin_ms));
 		diag->Text = para.karaoke_text;
+		if (!para.actor.empty())
+			diag->Actor = para.actor;
+		if (!para.effect.empty())
+			diag->Effect = para.effect;
 		target->Events.push_back(*diag);
 	}
+}
+
+void TTMLSubtitleFormat::WriteFile(const AssFile *src, agi::fs::path const& filename, agi::vfr::Framerate const&, const char *) const {
+	TextFileWriter file(filename, "UTF-8");
+
+	std::vector<const AssDialogue*> rows;
+	bool any_karaoke = false;
+	std::map<std::string, std::string> actor_to_id;
+	std::vector<std::pair<std::string, std::string>> agents;
+
+	for (auto const& line : src->Events) {
+		if (line.Comment) continue;
+		rows.push_back(&line);
+		if (!any_karaoke && HasTtmlKaraokeTag(line.Text.get())) {
+			auto syls = ParseKaraokeSyllables(&line);
+			if (syls.size() > 1 || (!syls.empty() && syls.front().duration > 0))
+				any_karaoke = true;
+		}
+		std::string actor = line.Actor.get();
+		boost::trim(actor);
+		if (!actor.empty() && actor_to_id.find(actor) == actor_to_id.end()) {
+			std::string id = SanitizeXmlId(actor);
+			// Ensure uniqueness after sanitization
+			std::string unique_id = id;
+			int suffix = 2;
+			while (std::any_of(agents.begin(), agents.end(), [&](auto const& p) { return p.first == unique_id; }))
+				unique_id = id + "_" + std::to_string(suffix++);
+			actor_to_id[actor] = unique_id;
+			agents.emplace_back(unique_id, actor);
+		}
+	}
+
+	std::stable_sort(rows.begin(), rows.end(), [](const AssDialogue *a, const AssDialogue *b) {
+		return a->Start < b->Start;
+	});
+
+	file.WriteLineToFile("<?xml version=\"1.0\" encoding=\"UTF-8\"?>");
+	file.WriteLineToFile(
+		std::string("<tt xmlns=\"http://www.w3.org/ns/ttml\" ")
+		+ "xmlns:ttm=\"http://www.w3.org/ns/ttml#metadata\" "
+		+ "xmlns:itunes=\"http://music.apple.com/lyric-ttml-internal\" "
+		+ "itunes:timing=\"" + (any_karaoke ? "Word" : "Line") + "\">");
+
+	auto title = src->GetScriptInfo("Title");
+	if (!agents.empty() || (!title.empty() && title != "Default Aegisub file")) {
+		file.WriteLineToFile("  <head>");
+		file.WriteLineToFile("    <metadata>");
+		if (!title.empty() && title != "Default Aegisub file")
+			file.WriteLineToFile("      <ttm:title>" + XmlEscape(title) + "</ttm:title>");
+		for (auto const& [id, name] : agents) {
+			file.WriteLineToFile("      <ttm:agent type=\"person\" xml:id=\"" + XmlEscape(id) + "\"><ttm:name type=\"full\">" + XmlEscape(name) + "</ttm:name></ttm:agent>");
+		}
+		file.WriteLineToFile("    </metadata>");
+		file.WriteLineToFile("  </head>");
+	}
+
+	file.WriteLineToFile("  <body>");
+	file.WriteLineToFile("    <div>");
+
+	int line_idx = 0;
+	for (auto const* line : rows) {
+		++line_idx;
+		int64_t start_ms = line->Start;
+		int64_t end_ms = std::max<int64_t>(line->End, start_ms);
+		std::string actor = line->Actor.get();
+		boost::trim(actor);
+		std::string effect = line->Effect.get();
+		bool is_bg = effect.find("x-bg") != std::string::npos;
+
+		std::string attrs = "begin=\"" + FormatTtmlTime(start_ms)
+			+ "\" end=\"" + FormatTtmlTime(end_ms)
+			+ "\" itunes:key=\"L" + std::to_string(line_idx) + "\"";
+		if (!actor.empty()) {
+			auto it = actor_to_id.find(actor);
+			if (it != actor_to_id.end())
+				attrs += " ttm:agent=\"" + XmlEscape(it->second) + "\"";
+		}
+
+		std::string inner;
+		bool wrote_karaoke = false;
+		if (HasTtmlKaraokeTag(line->Text.get())) {
+			auto syls = ParseKaraokeSyllables(line);
+			std::string spans;
+			bool any_text = false;
+			for (auto const& syl : syls) {
+				if (syl.text.empty()) continue;
+				any_text = true;
+				int64_t s_begin = std::max<int64_t>(syl.start_time, start_ms);
+				int64_t s_end = std::max<int64_t>(s_begin, static_cast<int64_t>(syl.start_time) + syl.duration);
+				if (end_ms > start_ms && s_end > end_ms) s_end = end_ms;
+				spans += "<span begin=\"" + FormatTtmlTime(s_begin)
+					+ "\" end=\"" + FormatTtmlTime(s_end) + "\">"
+					+ EscapeAndBreakXml(syl.text) + "</span>";
+			}
+			if (any_text) {
+				inner = std::move(spans);
+				wrote_karaoke = true;
+			}
+		}
+
+		if (!wrote_karaoke) {
+			std::string stripped = line->GetStrippedText();
+			boost::trim(stripped);
+			if (stripped.empty()) continue;
+			inner = EscapeAndBreakXml(stripped);
+		}
+
+		if (is_bg)
+			inner = "<span ttm:role=\"x-bg\">" + inner + "</span>";
+
+		file.WriteLineToFile("      <p " + attrs + ">" + inner + "</p>");
+	}
+
+	file.WriteLineToFile("    </div>");
+	file.WriteLineToFile("  </body>");
+	file.WriteLineToFile("</tt>");
 }
