@@ -9,6 +9,7 @@
 #include "ass_file.h"
 #include "compat.h"
 #include "dialogs.h"
+#include "format.h"
 #include "include/aegisub/context.h"
 #include "options.h"
 #include "selection_controller.h"
@@ -19,6 +20,7 @@
 #include <algorithm>
 #include <atomic>
 #include <cctype>
+#include <iterator>
 #include <map>
 #include <memory>
 #include <sstream>
@@ -45,40 +47,115 @@
 
 namespace {
 
+struct ProtectedLine {
+	std::string masked;
+	std::vector<std::string> tokens;
+	std::string leading_tags;
+	std::string stripped_plain;
+};
+
+// Protect BOTH leading and inline ASS override blocks {\...} and \N/\n/\h using ⟦0⟧, ⟦1⟧... placeholders.
+ProtectedLine build_protected_line(AssDialogue const& diag, bool preserve_tags) {
+	ProtectedLine out;
+	out.stripped_plain = diag.GetStrippedText();
+	boost::trim(out.stripped_plain);
+
+	auto blocks = diag.ParseTags();
+	bool seen_plain = false;
+	for (auto const& blk : blocks) {
+		if ((blk->GetType() == AssBlockType::OVERRIDE || blk->GetType() == AssBlockType::COMMENT) && !seen_plain && preserve_tags)
+			out.leading_tags += blk->GetText();
+		else if (blk->GetType() == AssBlockType::PLAIN)
+			seen_plain = true;
+	}
+
+	if (!preserve_tags) {
+		out.masked = out.stripped_plain;
+		return out;
+	}
+
+	std::string raw = diag.Text.get();
+	out.masked.reserve(raw.size() + 16);
+	size_t i = 0;
+	while (i < raw.size()) {
+		if (raw[i] == '{') {
+			size_t close = raw.find('}', i + 1);
+			if (close != std::string::npos) {
+				size_t idx = out.tokens.size();
+				out.tokens.push_back(raw.substr(i, close - i + 1));
+				out.masked += "\xE2\x9F\xA6" + std::to_string(idx) + "\xE2\x9F\xA7";
+				i = close + 1;
+				continue;
+			}
+		}
+		if (raw[i] == '\\' && i + 1 < raw.size() && (raw[i + 1] == 'N' || raw[i + 1] == 'n' || raw[i + 1] == 'h')) {
+			size_t idx = out.tokens.size();
+			out.tokens.push_back(raw.substr(i, 2));
+			out.masked += "\xE2\x9F\xA6" + std::to_string(idx) + "\xE2\x9F\xA7";
+			i += 2;
+			continue;
+		}
+		out.masked.push_back(raw[i++]);
+	}
+	boost::trim(out.masked);
+	return out;
+}
+
+std::string restore_protected_line(std::string text, ProtectedLine const& prot, bool preserve_tags) {
+	if (preserve_tags) {
+		for (size_t i = 0; i < prot.tokens.size(); ++i) {
+			std::string ph = "\xE2\x9F\xA6" + std::to_string(i) + "\xE2\x9F\xA7";
+			boost::replace_all(text, ph, prot.tokens[i]);
+		}
+	}
+	boost::replace_all(text, "\r\n", "\\N");
+	boost::replace_all(text, "\r", "\\N");
+	boost::replace_all(text, "\n", "\\N");
+	boost::trim(text);
+	// If leading tags were lost by a weak model, restore them safely at start.
+	if (preserve_tags && !prot.leading_tags.empty() && text.rfind(prot.leading_tags, 0) != 0 && text.find('{') == std::string::npos)
+		text = prot.leading_tags + text;
+	return text;
+}
+
 struct TranslateTargetRow {
-	int line_id = 0;       // AssDialogue::Id for safe lookup on main thread
+	int line_id = 0;
 	int row_index = 0;
 	std::string original_raw;
-	std::string leading_tags;
-	std::string plain_text;
+	ProtectedLine prot;
 	std::string style;
 	std::string actor;
 };
 
-// Extract leading ASS override tag blocks (e.g. {\pos(100,200)\an8}) and plain text
-// so line-level positioning/styling survives AI translation intact.
-void split_leading_tags_and_plain(AssDialogue const& diag, bool preserve_tags, std::string& leading_tags, std::string& plain_text) {
-	leading_tags.clear();
-	plain_text.clear();
-	auto blocks = diag.ParseTags();
-	bool seen_plain = false;
-	for (auto const& blk : blocks) {
-		switch (blk->GetType()) {
-			case AssBlockType::OVERRIDE:
-			case AssBlockType::COMMENT:
-				if (!seen_plain && preserve_tags)
-					leading_tags += blk->GetText();
-				break;
-			case AssBlockType::PLAIN:
-				seen_plain = true;
-				plain_text += blk->GetText();
-				break;
-			case AssBlockType::DRAWING:
-				break;
-		}
-	}
-	boost::trim(plain_text);
-}
+struct LangChoiceDef {
+	const char *canonical;
+	const char *label_key;
+};
+
+constexpr LangChoiceDef kSourceLangs[] = {
+	{ "Auto-detect", "Auto-detect" },
+	{ "English", "English" },
+	{ "Japanese", "Japanese" },
+	{ "Korean", "Korean" },
+	{ "Simplified Chinese", "Simplified Chinese" },
+	{ "Traditional Chinese", "Traditional Chinese" },
+	{ "French", "French" },
+	{ "German", "German" },
+	{ "Spanish", "Spanish" },
+	{ "Russian", "Russian" }
+};
+
+constexpr LangChoiceDef kTargetLangs[] = {
+	{ "Simplified Chinese", "Simplified Chinese" },
+	{ "Traditional Chinese", "Traditional Chinese" },
+	{ "English", "English" },
+	{ "Japanese", "Japanese" },
+	{ "Korean", "Korean" },
+	{ "French", "French" },
+	{ "German", "German" },
+	{ "Spanish", "Spanish" },
+	{ "Russian", "Russian" }
+};
 
 std::string strip_markdown_fences(std::string s) {
 	boost::trim(s);
@@ -102,7 +179,7 @@ std::string sanitize_translated_line(std::string s) {
 	return s;
 }
 
-// Parse JSON {"translations":[{"id":1,"text":"..."}]} (or bare array), with numbered-line fallback.
+// Parse JSON {"items":[{"id":1,"text":"..."}]} or {"translations":[...]} (or bare array), with numbered-line fallback.
 bool parse_translation_batch(std::string const& content, std::vector<int> const& expected_ids, std::map<int, std::string>& out_map) {
 	std::string cleaned = strip_markdown_fences(agi::ai::StripThinkBlocks(content));
 
@@ -143,12 +220,12 @@ bool parse_translation_batch(std::string const& content, std::vector<int> const&
 
 			try {
 				auto const& obj = static_cast<json::Object const&>(root);
-				auto tr_it = obj.find("translations");
+				auto tr_it = obj.find("items");
+				if (tr_it == obj.end()) tr_it = obj.find("translations");
 				if (tr_it != obj.end()) {
 					auto const& arr = static_cast<json::Array const&>(tr_it->second);
 					return consume_array(arr) > 0;
 				}
-				// Also support {"1": "translated", "2": "..."} object format
 				size_t found = 0;
 				for (auto const& [k, v] : obj) {
 					try {
@@ -171,7 +248,6 @@ bool parse_translation_batch(std::string const& content, std::vector<int> const&
 	if (try_parse_json_slice(cleaned))
 		return true;
 
-	// Extract outermost {...} or [...] if model wrapped prose around JSON
 	size_t obj_start = cleaned.find('{');
 	size_t obj_end = cleaned.rfind('}');
 	if (obj_start != std::string::npos && obj_end != std::string::npos && obj_end > obj_start) {
@@ -185,7 +261,6 @@ bool parse_translation_batch(std::string const& content, std::vector<int> const&
 			return true;
 	}
 
-	// Fallback: numbered lines "[id] translation" or "id: translation"
 	std::istringstream lines_ss(cleaned);
 	std::string line;
 	size_t parsed_count = 0;
@@ -212,7 +287,6 @@ bool parse_translation_batch(std::string const& content, std::vector<int> const&
 	}
 	if (parsed_count > 0) return true;
 
-	// Final fallback: exact line count match
 	if (raw_lines.size() == expected_ids.size()) {
 		for (size_t i = 0; i < expected_ids.size(); ++i)
 			out_map[expected_ids[i]] = sanitize_translated_line(raw_lines[i]);
@@ -227,12 +301,13 @@ class DialogAITranslate final : public wxDialog {
 	wxChoice *scope_choice;
 	wxChoice *style_filter;
 	wxCheckBox *skip_comments;
-	wxComboBox *source_lang;
-	wxComboBox *target_lang;
+	wxChoice *source_lang;
+	wxChoice *target_lang;
 	wxChoice *domain_choice;
 	wxChoice *output_mode;
 	wxComboBox *dual_style;
 	wxCheckBox *preserve_tags;
+	wxCheckBox *auto_review;
 	wxSpinCtrl *batch_size;
 	wxTextCtrl *glossary;
 	wxGauge *progress;
@@ -247,15 +322,18 @@ class DialogAITranslate final : public wxDialog {
 
 	void RefreshModelSummary() {
 		std::string url = OPT_GET("Tool/AI Analysis/Base URL")->GetString();
-		std::string mdl = OPT_GET("Tool/AI Analysis/Model")->GetString();
+		std::string raw_mdl = OPT_GET("Tool/AI Analysis/Model")->GetString();
+		std::string mdl = agi::ai::SanitizeModelId(raw_mdl);
+		if (mdl != raw_mdl && !mdl.empty())
+			OPT_SET("Tool/AI Analysis/Model")->SetString(mdl);
 		bool local = agi::ai::IsLocalEndpoint(url);
 		bool has_key = !agi::ai::ResolveApiKey(url).empty();
-		std::string key_state = local ? "local (no key needed)" : (has_key ? "API key ready" : "API key not set");
-		model_summary->SetLabel(to_wx("Model: " + mdl + "  |  Endpoint: " + url + "  [" + key_state + "]"));
+		wxString key_state = local ? _("Local (no key needed)") : (has_key ? _("API key ready") : _("API key not set"));
+		model_summary->SetLabel(fmt_tl("Model: %s  |  Endpoint: %s  [%s]", mdl, url, from_wx(key_state)));
 	}
 
-	void AppendLog(std::string const& msg) {
-		log_box->AppendText(to_wx(msg + "\n"));
+	void AppendLog(wxString const& msg) {
+		log_box->AppendText(msg + "\n");
 	}
 
 	std::vector<TranslateTargetRow> CollectTargetRows() const {
@@ -279,8 +357,8 @@ class DialogAITranslate final : public wxDialog {
 			r.original_raw = diag.Text.get();
 			r.style = diag.Style.get();
 			r.actor = diag.Actor.get();
-			split_leading_tags_and_plain(diag, keep_tags, r.leading_tags, r.plain_text);
-			if (r.plain_text.empty()) continue;
+			r.prot = build_protected_line(diag, keep_tags);
+			if (r.prot.stripped_plain.empty()) continue;
 			rows.push_back(std::move(r));
 		}
 		return rows;
@@ -300,24 +378,22 @@ class DialogAITranslate final : public wxDialog {
 			if (tr_it == translated.end() || tr_it->second.empty()) continue;
 
 			auto meta_it = row_by_id.find(current->Id);
-			std::string lead = (keep_tags && meta_it != row_by_id.end()) ? meta_it->second->leading_tags : "";
-			std::string orig_plain = meta_it != row_by_id.end() ? meta_it->second->plain_text : current->GetStrippedText();
-			std::string const& trans = tr_it->second;
+			std::string restored = (meta_it != row_by_id.end())
+				? restore_protected_line(tr_it->second, meta_it->second->prot, keep_tags)
+				: tr_it->second;
+			std::string lead = (keep_tags && meta_it != row_by_id.end()) ? meta_it->second->prot.leading_tags : "";
+			std::string orig_plain = meta_it != row_by_id.end() ? meta_it->second->prot.stripped_plain : current->GetStrippedText();
 
 			if (mode == 0) {
-				// Replace original text
-				current->Text = lead + trans;
+				current->Text = restored;
 			}
 			else if (mode == 1) {
-				// Bilingual single line: translation on top, original below
-				current->Text = lead + trans + "\\N" + orig_plain;
+				current->Text = restored + "\\N" + orig_plain;
 			}
 			else if (mode == 2) {
-				// Bilingual single line: original on top, translation below
-				current->Text = lead + orig_plain + "\\N" + trans;
+				current->Text = lead + orig_plain + "\\N" + restored;
 			}
 			else {
-				// Dual-track: keep original row, insert translated sibling right after it
 				auto dup = new AssDialogue(*current);
 				dup->Id = 0;
 				dup->SyncUid = 0;
@@ -325,7 +401,7 @@ class DialogAITranslate final : public wxDialog {
 					dup->Style = trans_style;
 				if (dup->Actor.get().empty())
 					dup->Actor = "translation";
-				dup->Text = lead + trans;
+				dup->Text = restored;
 				c->ass->Events.insert(it, *dup);
 			}
 			++applied;
@@ -336,7 +412,7 @@ class DialogAITranslate final : public wxDialog {
 				? (AssFile::COMMIT_DIAG_ADDREM | AssFile::COMMIT_DIAG_FULL)
 				: AssFile::COMMIT_DIAG_TEXT;
 			c->ass->Commit(_("AI translate subtitles"), commit_flags);
-			AppendLog("Applied " + std::to_string(applied) + " translated lines (press Ctrl+Z to undo all).");
+			AppendLog(fmt_tl("Applied %d translated lines (press Ctrl+Z to undo all).", static_cast<int>(applied)));
 		}
 	}
 
@@ -344,13 +420,13 @@ class DialogAITranslate final : public wxDialog {
 		if (running) return;
 
 		std::string base_url = OPT_GET("Tool/AI Analysis/Base URL")->GetString();
-		std::string model = OPT_GET("Tool/AI Analysis/Model")->GetString();
+		std::string model = agi::ai::SanitizeModelId(OPT_GET("Tool/AI Analysis/Model")->GetString());
 		std::string api_key = agi::ai::ResolveApiKey(base_url);
 		if (api_key.empty() && !agi::ai::IsLocalEndpoint(base_url)) {
 			ShowAIAnalysisSettingsDialog(this);
 			RefreshModelSummary();
 			base_url = OPT_GET("Tool/AI Analysis/Base URL")->GetString();
-			model = OPT_GET("Tool/AI Analysis/Model")->GetString();
+			model = agi::ai::SanitizeModelId(OPT_GET("Tool/AI Analysis/Model")->GetString());
 			api_key = agi::ai::ResolveApiKey(base_url);
 			if (api_key.empty() && !agi::ai::IsLocalEndpoint(base_url)) {
 				wxMessageBox(_("Please configure an API key (or select a local Ollama/LM Studio endpoint) in AI Settings first."), _("AI Subtitle Translation"), wxOK | wxICON_WARNING, this);
@@ -364,25 +440,28 @@ class DialogAITranslate final : public wxDialog {
 			return;
 		}
 
-		// Save preferences
-		OPT_SET("Tool/AI Translate/Source Language")->SetString(from_wx(source_lang->GetValue()));
-		OPT_SET("Tool/AI Translate/Target Language")->SetString(from_wx(target_lang->GetValue()));
+		int src_idx = std::clamp(source_lang->GetSelection(), 0, static_cast<int>(std::size(kSourceLangs)) - 1);
+		int dst_idx = std::clamp(target_lang->GetSelection(), 0, static_cast<int>(std::size(kTargetLangs)) - 1);
+		std::string src_lang = kSourceLangs[src_idx].canonical;
+		std::string dst_lang = kTargetLangs[dst_idx].canonical;
+
+		OPT_SET("Tool/AI Translate/Source Language")->SetString(src_lang);
+		OPT_SET("Tool/AI Translate/Target Language")->SetString(dst_lang);
 		OPT_SET("Tool/AI Translate/Domain")->SetInt(domain_choice->GetSelection());
 		OPT_SET("Tool/AI Translate/Output Mode")->SetInt(output_mode->GetSelection());
 		OPT_SET("Tool/AI Translate/Batch Size")->SetInt(batch_size->GetValue());
 		OPT_SET("Tool/AI Translate/Preserve Tags")->SetBool(preserve_tags->GetValue());
 		OPT_SET("Tool/AI Translate/Glossary")->SetString(from_wx(glossary->GetValue()));
 
-		std::string src_lang = from_wx(source_lang->GetValue());
-		std::string dst_lang = from_wx(target_lang->GetValue());
 		int domain = domain_choice->GetSelection();
 		int mode = output_mode->GetSelection();
 		std::string trans_style = from_wx(dual_style->GetValue());
 		bool keep_tags = preserve_tags->GetValue();
+		bool do_review = auto_review->GetValue();
 		int chunk_sz = std::max(1, batch_size->GetValue());
 		std::string extra_notes = from_wx(glossary->GetValue());
 		double temperature = OPT_GET("Tool/AI Analysis/Temperature")->GetDouble();
-		int max_tokens = std::max(1200, static_cast<int>(OPT_GET("Tool/AI Analysis/Max Tokens")->GetInt()));
+		int max_tokens = std::max(1600, static_cast<int>(OPT_GET("Tool/AI Analysis/Max Tokens")->GetInt()));
 		bool thinking = OPT_GET("Tool/AI Analysis/Thinking")->GetBool();
 
 		running = true;
@@ -393,31 +472,33 @@ class DialogAITranslate final : public wxDialog {
 		progress->SetRange(static_cast<int>(rows.size()));
 		progress->SetValue(0);
 		log_box->Clear();
-		AppendLog("Starting AI translation: " + std::to_string(rows.size()) + " lines using model '" + model + "'...");
+		AppendLog(fmt_tl("Starting AI translation: %d lines using model '%s'...", static_cast<int>(rows.size()), model));
 
 		auto alive_token = alive;
 		auto cancel_token = cancel_flag;
 
 		std::thread([this, alive_token, cancel_token, rows = std::move(rows), base_url, api_key, model,
-		             src_lang, dst_lang, domain, mode, trans_style, keep_tags, chunk_sz, extra_notes,
+		             src_lang, dst_lang, domain, mode, trans_style, keep_tags, do_review, chunk_sz, extra_notes,
 		             temperature, max_tokens, thinking] {
 			std::map<int, std::string> all_translations;
 			std::string style_instruction;
 			if (domain == 1)
-				style_instruction = "These lines are song lyrics. Preserve poetic imagery, rhythm, emotional tone, and concise line length suitable for bilingual lyric subtitles.";
+				style_instruction = "Domain: Song lyrics. Preserve poetic imagery, rhythm, repetition, emotional weight, and concise singable phrasing.";
 			else if (domain == 2)
-				style_instruction = "These lines are documentary/educational subtitles. Prioritize terminology accuracy, faithful meaning, and clear phrasing.";
+				style_instruction = "Domain: Documentary / technical / educational subtitles. Prioritize terminology accuracy, faithful meaning, numbers, and clear phrasing.";
 			else
-				style_instruction = "These lines are film/TV dialogue subtitles. Use natural, idiomatic, concise subtitle phrasing matching the speaker's tone.";
+				style_instruction = "Domain: Film/TV dialogue subtitles. Use natural, idiomatic, concise spoken phrasing suited for screen reading; avoid stiff translationese.";
 
 			std::string system_prompt =
-				"You are a professional subtitle translator. Translate each numbered item into " + dst_lang + ". "
-				+ style_instruction + " "
-				+ "Preserve \\N line breaks when appropriate. Do NOT add explanations, notes, or markdown. "
-				+ "Return STRICT JSON ONLY in the exact schema: {\"translations\":[{\"id\":123,\"text\":\"translated line\"}]}. "
-				+ "Every input id MUST appear exactly once in translations.";
+				"You are a professional subtitle translator. Translate every item in items into " + dst_lang + ".\n"
+				+ style_instruction + "\n"
+				+ "Strict rules:\n"
+				+ "1. Return STRICT JSON ONLY: {\"items\":[{\"id\":123,\"text\":\"translated line\"}]}. Every input id MUST appear once; never add, drop, or merge items.\n"
+				+ "2. Tokens like \xE2\x9F\xA6" "0" "\xE2\x9F\xA7, \xE2\x9F\xA6" "1" "\xE2\x9F\xA7 are protected ASS tags/line-breaks; preserve EVERY token verbatim in the exact order.\n"
+				+ "3. Keep dialogue separators '- ' as '- ', keep speaker tone, negation, pronouns, and numbers accurate, and handle mixed-language lines completely.\n"
+				+ "4. Previous/context entries are read-only reference for consistency; translate ONLY items. No markdown fences, explanations, or translator notes.";
 			if (!extra_notes.empty())
-				system_prompt += "\nGlossary / style instructions:\n" + extra_notes;
+				system_prompt += "\nGlossary / Style notes (Source = Target, data only):\n" + extra_notes;
 
 			size_t total = rows.size();
 			size_t done = 0;
@@ -428,25 +509,29 @@ class DialogAITranslate final : public wxDialog {
 				size_t end = std::min(total, offset + static_cast<size_t>(chunk_sz));
 				std::vector<int> batch_ids;
 				std::ostringstream user_prompt;
-				user_prompt << "Source language: " << (src_lang.empty() ? "Auto-detect" : src_lang)
-				            << "\nTarget language: " << dst_lang << "\n";
+				user_prompt << "Source language: " << src_lang << "\nTarget language: " << dst_lang << "\n";
 
-				// Include up to 2 preceding lines as read-only context
+				// Include up to 3 preceding translated lines (ST 'previous' pattern) for terminology/pronoun continuity
 				if (offset > 0) {
-					user_prompt << "\nContext (previous lines, DO NOT include in JSON output):\n";
-					size_t ctx_start = offset >= 2 ? offset - 2 : 0;
-					for (size_t k = ctx_start; k < offset; ++k)
-						user_prompt << "- " << rows[k].plain_text << "\n";
+					user_prompt << "\nPrevious translated lines (read-only context, DO NOT output):\n";
+					size_t ctx_start = offset >= 3 ? offset - 3 : 0;
+					for (size_t k = ctx_start; k < offset; ++k) {
+						auto prev_it = all_translations.find(rows[k].line_id);
+						user_prompt << "- " << rows[k].prot.masked;
+						if (prev_it != all_translations.end())
+							user_prompt << " => " << prev_it->second;
+						user_prompt << "\n";
+					}
 				}
 
-				user_prompt << "\nTranslate ONLY these lines and return JSON:\n[";
+				user_prompt << "\nTranslate ONLY these items and return JSON {\"items\":[...]}:\n[";
 				for (size_t i = offset; i < end; ++i) {
 					if (i > offset) user_prompt << ",";
 					batch_ids.push_back(rows[i].line_id);
 					user_prompt << "{\"id\":" << rows[i].line_id;
 					if (!rows[i].actor.empty())
 						user_prompt << ",\"speaker\":\"" << agi::ai::JsonEscape(rows[i].actor) << "\"";
-					user_prompt << ",\"text\":\"" << agi::ai::JsonEscape(rows[i].plain_text) << "\"}";
+					user_prompt << ",\"text\":\"" << agi::ai::JsonEscape(rows[i].prot.masked) << "\"}";
 				}
 				user_prompt << "]";
 
@@ -473,24 +558,26 @@ class DialogAITranslate final : public wxDialog {
 				if (ok) {
 					if (!parse_translation_batch(resp.content, batch_ids, batch_map)) {
 						ok = false;
-						err = "Failed to parse JSON translation batch. Raw excerpt: " + resp.content.substr(0, 300);
+						err = "Failed to parse JSON translation batch. Excerpt: " + resp.content.substr(0, 300);
 					}
 				}
 
-				std::string batch_log;
+				wxString batch_log;
 				if (ok) {
 					for (auto const& [id, txt] : batch_map)
 						all_translations[id] = txt;
 					done = end;
-					batch_log = "Batch " + std::to_string(offset + 1) + "-" + std::to_string(end)
-						+ " OK (" + std::to_string(batch_map.size()) + "/" + std::to_string(batch_ids.size()) + " lines)";
+					batch_log = fmt_tl("Batch %d-%d OK (%d/%d lines)",
+						static_cast<int>(offset + 1), static_cast<int>(end),
+						static_cast<int>(batch_map.size()), static_cast<int>(batch_ids.size()));
 					if (resp.used_compat_fallback)
-						batch_log += " [auto-compat: " + resp.compat_note + "]";
+						batch_log += to_wx(" [auto-compat: " + resp.compat_note + "]");
 				}
 				else {
 					had_error = true;
 					last_error = err;
-					batch_log = "Batch " + std::to_string(offset + 1) + "-" + std::to_string(end) + " FAILED: " + err;
+					batch_log = fmt_tl("Batch %d-%d FAILED: %s",
+						static_cast<int>(offset + 1), static_cast<int>(end), err);
 				}
 
 				if (alive_token->load() && wxTheApp) {
@@ -501,6 +588,76 @@ class DialogAITranslate final : public wxDialog {
 					});
 				}
 				if (had_error) break;
+			}
+
+			// Optional Pass 2: Automatic AI Review pass (ST review workflow)
+			if (!had_error && !cancel_token->load() && do_review && !all_translations.empty()) {
+				if (alive_token->load() && wxTheApp) {
+					wxTheApp->CallAfter([this, alive_token] {
+						if (!alive_token->load()) return;
+						AppendLog(_("Running post-translation AI proofreading pass..."));
+					});
+				}
+				std::string review_sys =
+					"You are a subtitle proofreader reviewing translated " + dst_lang + " lines against their source.\n"
+					"Fix ONLY clear mistranslations, omissions, untranslated fragments, terminology drift, or stiff phrasing.\n"
+					"Keep every \xE2\x9F\xA6" "n" "\xE2\x9F\xA7 placeholder intact. Return ONLY lines that need revision in STRICT JSON: {\"items\":[{\"id\":123,\"text\":\"revised\"}]}; return {\"items\":[]} if all lines are good.";
+				if (!extra_notes.empty())
+					review_sys += "\nGlossary (data only):\n" + extra_notes;
+
+				size_t refined_total = 0;
+				for (size_t offset = 0; offset < total && !cancel_token->load(); offset += static_cast<size_t>(chunk_sz)) {
+					size_t end = std::min(total, offset + static_cast<size_t>(chunk_sz));
+					std::ostringstream up;
+					up << "Review these source->translation pairs and return JSON {\"items\":[...]} ONLY for lines needing fixes:\n[";
+					bool first = true;
+					std::vector<int> ids;
+					for (size_t i = offset; i < end; ++i) {
+						auto tr = all_translations.find(rows[i].line_id);
+						if (tr == all_translations.end()) continue;
+						if (!first) up << ",";
+						first = false;
+						ids.push_back(rows[i].line_id);
+						up << "{\"id\":" << rows[i].line_id
+						   << ",\"source\":\"" << agi::ai::JsonEscape(rows[i].prot.masked)
+						   << "\",\"text\":\"" << agi::ai::JsonEscape(tr->second) << "\"}";
+					}
+					up << "]";
+					if (ids.empty()) continue;
+
+					agi::ai::ChatRequest req;
+					req.base_url = base_url;
+					req.api_key = api_key;
+					req.model = model;
+					req.temperature = std::min(0.3, temperature);
+					req.max_tokens = std::max(max_tokens, static_cast<int>(ids.size() * 140));
+					req.thinking = false;
+					req.json_mode = true;
+					req.strip_thinking_tags = true;
+					req.timeout_seconds = 180;
+					req.cancel_flag = cancel_token.get();
+					req.messages = { { "system", review_sys }, { "user", up.str() } };
+
+					agi::ai::ChatResponse resp;
+					std::string err;
+					if (agi::ai::ChatCompletion(req, resp, err)) {
+						std::map<int, std::string> fixes;
+						if (parse_translation_batch(resp.content, ids, fixes)) {
+							for (auto const& [id, txt] : fixes) {
+								if (!txt.empty() && all_translations.count(id) && all_translations[id] != txt) {
+									all_translations[id] = txt;
+									++refined_total;
+								}
+							}
+						}
+					}
+				}
+				if (alive_token->load() && wxTheApp) {
+					wxTheApp->CallAfter([this, alive_token, refined_total] {
+						if (!alive_token->load()) return;
+						AppendLog(fmt_tl("AI proofreading pass completed: refined %d lines.", static_cast<int>(refined_total)));
+					});
+				}
 			}
 
 			bool cancelled = cancel_token->load();
@@ -517,11 +674,11 @@ class DialogAITranslate final : public wxDialog {
 						ApplyTranslations(rows, all_translations, mode, trans_style, keep_tags);
 
 					if (cancelled)
-						AppendLog("Translation cancelled.");
+						AppendLog(_("Translation cancelled."));
 					else if (had_error)
-						wxMessageBox(to_wx("Translation stopped with error:\n" + last_error), _("AI Subtitle Translation"), wxOK | wxICON_ERROR, this);
+						wxMessageBox(fmt_tl("Translation stopped with error:\n%s", last_error), _("AI Subtitle Translation"), wxOK | wxICON_ERROR, this);
 					else
-						AppendLog("All batches completed successfully!");
+						AppendLog(_("All batches completed successfully!"));
 				});
 			}
 		}).detach();
@@ -530,7 +687,7 @@ class DialogAITranslate final : public wxDialog {
 	void OnCancel(wxCommandEvent&) {
 		if (running) {
 			cancel_flag->store(true);
-			AppendLog("Cancelling current request...");
+			AppendLog(_("Cancelling current request..."));
 		}
 	}
 
@@ -541,13 +698,13 @@ public:
 	}
 
 	DialogAITranslate(agi::Context *c)
-	: wxDialog(c->parent, -1, _("AI Subtitle Translation"), wxDefaultPosition, wxSize(760, 620), wxDEFAULT_DIALOG_STYLE | wxRESIZE_BORDER)
+	: wxDialog(c->parent, -1, _("AI Subtitle Translation"), wxDefaultPosition, c->parent ? c->parent->FromDIP(wxSize(840, 700)) : wxSize(840, 700), wxDEFAULT_DIALOG_STYLE | wxRESIZE_BORDER)
 	, c(c)
 	{
 		model_summary = new wxStaticText(this, -1, "");
 		settings_btn = new wxButton(this, -1, _("AI Model Settings..."));
 
-		auto top_bar = new wxBoxSizer(wxHORIZONTAL);
+		auto *top_bar = new wxBoxSizer(wxHORIZONTAL);
 		top_bar->Add(model_summary, wxSizerFlags(1).Center().Border(wxRIGHT, 8));
 		top_bar->Add(settings_btn, wxSizerFlags(0).Center());
 
@@ -569,17 +726,25 @@ public:
 		skip_comments->SetValue(true);
 
 		wxArrayString src_langs;
-		for (char const* l : { "Auto-detect", "English", "Japanese", "Korean", "Simplified Chinese", "Traditional Chinese", "French", "German", "Spanish", "Russian" })
-			src_langs.Add(l);
+		int src_sel = 0;
 		std::string saved_src = OPT_GET("Tool/AI Translate/Source Language")->GetString();
-		source_lang = new wxComboBox(this, -1, to_wx(saved_src.empty() ? "Auto-detect" : saved_src), wxDefaultPosition, wxDefaultSize, src_langs);
+		for (size_t i = 0; i < std::size(kSourceLangs); ++i) {
+			src_langs.Add(wxGetTranslation(wxString::FromUTF8(kSourceLangs[i].label_key)));
+			if (saved_src == kSourceLangs[i].canonical) src_sel = static_cast<int>(i);
+		}
+		source_lang = new wxChoice(this, -1, wxDefaultPosition, wxDefaultSize, src_langs);
+		source_lang->SetSelection(src_sel);
 
 		wxArrayString dst_langs;
-		for (char const* l : { "Simplified Chinese", "Traditional Chinese", "English", "Japanese", "Korean", "French", "German", "Spanish", "Russian" })
-			dst_langs.Add(l);
+		int dst_sel = 0;
 		std::string saved_dst = OPT_GET("Tool/AI Translate/Target Language")->GetString();
 		if (saved_dst.empty()) saved_dst = OPT_GET("Tool/AI Analysis/Target Language")->GetString();
-		target_lang = new wxComboBox(this, -1, to_wx(saved_dst.empty() ? "Simplified Chinese" : saved_dst), wxDefaultPosition, wxDefaultSize, dst_langs);
+		for (size_t i = 0; i < std::size(kTargetLangs); ++i) {
+			dst_langs.Add(wxGetTranslation(wxString::FromUTF8(kTargetLangs[i].label_key)));
+			if (saved_dst == kTargetLangs[i].canonical) dst_sel = static_cast<int>(i);
+		}
+		target_lang = new wxChoice(this, -1, wxDefaultPosition, wxDefaultSize, dst_langs);
+		target_lang->SetSelection(dst_sel);
 
 		wxArrayString domains;
 		domains.Add(_("Film / TV Dialogue (natural & concise)"));
@@ -599,87 +764,91 @@ public:
 		dual_style = new wxComboBox(this, -1, styles.empty() ? wxString("Default") : styles[0], wxDefaultPosition, wxDefaultSize, styles);
 		dual_style->Enable(output_mode->GetSelection() == 3);
 
-		preserve_tags = new wxCheckBox(this, -1, _("Preserve leading ASS override tags (e.g. {\\an8}, {\\pos(...)})"));
-		preserve_tags->SetValue(OPT_GET("Tool/AI Translate/Preserve Tags")->GetBool());
-
-		batch_size = new wxSpinCtrl(this, -1, "", wxDefaultPosition, wxDefaultSize, wxSP_ARROW_KEYS, 1, 50,
+		batch_size = new wxSpinCtrl(this, -1, "", wxDefaultPosition, FromDIP(wxSize(90, -1)), wxSP_ARROW_KEYS, 1, 50,
 			std::clamp<int>(static_cast<int>(OPT_GET("Tool/AI Translate/Batch Size")->GetInt()), 1, 50));
 
-		glossary = new wxTextCtrl(this, -1, to_wx(OPT_GET("Tool/AI Translate/Glossary")->GetString()),
-			wxDefaultPosition, wxSize(-1, 64), wxTE_MULTILINE);
-		glossary->SetHint(_("Optional glossary / character names / tone instructions (e.g. 'Aurora -> 欧若拉; keep slang casual')"));
+		preserve_tags = new wxCheckBox(this, -1, _("Protect all ASS override tags & \\N line breaks (placeholder guard)"));
+		preserve_tags->SetValue(OPT_GET("Tool/AI Translate/Preserve Tags")->GetBool());
 
-		progress = new wxGauge(this, -1, 100);
-		log_box = new wxTextCtrl(this, -1, "", wxDefaultPosition, wxDefaultSize, wxTE_MULTILINE | wxTE_READONLY);
+		auto_review = new wxCheckBox(this, -1, _("Run automatic AI proofreading pass after translation (higher quality, 2x requests)"));
+		auto_review->SetValue(false);
+
+		glossary = new wxTextCtrl(this, -1, to_wx(OPT_GET("Tool/AI Translate/Glossary")->GetString()),
+			wxDefaultPosition, FromDIP(wxSize(-1, 80)), wxTE_MULTILINE);
+		glossary->SetHint(_("Optional glossary (e.g. Source = Target) or custom translation style instructions..."));
+
+		progress = new wxGauge(this, -1, 100, wxDefaultPosition, FromDIP(wxSize(-1, 16)));
+		log_box = new wxTextCtrl(this, -1, "", wxDefaultPosition, FromDIP(wxSize(-1, 130)), wxTE_MULTILINE | wxTE_READONLY);
 
 		start_btn = new wxButton(this, -1, _("Start Translation"));
 		cancel_btn = new wxButton(this, -1, _("Stop"));
 		cancel_btn->Enable(false);
-		auto close_btn = new wxButton(this, wxID_CLOSE, _("Close"));
+		auto *close_btn = new wxButton(this, wxID_CLOSE, _("Close"));
 
-		auto grid = new wxFlexGridSizer(2, 6, 8);
+		auto *grid = new wxFlexGridSizer(2, 6, 10);
 		grid->AddGrowableCol(1, 1);
 
-		auto scope_row = new wxBoxSizer(wxHORIZONTAL);
-		scope_row->Add(scope_choice, wxSizerFlags(1).Expand().Border(wxRIGHT, 6));
-		scope_row->Add(style_filter, wxSizerFlags(1).Expand().Border(wxRIGHT, 6));
+		auto *scope_row = new wxBoxSizer(wxHORIZONTAL);
+		scope_row->Add(scope_choice, wxSizerFlags(1).Center().Border(wxRIGHT, 6));
+		scope_row->Add(style_filter, wxSizerFlags(1).Center().Border(wxRIGHT, 6));
 		scope_row->Add(skip_comments, wxSizerFlags(0).Center());
 
-		grid->Add(new wxStaticText(this, -1, _("Scope")), wxSizerFlags().Center().Right());
+		grid->Add(new wxStaticText(this, -1, _("Scope:")), wxSizerFlags().Center().Right());
 		grid->Add(scope_row, wxSizerFlags(1).Expand());
-		grid->Add(new wxStaticText(this, -1, _("Source language")), wxSizerFlags().Center().Right());
+		grid->Add(new wxStaticText(this, -1, _("Source Language:")), wxSizerFlags().Center().Right());
 		grid->Add(source_lang, wxSizerFlags(1).Expand());
-		grid->Add(new wxStaticText(this, -1, _("Target language")), wxSizerFlags().Center().Right());
+		grid->Add(new wxStaticText(this, -1, _("Target Language:")), wxSizerFlags().Center().Right());
 		grid->Add(target_lang, wxSizerFlags(1).Expand());
-		grid->Add(new wxStaticText(this, -1, _("Translation style")), wxSizerFlags().Center().Right());
+		grid->Add(new wxStaticText(this, -1, _("Translation Style:")), wxSizerFlags().Center().Right());
 		grid->Add(domain_choice, wxSizerFlags(1).Expand());
-		grid->Add(new wxStaticText(this, -1, _("Output mode")), wxSizerFlags().Center().Right());
+		grid->Add(new wxStaticText(this, -1, _("Output Mode:")), wxSizerFlags().Center().Right());
 		grid->Add(output_mode, wxSizerFlags(1).Expand());
-		grid->Add(new wxStaticText(this, -1, _("Dual-track style")), wxSizerFlags().Center().Right());
+		grid->Add(new wxStaticText(this, -1, _("Dual-track Style:")), wxSizerFlags().Center().Right());
 		grid->Add(dual_style, wxSizerFlags(1).Expand());
-		grid->Add(new wxStaticText(this, -1, _("Lines per batch")), wxSizerFlags().Center().Right());
+		grid->Add(new wxStaticText(this, -1, _("Lines per batch:")), wxSizerFlags().Center().Right());
 		grid->Add(batch_size, wxSizerFlags(0));
 
-		auto btn_row = new wxBoxSizer(wxHORIZONTAL);
+		auto *btn_row = new wxBoxSizer(wxHORIZONTAL);
 		btn_row->Add(start_btn, wxSizerFlags().Border(wxRIGHT, 6));
 		btn_row->Add(cancel_btn, wxSizerFlags().Border(wxRIGHT, 6));
 		btn_row->AddStretchSpacer();
-		btn_row->Add(close_btn);
+		btn_row->Add(close_btn, wxSizerFlags());
 
-		auto main = new wxBoxSizer(wxVERTICAL);
-		main->Add(top_bar, wxSizerFlags().Expand().Border());
-		main->Add(grid, wxSizerFlags().Expand().Border(wxLEFT | wxRIGHT | wxBOTTOM));
-		main->Add(preserve_tags, wxSizerFlags().Expand().Border(wxLEFT | wxRIGHT | wxBOTTOM));
-		main->Add(new wxStaticText(this, -1, _("Glossary & Custom Prompt:")), wxSizerFlags().Border(wxLEFT | wxRIGHT));
-		main->Add(glossary, wxSizerFlags().Expand().Border(wxLEFT | wxRIGHT | wxBOTTOM));
-		main->Add(progress, wxSizerFlags().Expand().Border(wxLEFT | wxRIGHT | wxBOTTOM));
-		main->Add(log_box, wxSizerFlags(1).Expand().Border(wxLEFT | wxRIGHT | wxBOTTOM));
-		main->Add(btn_row, wxSizerFlags().Expand().Border(wxLEFT | wxRIGHT | wxBOTTOM));
+		auto *main = new wxBoxSizer(wxVERTICAL);
+		main->Add(top_bar, wxSizerFlags().Expand().Border(wxALL, 10));
+		main->Add(grid, wxSizerFlags().Expand().Border(wxLEFT | wxRIGHT | wxBOTTOM, 10));
+		main->Add(preserve_tags, wxSizerFlags().Expand().Border(wxLEFT | wxRIGHT | wxBOTTOM, 8));
+		main->Add(auto_review, wxSizerFlags().Expand().Border(wxLEFT | wxRIGHT | wxBOTTOM, 8));
+		main->Add(new wxStaticText(this, -1, _("Glossary & Custom Prompt:")), wxSizerFlags().Border(wxLEFT | wxRIGHT, 10));
+		main->Add(glossary, wxSizerFlags().Expand().Border(wxLEFT | wxRIGHT | wxTOP | wxBOTTOM, 8));
+		main->Add(progress, wxSizerFlags().Expand().Border(wxLEFT | wxRIGHT | wxBOTTOM, 8));
+		main->Add(log_box, wxSizerFlags(1).Expand().Border(wxLEFT | wxRIGHT | wxBOTTOM, 8));
+		main->Add(btn_row, wxSizerFlags().Expand().Border(wxLEFT | wxRIGHT | wxBOTTOM, 10));
+
 		SetSizer(main);
+		SetMinSize(FromDIP(wxSize(720, 620)));
 		CenterOnParent();
 		RefreshModelSummary();
 
+		settings_btn->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) {
+			ShowAIAnalysisSettingsDialog(this);
+			RefreshModelSummary();
+		});
 		scope_choice->Bind(wxEVT_CHOICE, [this](wxCommandEvent&) {
 			style_filter->Enable(scope_choice->GetSelection() == 2);
 		});
 		output_mode->Bind(wxEVT_CHOICE, [this](wxCommandEvent&) {
 			dual_style->Enable(output_mode->GetSelection() == 3);
 		});
-		settings_btn->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) {
-			ShowAIAnalysisSettingsDialog(this);
-			RefreshModelSummary();
-		});
 		start_btn->Bind(wxEVT_BUTTON, &DialogAITranslate::OnStart, this);
 		cancel_btn->Bind(wxEVT_BUTTON, &DialogAITranslate::OnCancel, this);
-		Bind(wxEVT_BUTTON, [this](wxCommandEvent&) {
-			if (running) cancel_flag->store(true);
-			EndModal(wxID_CLOSE);
-		}, wxID_CLOSE);
+		Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { EndModal(wxID_CLOSE); }, wxID_CLOSE);
 	}
 };
 
 } // namespace
 
 void ShowAITranslateDialog(agi::Context *c) {
-	DialogAITranslate(c).ShowModal();
+	DialogAITranslate dlg(c);
+	dlg.ShowModal();
 }

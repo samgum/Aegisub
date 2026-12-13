@@ -8670,3 +8670,620 @@ msgstr "复制 MCP 配置"
 
 msgid "MCP & CLI quick setup:"
 msgstr "MCP 与 CLI 快速配置："
+
+
+# ==============================================================================
+# LRC / TTML Lyrics Workbench, AI Translation/Review/Timing & Control Bridge
+# ==============================================================================
+
+msgid "TTML XML mode active (timestamp scan runs in LRC mode)."
+msgstr "当前为 TTML XML 模式（时间戳异常扫描仅在 LRC 模式下运行）。"
+
+msgid "No timestamp anomalies detected."
+msgstr "未检测到时间戳异常。"
+
+msgid "LRC / TTML Lyrics Workbench"
+msgstr "LRC / TTML 歌词工作台"
+
+msgid "Failed to write temporary buffer."
+msgstr "写入临时缓冲区失败。"
+
+msgid "merge LRC/TTML lines"
+msgstr "合并 LRC/TTML 歌词行"
+
+msgid "apply LRC/TTML editor"
+msgstr "应用 LRC/TTML 歌词编辑"
+
+msgid "Import LRC or TTML file"
+msgstr "导入 LRC 或 TTML 文件"
+
+msgid "Lyrics & Timed Text (*.lrc;*.ttml;*.dfxp;*.xml)|*.lrc;*.ttml;*.dfxp;*.xml|All files (*.*)|*.*"
+msgstr "歌词与时间轴文本 (*.lrc;*.ttml;*.dfxp;*.xml)|*.lrc;*.ttml;*.dfxp;*.xml|所有文件 (*.*)|*.*"
+
+msgid "Export TTML"
+msgstr "导出 TTML"
+
+msgid "Export LRC"
+msgstr "导出 LRC"
+
+msgid "TTML Timed Text (*.ttml;*.dfxp)|*.ttml;*.dfxp"
+msgstr "TTML 时间轴文本 (*.ttml;*.dfxp)|*.ttml;*.dfxp"
+
+msgid "LRC Lyrics (*.lrc)|*.lrc"
+msgstr "LRC 歌词文件 (*.lrc)|*.lrc"
+
+msgid "Failed to save file."
+msgstr "保存文件失败。"
+
+msgid "LRC (Standard / Enhanced Syllable)"
+msgstr "LRC（标准逐行 / 增强逐字）"
+
+msgid "TTML / Apple Music Timed Text"
+msgstr "TTML / Apple Music 时间轴歌词"
+
+msgid "Open File..."
+msgstr "打开文件..."
+
+msgid "Save File..."
+msgstr "保存文件..."
+
+msgid "Check Timestamps"
+msgstr "检查时间戳"
+
+msgid "Repair Timestamp Syntax"
+msgstr "修复时间戳语法"
+
+msgid "Convert Word-Level to Line-Level"
+msgstr "逐字 LRC 转逐行 LRC"
+
+msgid "Format:"
+msgstr "格式："
+
+msgid "Timestamp Diagnostics (click item to jump)"
+msgstr "时间戳异常诊断（点击条目跳转到对应行）"
+
+msgid "Apply Untimed Translation to Current LRC Timestamps"
+msgstr "将无时间轴译文套用到当前 LRC 时间轴"
+
+msgid "Paste untimed translation lines here (one lyric per line). Existing timestamps and blank spacers are preserved."
+msgstr "在此粘贴无时间轴译文（每行一句歌词），将保留原 LRC 的全部时间戳与空行间奏。"
+
+msgid "Replace lyric text (keep timestamps)"
+msgstr "替换歌词文本（保留原时间戳）"
+
+msgid "Inline bilingual template (%orig / %trans)"
+msgstr "同行双语模板（%orig / %trans）"
+
+msgid "Dual-track same-timestamp lines"
+msgstr "同时间戳双行（原句 + 译文）"
+
+msgid "Smart align (skip blank lines & section tags)"
+msgstr "智能对齐（自动跳过空行与段落标记）"
+
+msgid "Preserve credit lines (Lyrics/Composed/Arranged by...)"
+msgstr "保留制作人员行（作词/作曲/编曲等）"
+
+msgid "Apply Translation to Editor"
+msgstr "套用译文到编辑器"
+
+msgid "Output mode:"
+msgstr "输出模式："
+
+msgid "Template:"
+msgstr "双语模板："
+
+msgid "Linear Time Transform (new_t = factor * t + offset_ms)"
+msgstr "线性时间轴变换（新时间 = 倍率 × 原时间 + 偏移毫秒）"
+
+msgid "3-digit ms (.xxx)"
+msgstr "3 位毫秒 (.xxx)"
+
+msgid "Transform Times"
+msgstr "执行时间变换"
+
+msgid "Factor:"
+msgstr "倍率："
+
+msgid "Offset (ms):"
+msgstr "偏移 (ms)："
+
+msgid "From (sec):"
+msgstr "起始点 (秒)："
+
+msgid "Split Bilingual Lines"
+msgstr "拆分同行双语歌词"
+
+msgid "Dual lines (keep both)"
+msgstr "拆分为同时间戳双行（保留双语）"
+
+msgid "Keep original (left) only"
+msgstr "仅保留原文（分隔符左侧）"
+
+msgid "Keep translation (right) only"
+msgstr "仅保留译文（分隔符右侧）"
+
+msgid "Split Bilingual"
+msgstr "执行双语拆分"
+
+msgid "Delimiter:"
+msgstr "分隔符："
+
+msgid "Lyrics Cleanup & Timestamp-Safe Case Converter"
+msgstr "歌词清理与护轴大小写转换"
+
+msgid "Sentence case"
+msgstr "句首大写"
+
+msgid "Title Case"
+msgstr "词首大写"
+
+msgid "lowercase"
+msgstr "全部小写"
+
+msgid "Convert Case"
+msgstr "转换大小写"
+
+msgid "Lyrics Editor & Diagnostics"
+msgstr "歌词编辑与时间戳诊断"
+
+msgid "LRC Utilities & Bilingual Tools"
+msgstr "LRC 实用工具与双语处理"
+
+msgid "Converted Enhanced word-level LRC to standard line-level LRC."
+msgstr "已将逐字增强 LRC 转换为标准逐行 LRC。"
+
+msgid "Converted letter casing while preserving all timestamps."
+msgstr "已完成字母大小写转换（已自动保护所有时间戳标签）。"
+
+msgid "Line %d: unclosed '[' bracket"
+msgstr "第 %d 行：存在未闭合的 '[' 方括号"
+
+msgid "Line %d: invalid timestamp [%s]"
+msgstr "第 %d 行：时间戳格式无效 [%s]"
+
+msgid "Line %d: duplicate timestamp [%s] (same as line %d)"
+msgstr "第 %d 行：重复时间戳 [%s]（与第 %d 行相同）"
+
+msgid "Line %d: timestamp regression [%s] < line %d"
+msgstr "第 %d 行：时间戳倒退 [%s] 早于第 %d 行"
+
+msgid "Line %d: word timestamp <%s> regresses"
+msgstr "第 %d 行：行内逐字时间戳 <%s> 倒退"
+
+msgid "Loaded %s from current project (%u bytes, %u issue(s))."
+msgstr "已从当前工程生成 %s（%u 字节，发现 %u 处时间戳问题）。"
+
+msgid "Applied %u line(s) to project (press Ctrl+Z to undo)."
+msgstr "已向工程应用 %u 行（按 Ctrl+Z 可撤销）。"
+
+msgid "Parse failed: %s"
+msgstr "解析失败：%s"
+
+msgid "Imported file: %s"
+msgstr "已导入文件：%s"
+
+msgid "Exported file: %s"
+msgstr "已导出文件：%s"
+
+msgid "Timestamp scan finished: %u issue(s) found."
+msgstr "时间戳扫描完成：发现 %u 处问题。"
+
+msgid "Repaired %u timestamp(s)."
+msgstr "已修复 %u 处时间戳语法。"
+
+msgid "Applied translation to %u timed line(s)."
+msgstr "已将译文套用到 %u 行带时间轴歌词。"
+
+msgid "Transformed %u timestamp(s)."
+msgstr "已完成 %u 处时间戳变换。"
+
+msgid "Split %u bilingual line(s)."
+msgstr "已拆分 %u 行双语歌词。"
+
+msgid "Removed %u Genius/section marker line(s)."
+msgstr "已移除 %u 行 Genius / 段落标记。"
+
+msgid "Removed %u blank line(s)."
+msgstr "已移除 %u 个空行。"
+
+msgid "Local (no key needed)"
+msgstr "本地端点（无需密钥）"
+
+msgid "API key ready"
+msgstr "API 密钥已就绪"
+
+msgid "API key not set"
+msgstr "未配置 API 密钥"
+
+msgid "AI translate subtitles"
+msgstr "AI 翻译字幕"
+
+msgid "Please configure an API key (or select a local Ollama/LM Studio endpoint) in AI Settings first."
+msgstr "请先在“AI 模型设置”中填写 API 密钥，或选择本地 Ollama / LM Studio 端点。"
+
+msgid "No subtitle lines match the selected scope."
+msgstr "所选范围内没有符合条件的字幕行。"
+
+msgid "Running post-translation AI proofreading pass..."
+msgstr "正在运行译后 AI 审校复核..."
+
+msgid "Translation cancelled."
+msgstr "翻译已取消。"
+
+msgid "All batches completed successfully!"
+msgstr "所有批次已全部完成！"
+
+msgid "Cancelling current request..."
+msgstr "正在取消当前请求..."
+
+msgid "All lines"
+msgstr "全部行"
+
+msgid "Specific style only"
+msgstr "仅指定样式"
+
+msgid "Skip comment lines"
+msgstr "跳过注释行"
+
+msgid "Protect all ASS override tags & \\N line breaks (placeholder guard)"
+msgstr "全量保护 ASS 特效标签与 \\N 换行（占位符安全隔离）"
+
+msgid "Run automatic AI proofreading pass after translation (higher quality, 2x requests)"
+msgstr "翻译完成后自动运行 AI 审校复核（质量更高，约 2 倍请求量）"
+
+msgid "Optional glossary (e.g. Source = Target) or custom translation style instructions..."
+msgstr "可选：填写术语表（如 原文 = 译文）或自定义翻译风格说明..."
+
+msgid "Scope:"
+msgstr "作用范围："
+
+msgid "Source Language:"
+msgstr "源语言："
+
+msgid "Target Language:"
+msgstr "目标语言："
+
+msgid "Translation Style:"
+msgstr "翻译风格："
+
+msgid "Output Mode:"
+msgstr "输出模式："
+
+msgid "Dual-track Style:"
+msgstr "双轨译文样式："
+
+msgid "Lines per batch:"
+msgstr "每批行数："
+
+msgid "Model: %s  |  Endpoint: %s  [%s]"
+msgstr "模型：%s  |  接口：%s  [%s]"
+
+msgid "Applied %d translated lines (press Ctrl+Z to undo all)."
+msgstr "已应用 %d 行译文（按 Ctrl+Z 可一键撤销）。"
+
+msgid "Starting AI translation: %d lines using model '%s'..."
+msgstr "开始 AI 翻译：共 %d 行，使用模型“%s”..."
+
+msgid "Batch %d-%d OK (%d/%d lines)"
+msgstr "第 %d-%d 行批次完成（%d/%d 行）"
+
+msgid "Batch %d-%d FAILED: %s"
+msgstr "第 %d-%d 行批次失败：%s"
+
+msgid "AI proofreading pass completed: refined %d lines."
+msgstr "AI 审校复核完成：优化润色了 %d 行。"
+
+msgid "Translation stopped with error:\n%s"
+msgstr "翻译因错误中止：\n%s"
+
+msgid "AI Subtitle Proofread & Polish"
+msgstr "AI 字幕审校与润色"
+
+msgid "Review completed! No subtitle lines required revision."
+msgstr "审校完成！当前字幕无需修改。"
+
+msgid "No suggestions are checked."
+msgstr "未勾选任何修改建议。"
+
+msgid "AI proofread and polish"
+msgstr "AI 字幕审校润色"
+
+msgid "Optional glossary (Source = Target) or proofreading instructions..."
+msgstr "可选：填写术语表（原文 = 译文）或审校要求..."
+
+msgid "Start AI Review"
+msgstr "开始 AI 审校"
+
+msgid "Deselect All"
+msgstr "全部取消"
+
+msgid "Apply Selected Revisions"
+msgstr "应用选中修改"
+
+msgid "Subtitle Language:"
+msgstr "字幕语言："
+
+msgid "Original:"
+msgstr "原字幕："
+
+msgid "Suggested (editable):"
+msgstr "建议修改（可微调）："
+
+msgid "Glossary & Review Guidelines:"
+msgstr "术语表与审校要求："
+
+msgid "Suggested Revisions (check items to apply):"
+msgstr "审校建议列表（勾选需要应用的条目）："
+
+msgid "Reason: %s"
+msgstr "修改原因：%s"
+
+msgid "#%d  %s  ->  %s"
+msgstr "第 %d 行  %s  ->  %s"
+
+msgid "AI review stopped with error:\n%s"
+msgstr "AI 审校因错误中止：\n%s"
+
+msgid "Applied %d revisions (press Ctrl+Z to undo)."
+msgstr "已应用 %d 条审校修改（按 Ctrl+Z 可撤销）。"
+
+msgid "No audio loaded. Please open a video or audio file in Aegisub first."
+msgstr "尚未加载音频。请先在 Aegisub 中打开视频或音频文件。"
+
+msgid "Audio required for AI Auto-Timing / Forced Alignment."
+msgstr "使用 AI 自动打轴 / 智能对轴前请先加载音频。"
+
+msgid "AI forced alignment"
+msgstr "AI 智能对轴"
+
+msgid "AI auto-timing"
+msgstr "AI 自动打轴"
+
+msgid "AI Auto-Timing & Alignment"
+msgstr "AI 自动打轴与智能对轴"
+
+msgid "Invalid time range. End time must be greater than start time."
+msgstr "时间范围无效：结束时间必须大于开始时间。"
+
+msgid "Please enter an API key for this audio AI endpoint, or choose a local Whisper / local aligner service (127.0.0.1)."
+msgstr "请为此音频 AI 接口填写 API 密钥，或改用本机 Whisper / 本地强制对轴服务 (127.0.0.1)。"
+
+msgid "Forced alignment requires source text. Load lines from the current project or paste untimed script/lyrics first."
+msgstr "智能对轴需要源文本。请先选择使用当前工程字幕，或粘贴无轴台词/歌词。"
+
+msgid "Failed to plan audio chunks."
+msgstr "音频分段规划失败。"
+
+msgid "Running monotonic sequence alignment between script text and recognized timestamps..."
+msgstr "正在执行台词/歌词与识别时间戳的单调序列强制对齐..."
+
+msgid "AI timing cancelled."
+msgstr "AI 打轴/对轴已取消。"
+
+msgid "Completed, but no timed lines were returned."
+msgstr "任务已完成，但未返回任何时间轴条目。"
+
+msgid "AI timing completed successfully!"
+msgstr "AI 打轴/对轴全部完成！"
+
+msgid "Stopping after current request..."
+msgstr "正在等待当前分段停止..."
+
+msgid "AI Auto-Timing & Forced Alignment"
+msgstr "AI 自动打轴与智能对轴"
+
+msgid "AI Auto-Timing (Speech-to-Subtitles)"
+msgstr "AI 自动打轴（语音识别生成带时间轴字幕）"
+
+msgid "AI Line Forced Alignment (Align existing text to audio)"
+msgstr "AI 逐行智能对轴（已有台词/歌词对齐音频）"
+
+msgid "AI Word-Level Karaoke Alignment (Generate \\kf tags)"
+msgstr "AI 逐字卡拉 OK 对轴（生成 \\kf 逐字时间轴）"
+
+msgid "Leave empty to reuse AI Settings / environment key, or for local 127.0.0.1 servers"
+msgstr "留空则复用“AI 模型设置”/ 环境变量中的密钥；本地 127.0.0.1 服务无需填写"
+
+msgid "Full audio track (auto-segmented for long movies)"
+msgstr "全部音轨（长电影/长视频自动静音分段）"
+
+msgid "Selected subtitle lines time range"
+msgstr "当前选中字幕行的时间范围"
+
+msgid "Custom time range (mm:ss or hh:mm:ss)"
+msgstr "自定义时间范围（mm:ss 或 hh:mm:ss）"
+
+msgid "Replace current subtitles (Ctrl+Z undoable)"
+msgstr "替换当前全部字幕（支持 Ctrl+Z 撤销）"
+
+msgid "Append to current subtitles"
+msgstr "追加到当前字幕末尾"
+
+msgid "Update timestamps of existing lines in place"
+msgstr "原位更新现有字幕行的时间轴"
+
+msgid "Use current project subtitle text"
+msgstr "使用当前工程中的字幕文本"
+
+msgid "Use pasted untimed script / lyrics below"
+msgstr "使用下方粘贴的无轴台词 / 歌词文本"
+
+msgid "Load Project Text"
+msgstr "载入当前工程文本"
+
+msgid "Paste untimed dialogue or lyrics here (one line per cue) for Forced Alignment..."
+msgstr "在此粘贴无时间轴的台词或歌词（每行一句），用于 AI 智能对轴..."
+
+msgid "Start AI Timing"
+msgstr "开始 AI 打轴 / 对轴"
+
+msgid "Task & Audio AI Engine"
+msgstr "任务模式与音频 AI 引擎"
+
+msgid "Task Mode:"
+msgstr "任务模式："
+
+msgid "Audio AI Preset:"
+msgstr "音频 AI 预设："
+
+msgid "API Base URL:"
+msgstr "接口地址 (Base URL)："
+
+msgid "Model ID:"
+msgstr "模型 ID："
+
+msgid "API Key (optional):"
+msgstr "API 密钥（可选）："
+
+msgid "Long-Movie Auto-Segmentation & Output"
+msgstr "长视频自动分段与输出设置"
+
+msgid "Start:"
+msgstr "开始："
+
+msgid "End:"
+msgstr "结束："
+
+msgid "Audio Range:"
+msgstr "处理范围："
+
+msgid "sec/chunk"
+msgstr "秒 / 段"
+
+msgid "Silence split search (+/- sec):"
+msgstr "静音切点搜索窗口 (±秒)："
+
+msgid "Language:"
+msgstr "语音语种："
+
+msgid "Chunking:"
+msgstr "自动分段："
+
+msgid "Output Action:"
+msgstr "输出方式："
+
+msgid "Forced Alignment Source Text"
+msgstr "智能对轴源文本（仅对轴模式需要）"
+
+msgid "Loaded audio: %s  |  Duration: %s  |  %d Hz, %d ch"
+msgstr "已加载音频：%s  |  总时长：%s  |  %d Hz，%d 声道"
+
+msgid "Range: %s - %s  |  Estimated chunks: %d (~%.1f MB WAV/chunk, 16 kHz mono)"
+msgstr "处理区间：%s - %s  |  预计自动切分 %d 段（每段约 %.1f MB，16 kHz 单声道 WAV）"
+
+msgid "Updated %d existing subtitle lines in place (press Ctrl+Z to undo)."
+msgstr "已原位更新 %d 行字幕时间轴（按 Ctrl+Z 可撤销）。"
+
+msgid "Committed %d timed subtitle lines to project (press Ctrl+Z to undo)."
+msgstr "已向工程写入 %d 行带时间轴字幕（按 Ctrl+Z 可撤销）。"
+
+msgid "Planning silence-aware audio chunks (%s - %s, target %d s/chunk)..."
+msgstr "正在规划静音感知音频分段（%s - %s，目标每段 %d 秒）..."
+
+msgid "Planned %d silence-aware chunks."
+msgstr "已规划 %d 个静音谷点分段。"
+
+msgid "Chunk %d/%d [%s - %s]: extracting 16 kHz mono WAV..."
+msgstr "分段 %d/%d [%s - %s]：正在提取 16 kHz 单声道 WAV..."
+
+msgid "Chunk %d/%d: WAV ready (%.2f MB), sending to AI engine..."
+msgstr "分段 %d/%d：WAV 已就绪 (%.2f MB)，正在发送至 AI 引擎..."
+
+msgid "Chunk %d/%d failed: %s"
+msgstr "分段 %d/%d 失败：%s"
+
+msgid "Chunk %d/%d OK: %d transcribed lines."
+msgstr "分段 %d/%d 完成：识别出 %d 行字幕。"
+
+msgid "Chunk %d/%d OK: %d recognized timing anchors."
+msgstr "分段 %d/%d 完成：获取 %d 个识别时间锚点。"
+
+msgid "Chunk %d/%d OK: %d timed lines."
+msgstr "分段 %d/%d 完成：生成 %d 行时间轴。"
+
+msgid "Chunk %d/%d OK: %d aligned lines."
+msgstr "分段 %d/%d 完成：对齐 %d 行。"
+
+msgid "AI timing stopped with error:\n%s"
+msgstr "AI 打轴/对轴因错误中止：\n%s"
+
+msgid "Fetching models from endpoint..."
+msgstr "正在从接口获取可用模型列表..."
+
+msgid "Loaded %zu models from endpoint."
+msgstr "已从接口加载 %zu 个模型。"
+
+msgid "Testing model connection..."
+msgstr "正在测试模型连接..."
+
+msgid "Test"
+msgstr "测试连接"
+
+msgid "Optional for local endpoints (Ollama / LM Studio); or set AEGISUB_AI_API_KEY"
+msgstr "本地端点（Ollama / LM Studio）可留空；也可设置环境变量 AEGISUB_AI_API_KEY"
+
+msgid "Shared by AI Grammar Analysis, AI Translation, and AI Review. Incompatible model parameters auto-fallback."
+msgstr "供 AI 语法分析、AI 字幕翻译与 AI 字幕审校共享；不兼容的模型参数将自动降级兼容。"
+
+msgid "Fetch models failed: %s"
+msgstr "获取模型列表失败：%s"
+
+msgid "Test failed: %s"
+msgstr "连接测试失败：%s"
+
+msgid "CLI/MCP style update"
+msgstr "CLI/MCP 更新样式"
+
+msgid "CLI/MCP script info update"
+msgstr "CLI/MCP 更新脚本信息"
+
+msgid "Running on %s  |  Discovery file: %s"
+msgstr "正在运行：%s  |  发现文件：%s"
+
+msgid "Stopped (CLI/MCP live GUI control disabled)."
+msgstr "已停止（CLI/MCP 实时界面控制已关闭）。"
+
+msgid "Configure OpenAI-compatible AI models for grammar analysis and translation"
+msgstr "配置用于语法分析、字幕翻译与审校的 OpenAI 兼容或本地 AI 模型"
+
+msgid "AI Subtitle &Proofread && Polish..."
+msgstr "AI 字幕审校与润色(&P)..."
+
+msgid "Proofread and refine subtitle translations with context-aware AI review"
+msgstr "结合上下文与术语表对字幕译文进行 AI 审校与润色"
+
+msgid "AI Auto-T&iming && Forced Alignment..."
+msgstr "AI 自动打轴与智能对轴(&I)..."
+
+msgid "Transcribe audio to timed subtitles or force-align text/lyrics with automatic long-movie segmentation"
+msgstr "将音视频语音识别为字幕，或将台词/歌词智能对轴（支持长电影自动静音分段）"
+
+msgid "Auto-detect"
+msgstr "自动检测"
+
+msgid "Chinese"
+msgstr "中文"
+
+msgid "Simplified Chinese"
+msgstr "简体中文"
+
+msgid "Traditional Chinese"
+msgstr "繁体中文"
+
+msgid "English"
+msgstr "英语"
+
+msgid "Japanese"
+msgstr "日语"
+
+msgid "Korean"
+msgstr "韩语"
+
+msgid "French"
+msgstr "法语"
+
+msgid "German"
+msgstr "德语"
+
+msgid "Spanish"
+msgstr "西班牙语"

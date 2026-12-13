@@ -807,6 +807,7 @@ struct ControlBridge::Impl : public std::enable_shared_from_this<ControlBridge::
 		auto snap = RunOnMain([&](Context *c) {
 			if (eff_url.empty()) eff_url = OPT_GET("Tool/AI Analysis/Base URL")->GetString();
 			if (eff_model.empty()) eff_model = OPT_GET("Tool/AI Analysis/Model")->GetString();
+			eff_model = agi::ai::SanitizeModelId(eff_model);
 			eff_temp = OPT_GET("Tool/AI Analysis/Temperature")->GetDouble();
 			eff_max_tokens = std::max(1200, static_cast<int>(OPT_GET("Tool/AI Analysis/Max Tokens")->GetInt()));
 			eff_thinking = OPT_GET("Tool/AI Analysis/Thinking")->GetBool();
@@ -1196,7 +1197,7 @@ std::string ControlBridge::BaseUrl() const {
 void ShowControlBridgeDialog(agi::Context *c) {
 	if (!c || !c->controlBridge) return;
 
-	wxDialog dlg(c->parent, -1, _("Local Control Bridge (CLI / MCP)"), wxDefaultPosition, wxSize(640, 420), wxDEFAULT_DIALOG_STYLE | wxRESIZE_BORDER);
+	wxDialog dlg(c->parent, -1, _("Local Control Bridge (CLI / MCP)"), wxDefaultPosition, c->parent ? c->parent->FromDIP(wxSize(680, 460)) : wxSize(680, 460), wxDEFAULT_DIALOG_STYLE | wxRESIZE_BORDER);
 
 	auto *enabled_cb = new wxCheckBox(&dlg, -1, _("Enable local loopback control bridge (127.0.0.1 only)"));
 	enabled_cb->SetValue(OPT_GET("Tool/Control Bridge/Enabled")->GetBool());
@@ -1210,8 +1211,8 @@ void ShowControlBridgeDialog(agi::Context *c) {
 	auto refresh = [&]() {
 		bool running = c->controlBridge->IsRunning();
 		if (running) {
-			status_lbl->SetLabel(to_wx("Running on " + c->controlBridge->BaseUrl()
-				+ "  |  Discovery file: " + c->controlBridge->InfoFilePath()));
+			status_lbl->SetLabel(wxString::Format(_("Running on %s  |  Discovery file: %s"),
+				to_wx(c->controlBridge->BaseUrl()), to_wx(c->controlBridge->InfoFilePath())));
 		}
 		else {
 			status_lbl->SetLabel(_("Stopped (CLI/MCP live GUI control disabled)."));

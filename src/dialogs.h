@@ -83,6 +83,8 @@ void ShowFixCommonErrorsDialog(agi::Context *c);
 void ShowAIAnalysisDialog(agi::Context *c, std::string const& text = std::string());
 void ShowAIAnalysisSettingsDialog(wxWindow *parent);
 void ShowAITranslateDialog(agi::Context *c);
+void ShowAIReviewDialog(agi::Context *c);
+void ShowAITimingDialog(agi::Context *c);
 void ShowLrcTtmlEditorDialog(agi::Context *c);
 void ShowControlBridgeDialog(agi::Context *c);
 void ShowCollabHostDialog(agi::Context *c);

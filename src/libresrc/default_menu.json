@@ -139,6 +139,8 @@
         { "command" : "tool/text/pair_check" },
         {},
         { "command" : "tool/ai/translate" },
+        { "command" : "tool/ai/review" },
+        { "command" : "tool/ai/timing" },
         { "command" : "tool/ai/analysis_settings" },
         { "command" : "tool/text/furigana" },
         {},

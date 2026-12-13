@@ -581,6 +581,13 @@
 			"Preserve Tags" : true,
 			"Glossary" : ""
 		},
+		"AI Timing" : {
+			"Preset" : 0,
+			"Base URL" : "https://api.openai.com/v1",
+			"Model" : "whisper-1",
+			"Chunk Seconds" : 300,
+			"Silence Window Seconds" : 20
+		},
 		"Control Bridge" : {
 			"Enabled" : true,
 			"Port" : 0

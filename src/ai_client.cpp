@@ -132,9 +132,14 @@ int curl_progress_cb(void *clientp, curl_off_t, curl_off_t, curl_off_t, curl_off
 	return (cancel && cancel->load()) ? 1 : 0;
 }
 
-bool perform_http(std::string const& url, std::string const& api_key, std::string const* post_body,
-                  long timeout_seconds, std::atomic_bool const* cancel_flag,
-                  std::string& response_body, long& http_code, std::string& error) {
+bool perform_http_custom(std::string const& url,
+                         std::vector<std::string> const& extra_headers,
+                         std::string const* post_body,
+                         long timeout_seconds,
+                         std::atomic_bool const* cancel_flag,
+                         std::string& response_body,
+                         long& http_code,
+                         std::string& error) {
 	CURL *curl = curl_easy_init();
 	if (!curl) {
 		error = "Failed to initialize libcurl.";
@@ -142,21 +147,16 @@ bool perform_http(std::string const& url, std::string const& api_key, std::strin
 	}
 
 	curl_slist *headers = nullptr;
-	headers = curl_slist_append(headers, "Accept: application/json");
-	if (post_body)
-		headers = curl_slist_append(headers, "Content-Type: application/json");
-	if (!api_key.empty()) {
-		std::string auth = "Authorization: Bearer " + api_key;
-		headers = curl_slist_append(headers, auth.c_str());
-	}
+	for (auto const& h : extra_headers)
+		headers = curl_slist_append(headers, h.c_str());
 
 	response_body.clear();
 	curl_easy_setopt(curl, CURLOPT_URL, url.c_str());
 	curl_easy_setopt(curl, CURLOPT_HTTPHEADER, headers);
 	if (post_body) {
 		curl_easy_setopt(curl, CURLOPT_POST, 1L);
-		curl_easy_setopt(curl, CURLOPT_POSTFIELDS, post_body->c_str());
-		curl_easy_setopt(curl, CURLOPT_POSTFIELDSIZE, static_cast<long>(post_body->size()));
+		curl_easy_setopt(curl, CURLOPT_POSTFIELDS, post_body->data());
+		curl_easy_setopt(curl, CURLOPT_POSTFIELDSIZE_LARGE, static_cast<curl_off_t>(post_body->size()));
 	}
 	curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, curl_write_cb);
 	curl_easy_setopt(curl, CURLOPT_WRITEDATA, &response_body);
@@ -194,7 +194,82 @@ bool perform_http(std::string const& url, std::string const& api_key, std::strin
 	}
 	return true;
 }
+
+bool perform_http(std::string const& url, std::string const& api_key, std::string const* post_body,
+                  long timeout_seconds, std::atomic_bool const* cancel_flag,
+                  std::string& response_body, long& http_code, std::string& error) {
+	std::vector<std::string> headers;
+	headers.push_back("Accept: application/json");
+	if (post_body)
+		headers.push_back("Content-Type: application/json");
+	if (!api_key.empty())
+		headers.push_back("Authorization: Bearer " + api_key);
+	return perform_http_custom(url, headers, post_body, timeout_seconds, cancel_flag, response_body, http_code, error);
+}
+
+void append_multipart_field(std::string& body, std::string const& boundary, std::string const& name, std::string const& value) {
+	body += "--" + boundary + "\r\n";
+	body += "Content-Disposition: form-data; name=\"" + name + "\"\r\n\r\n";
+	body += value + "\r\n";
+}
+
+void append_multipart_file(std::string& body, std::string const& boundary, std::string const& name,
+                           std::string const& filename, std::string const& content_type,
+                           std::vector<uint8_t> const& bytes) {
+	body += "--" + boundary + "\r\n";
+	body += "Content-Disposition: form-data; name=\"" + name + "\"; filename=\"" + filename + "\"\r\n";
+	body += "Content-Type: " + content_type + "\r\n\r\n";
+	body.append(reinterpret_cast<char const*>(bytes.data()), bytes.size());
+	body += "\r\n";
+}
+
+bool json_number_as_double(json::UnknownElement const& el, double& out) {
+	try { out = static_cast<json::Double const&>(el); return true; } catch (...) {}
+	try { out = static_cast<double>(static_cast<int64_t>(static_cast<json::Integer const&>(el))); return true; } catch (...) {}
+	try { out = std::stod(static_cast<std::string const&>(static_cast<json::String const&>(el))); return true; } catch (...) {}
+	return false;
+}
 #endif
+
+bool is_gemini_native_endpoint(std::string const& base_url) {
+	std::string u = to_lower_copy(base_url);
+	return u.find("generativelanguage.googleapis.com") != std::string::npos
+		&& u.find("/openai") == std::string::npos;
+}
+
+bool extract_gemini_native_content(std::string const& raw_json, std::string& content_out) {
+	content_out.clear();
+	try {
+		std::istringstream iss(raw_json);
+		json::UnknownElement root;
+		json::Reader::Read(root, iss);
+		auto const& obj = static_cast<json::Object const&>(root);
+		auto cand_it = obj.find("candidates");
+		if (cand_it == obj.end()) return false;
+		auto const& cands = static_cast<json::Array const&>(cand_it->second);
+		if (cands.empty()) return false;
+		auto const& first = static_cast<json::Object const&>(cands[0]);
+		auto cont_it = first.find("content");
+		if (cont_it == first.end()) return false;
+		auto const& cont = static_cast<json::Object const&>(cont_it->second);
+		auto parts_it = cont.find("parts");
+		if (parts_it == cont.end()) return false;
+		auto const& parts = static_cast<json::Array const&>(parts_it->second);
+		for (auto const& part : parts) {
+			try {
+				auto const& po = static_cast<json::Object const&>(part);
+				auto t_it = po.find("text");
+				if (t_it != po.end()) {
+					if (!content_out.empty()) content_out += "\n";
+					content_out += static_cast<json::String const&>(t_it->second);
+				}
+			} catch (...) {}
+		}
+		return !content_out.empty();
+	} catch (...) {
+		return false;
+	}
+}
 
 } // namespace
 
@@ -213,11 +288,31 @@ std::vector<ProviderPreset> const& GetProviderPresets() {
 	return presets;
 }
 
+std::vector<AudioTimingPreset> const& GetAudioTimingPresets() {
+	static const std::vector<AudioTimingPreset> presets = {
+		{ "OpenAI Whisper", "https://api.openai.com/v1", "whisper-1", AudioEngineKind::Whisper, true },
+		{ "Groq Whisper (Fast)", "https://api.groq.com/openai/v1", "whisper-large-v3-turbo", AudioEngineKind::Whisper, true },
+		{ "SiliconFlow ASR", "https://api.siliconflow.cn/v1", "FunAudioLLM/SenseVoiceSmall", AudioEngineKind::Whisper, true },
+		{ "Local Whisper Server (whisper.cpp / faster-whisper)", "http://127.0.0.1:8000/v1", "whisper-1", AudioEngineKind::Whisper, false },
+		{ "Gemini Multimodal Audio", "https://generativelanguage.googleapis.com/v1beta", "gemini-2.5-flash", AudioEngineKind::Multimodal, true },
+		{ "OpenRouter Multimodal Audio", "https://openrouter.ai/api/v1", "google/gemini-2.5-flash", AudioEngineKind::Multimodal, true },
+		{ "Local Forced Aligner (HTTP)", "http://127.0.0.1:17890", "local-aligner", AudioEngineKind::LocalAligner, false }
+	};
+	return presets;
+}
+
 bool IsLocalEndpoint(std::string const& base_url) {
 	std::string u = to_lower_copy(base_url);
 	return u.find("://127.0.0.1") != std::string::npos
 		|| u.find("://localhost") != std::string::npos
 		|| u.find("://[::1]") != std::string::npos;
+}
+
+std::string SanitizeModelId(std::string model) {
+	boost::trim(model);
+	if (to_lower_copy(model) == "deepseek-v4-pro")
+		return "deepseek-chat";
+	return model;
 }
 
 std::string GetSessionApiKey() {
@@ -257,6 +352,12 @@ std::string ResolveApiKey(std::string const& base_url, std::string const& explic
 	else if (u.find("api.x.ai") != std::string::npos) {
 		if (auto v = getenv_nonempty("XAI_API_KEY"); !v.empty()) return v;
 	}
+	else if (u.find("groq.com") != std::string::npos) {
+		if (auto v = getenv_nonempty("GROQ_API_KEY"); !v.empty()) return v;
+	}
+	else if (u.find("siliconflow") != std::string::npos) {
+		if (auto v = getenv_nonempty("SILICONFLOW_API_KEY"); !v.empty()) return v;
+	}
 	else if (u.find("openai.com") != std::string::npos) {
 		if (auto v = getenv_nonempty("OPENAI_API_KEY"); !v.empty()) return v;
 	}
@@ -281,6 +382,45 @@ std::string NormalizeModelsUrl(std::string base_url) {
 	if (base_url.size() >= 7 && base_url.substr(base_url.size() - 7) == "/models")
 		return base_url;
 	return base_url + "/models";
+}
+
+std::string NormalizeAudioTranscriptionsUrl(std::string base_url) {
+	boost::trim(base_url);
+	while (!base_url.empty() && base_url.back() == '/')
+		base_url.pop_back();
+	if (base_url.size() >= 21 && base_url.substr(base_url.size() - 21) == "/audio/transcriptions")
+		return base_url;
+	if (base_url.size() >= 17 && base_url.substr(base_url.size() - 17) == "/chat/completions")
+		base_url.erase(base_url.size() - 17);
+	if (base_url.size() >= 7 && base_url.substr(base_url.size() - 7) == "/models")
+		base_url.erase(base_url.size() - 7);
+	return base_url + "/audio/transcriptions";
+}
+
+std::string Base64Encode(uint8_t const* data, size_t size) {
+	static constexpr char kTable[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+	std::string out;
+	out.reserve(((size + 2) / 3) * 4);
+	size_t i = 0;
+	while (i + 2 < size) {
+		uint32_t v = (static_cast<uint32_t>(data[i]) << 16)
+			| (static_cast<uint32_t>(data[i + 1]) << 8)
+			| static_cast<uint32_t>(data[i + 2]);
+		out.push_back(kTable[(v >> 18) & 0x3F]);
+		out.push_back(kTable[(v >> 12) & 0x3F]);
+		out.push_back(kTable[(v >> 6) & 0x3F]);
+		out.push_back(kTable[v & 0x3F]);
+		i += 3;
+	}
+	if (i < size) {
+		uint32_t v = static_cast<uint32_t>(data[i]) << 16;
+		if (i + 1 < size) v |= static_cast<uint32_t>(data[i + 1]) << 8;
+		out.push_back(kTable[(v >> 18) & 0x3F]);
+		out.push_back(kTable[(v >> 12) & 0x3F]);
+		out.push_back((i + 1 < size) ? kTable[(v >> 6) & 0x3F] : '=');
+		out.push_back('=');
+	}
+	return out;
 }
 
 std::string JsonEscape(std::string const& text) {
@@ -550,6 +690,368 @@ bool FetchModels(std::string const& base_url, std::string const& api_key, std::v
 		return false;
 	}
 	return true;
+#endif
+}
+
+bool ParseWhisperVerboseJson(std::string const& raw_json, WhisperTranscriptionResponse& out) {
+	out.full_text.clear();
+	out.segments.clear();
+	out.words.clear();
+	try {
+		std::istringstream iss(raw_json);
+		json::UnknownElement root;
+		json::Reader::Read(root, iss);
+		auto const& obj = static_cast<json::Object const&>(root);
+
+		auto text_it = obj.find("text");
+		if (text_it != obj.end()) {
+			try { out.full_text = static_cast<json::String const&>(text_it->second); } catch (...) {}
+		}
+
+		auto parse_word = [](json::Object const& wo, TimedWord& w) -> bool {
+			auto wt = wo.find("word");
+			if (wt == wo.end()) wt = wo.find("text");
+			auto ws = wo.find("start");
+			auto we = wo.find("end");
+			if (wt == wo.end() || ws == wo.end() || we == wo.end()) return false;
+			try {
+				w.text = static_cast<json::String const&>(wt->second);
+			} catch (...) { return false; }
+			double s_sec = 0.0, e_sec = 0.0;
+			try { s_sec = static_cast<json::Double const&>(ws->second); }
+			catch (...) {
+				try { s_sec = static_cast<double>(static_cast<int64_t>(static_cast<json::Integer const&>(ws->second))); }
+				catch (...) { return false; }
+			}
+			try { e_sec = static_cast<json::Double const&>(we->second); }
+			catch (...) {
+				try { e_sec = static_cast<double>(static_cast<int64_t>(static_cast<json::Integer const&>(we->second))); }
+				catch (...) { e_sec = s_sec + 0.1; }
+			}
+			w.start_ms = std::max<int64_t>(0, static_cast<int64_t>(s_sec * 1000.0 + 0.5));
+			w.end_ms = std::max<int64_t>(w.start_ms, static_cast<int64_t>(e_sec * 1000.0 + 0.5));
+			return !w.text.empty();
+		};
+
+		auto words_it = obj.find("words");
+		if (words_it != obj.end()) {
+			try {
+				auto const& arr = static_cast<json::Array const&>(words_it->second);
+				for (auto const& item : arr) {
+					try {
+						TimedWord w;
+						if (parse_word(static_cast<json::Object const&>(item), w))
+							out.words.push_back(std::move(w));
+					} catch (...) {}
+				}
+			} catch (...) {}
+		}
+
+		auto segs_it = obj.find("segments");
+		if (segs_it != obj.end()) {
+			try {
+				auto const& arr = static_cast<json::Array const&>(segs_it->second);
+				for (auto const& item : arr) {
+					try {
+						auto const& so = static_cast<json::Object const&>(item);
+						auto st_it = so.find("text");
+						auto ss_it = so.find("start");
+						auto se_it = so.find("end");
+						if (st_it == so.end() || ss_it == so.end() || se_it == so.end()) continue;
+						TimedSegment seg;
+						seg.text = static_cast<json::String const&>(st_it->second);
+						boost::trim(seg.text);
+						double s_sec = 0.0, e_sec = 0.0;
+						try { s_sec = static_cast<json::Double const&>(ss_it->second); }
+						catch (...) { s_sec = static_cast<double>(static_cast<int64_t>(static_cast<json::Integer const&>(ss_it->second))); }
+						try { e_sec = static_cast<json::Double const&>(se_it->second); }
+						catch (...) { e_sec = static_cast<double>(static_cast<int64_t>(static_cast<json::Integer const&>(se_it->second))); }
+						seg.start_ms = std::max<int64_t>(0, static_cast<int64_t>(s_sec * 1000.0 + 0.5));
+						seg.end_ms = std::max<int64_t>(seg.start_ms + 100, static_cast<int64_t>(e_sec * 1000.0 + 0.5));
+						auto sw_it = so.find("words");
+						if (sw_it != so.end()) {
+							try {
+								auto const& warr = static_cast<json::Array const&>(sw_it->second);
+								for (auto const& wi : warr) {
+									TimedWord w;
+									if (parse_word(static_cast<json::Object const&>(wi), w)) {
+										seg.words.push_back(w);
+										if (out.words.empty()) out.words.push_back(std::move(w));
+									}
+								}
+							} catch (...) {}
+						}
+						if (!seg.text.empty())
+							out.segments.push_back(std::move(seg));
+					} catch (...) {}
+				}
+			} catch (...) {}
+		}
+
+		return !out.segments.empty() || !out.words.empty() || !out.full_text.empty();
+	} catch (...) {
+		return false;
+	}
+}
+
+bool TranscribeAudioWhisper(WhisperTranscriptionRequest const& req, WhisperTranscriptionResponse& out, std::string& error) {
+	out = WhisperTranscriptionResponse{};
+#ifndef WITH_UPDATE_CHECKER
+	(void)req;
+	error = "This build was compiled without libcurl support, so AI audio requests are unavailable.";
+	return false;
+#else
+	if (req.base_url.empty()) {
+		error = "ASR Base URL is empty.";
+		return false;
+	}
+	if (req.wav_bytes.empty()) {
+		error = "Audio buffer is empty.";
+		return false;
+	}
+	std::string api_key = ResolveApiKey(req.base_url, req.api_key);
+	if (api_key.empty() && !IsLocalEndpoint(req.base_url)) {
+		error = "API key is required for remote ASR endpoints.";
+		return false;
+	}
+
+	std::string url = NormalizeAudioTranscriptionsUrl(req.base_url);
+	std::string boundary = "----AegisubAudioBoundary9f4b2c1a";
+	std::string body;
+	body.reserve(req.wav_bytes.size() + 2048);
+
+	append_multipart_file(body, boundary, "file", req.filename.empty() ? "chunk.wav" : req.filename, "audio/wav", req.wav_bytes);
+	append_multipart_field(body, boundary, "model", req.model.empty() ? "whisper-1" : req.model);
+	append_multipart_field(body, boundary, "response_format", "verbose_json");
+	if (!req.language.empty())
+		append_multipart_field(body, boundary, "language", req.language);
+	if (!req.prompt.empty())
+		append_multipart_field(body, boundary, "prompt", req.prompt);
+	if (req.word_timestamps) {
+		append_multipart_field(body, boundary, "timestamp_granularities[]", "word");
+		append_multipart_field(body, boundary, "timestamp_granularities[]", "segment");
+	}
+	else {
+		append_multipart_field(body, boundary, "timestamp_granularities[]", "segment");
+	}
+	body += "--" + boundary + "--\r\n";
+
+	std::vector<std::string> headers;
+	headers.push_back("Accept: application/json");
+	headers.push_back("Content-Type: multipart/form-data; boundary=" + boundary);
+	if (!api_key.empty())
+		headers.push_back("Authorization: Bearer " + api_key);
+
+	std::string raw;
+	long status = 0;
+	if (!perform_http_custom(url, headers, &body, req.timeout_seconds, req.cancel_flag, raw, status, error)) {
+		// Retry once without timestamp_granularities[] for simpler Whisper-compatible gateways (e.g. SenseVoice / older whisper.cpp).
+		if (status == 400 || status == 422) {
+			std::string body2;
+			body2.reserve(req.wav_bytes.size() + 1024);
+			append_multipart_file(body2, boundary, "file", req.filename.empty() ? "chunk.wav" : req.filename, "audio/wav", req.wav_bytes);
+			append_multipart_field(body2, boundary, "model", req.model.empty() ? "whisper-1" : req.model);
+			append_multipart_field(body2, boundary, "response_format", "verbose_json");
+			if (!req.language.empty())
+				append_multipart_field(body2, boundary, "language", req.language);
+			body2 += "--" + boundary + "--\r\n";
+			std::string err2;
+			if (!perform_http_custom(url, headers, &body2, req.timeout_seconds, req.cancel_flag, raw, status, err2)) {
+				error = err2;
+				out.http_status = status;
+				out.raw_body = raw;
+				return false;
+			}
+		}
+		else {
+			out.http_status = status;
+			out.raw_body = raw;
+			return false;
+		}
+	}
+
+	out.http_status = status;
+	out.raw_body = raw;
+	if (!ParseWhisperVerboseJson(raw, out)) {
+		error = "Unexpected ASR response format: " + raw.substr(0, 600);
+		return false;
+	}
+	return true;
+#endif
+}
+
+bool ChatCompletionWithAudio(MultimodalAudioRequest const& req, ChatResponse& out, std::string& error) {
+	out = ChatResponse{};
+#ifndef WITH_UPDATE_CHECKER
+	(void)req;
+	error = "This build was compiled without libcurl support, so multimodal audio requests are unavailable.";
+	return false;
+#else
+	if (req.base_url.empty() || req.model.empty()) {
+		error = "Audio AI Base URL or Model ID is empty.";
+		return false;
+	}
+	if (req.wav_bytes.empty()) {
+		error = "Audio buffer is empty.";
+		return false;
+	}
+	std::string api_key = ResolveApiKey(req.base_url, req.api_key);
+	if (api_key.empty() && !IsLocalEndpoint(req.base_url)) {
+		error = "API key is required for remote multimodal audio endpoints.";
+		return false;
+	}
+
+	std::string b64 = Base64Encode(req.wav_bytes.data(), req.wav_bytes.size());
+
+	if (is_gemini_native_endpoint(req.base_url)) {
+		std::string base = req.base_url;
+		boost::trim(base);
+		while (!base.empty() && base.back() == '/') base.pop_back();
+		std::string model = req.model;
+		if (model.rfind("models/", 0) == 0)
+			model.erase(0, 7);
+		std::string url = base + "/models/" + model + ":generateContent";
+
+		std::ostringstream body;
+		body.imbue(std::locale::classic());
+		body << "{\"contents\":[{\"role\":\"user\",\"parts\":[{\"text\":\""
+		     << JsonEscape(req.prompt)
+		     << "\"},{\"inlineData\":{\"mimeType\":\"audio/wav\",\"data\":\""
+		     << b64 << "\"}}]}],\"generationConfig\":{\"temperature\":"
+		     << req.temperature;
+		if (req.max_tokens > 0)
+			body << ",\"maxOutputTokens\":" << req.max_tokens;
+		body << "}}";
+
+		std::vector<std::string> headers;
+		headers.push_back("Accept: application/json");
+		headers.push_back("Content-Type: application/json");
+		if (!api_key.empty())
+			headers.push_back("x-goog-api-key: " + api_key);
+
+		std::string body_str = body.str();
+		std::string raw;
+		long status = 0;
+		if (!perform_http_custom(url, headers, &body_str, req.timeout_seconds, req.cancel_flag, raw, status, error)) {
+			out.http_status = status;
+			out.raw_body = raw;
+			return false;
+		}
+		out.http_status = status;
+		out.raw_body = raw;
+		if (!extract_gemini_native_content(raw, out.content)) {
+			error = "Unexpected Gemini multimodal response: " + raw.substr(0, 600);
+			return false;
+		}
+		out.content = StripThinkBlocks(out.content);
+		return true;
+	}
+
+	// OpenAI / OpenRouter compatible multimodal chat completions with input_audio.
+	std::string url = NormalizeChatCompletionsUrl(req.base_url);
+	auto build_body = [&](bool send_temp, bool send_max) {
+		std::ostringstream body;
+		body.imbue(std::locale::classic());
+		body << "{\"model\":\"" << JsonEscape(req.model)
+		     << "\",\"messages\":[{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\""
+		     << JsonEscape(req.prompt)
+		     << "\"},{\"type\":\"input_audio\",\"input_audio\":{\"data\":\""
+		     << b64 << "\",\"format\":\"wav\"}}]}]";
+		if (send_temp) body << ",\"temperature\":" << req.temperature;
+		if (send_max && req.max_tokens > 0) body << ",\"max_tokens\":" << req.max_tokens;
+		body << "}";
+		return body.str();
+	};
+
+	bool send_temp = true;
+	bool send_max = true;
+	for (int attempt = 0; attempt < 2; ++attempt) {
+		std::string body_str = build_body(send_temp, send_max);
+		std::string raw;
+		long status = 0;
+		std::string err;
+		if (perform_http(url, api_key, &body_str, req.timeout_seconds, req.cancel_flag, raw, status, err)) {
+			out.http_status = status;
+			out.raw_body = raw;
+			if (!ExtractContentFromChatJson(raw, out.content, out.reasoning)) {
+				error = "Unexpected multimodal audio chat response: " + raw.substr(0, 600);
+				return false;
+			}
+			out.content = StripThinkBlocks(out.content);
+			return true;
+		}
+		if ((status == 400 || status == 422) && attempt == 0) {
+			send_temp = false;
+			send_max = false;
+			out.used_compat_fallback = true;
+			continue;
+		}
+		out.http_status = status;
+		out.raw_body = raw;
+		error = err;
+		return false;
+	}
+	return false;
+#endif
+}
+
+bool RunLocalForcedAligner(LocalAlignerRequest const& req, std::string& lrc_out, std::string& error) {
+	lrc_out.clear();
+#ifndef WITH_UPDATE_CHECKER
+	(void)req;
+	error = "This build was compiled without libcurl support.";
+	return false;
+#else
+	std::string url = req.base_url;
+	boost::trim(url);
+	if (url.empty()) {
+		error = "Local aligner URL is empty.";
+		return false;
+	}
+	while (!url.empty() && url.back() == '/') url.pop_back();
+	if (url.find("/align") == std::string::npos)
+		url += "/align";
+
+	std::string boundary = "----AegisubLocalAlignerBoundary7d3e1a";
+	std::string body;
+	body.reserve(req.wav_bytes.size() + req.transcript.size() + 1024);
+	append_multipart_file(body, boundary, "audio", "chunk.wav", "audio/wav", req.wav_bytes);
+	append_multipart_field(body, boundary, "transcript", req.transcript);
+	append_multipart_field(body, boundary, "word_timing", req.word_timing ? "true" : "false");
+	if (!req.language.empty())
+		append_multipart_field(body, boundary, "language", req.language);
+	body += "--" + boundary + "--\r\n";
+
+	std::vector<std::string> headers;
+	headers.push_back("Accept: application/json, text/plain");
+	headers.push_back("Content-Type: multipart/form-data; boundary=" + boundary);
+
+	std::string raw;
+	long status = 0;
+	if (!perform_http_custom(url, headers, &body, req.timeout_seconds, req.cancel_flag, raw, status, error))
+		return false;
+
+	boost::trim(raw);
+	if (!raw.empty() && raw.front() == '{') {
+		try {
+			std::istringstream iss(raw);
+			json::UnknownElement root;
+			json::Reader::Read(root, iss);
+			auto const& obj = static_cast<json::Object const&>(root);
+			auto lrc_it = obj.find("lrc");
+			if (lrc_it != obj.end()) {
+				lrc_out = static_cast<json::String const&>(lrc_it->second);
+				return !lrc_out.empty();
+			}
+			auto text_it = obj.find("text");
+			if (text_it != obj.end()) {
+				lrc_out = static_cast<json::String const&>(text_it->second);
+				return !lrc_out.empty();
+			}
+		} catch (...) {}
+	}
+	lrc_out = raw;
+	return !lrc_out.empty();
 #endif
 }
 

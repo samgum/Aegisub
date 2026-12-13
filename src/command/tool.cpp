@@ -1818,6 +1818,28 @@ struct tool_ai_translate final : public Command {
 	}
 };
 
+struct tool_ai_review final : public Command {
+	CMD_NAME("tool/ai/review")
+	STR_MENU("AI Subtitle &Proofread && Polish...")
+	STR_DISP("AI Subtitle Proofread & Polish")
+	STR_HELP("Proofread and refine subtitle translations with context-aware AI review")
+
+	void operator()(agi::Context *c) override {
+		ShowAIReviewDialog(c);
+	}
+};
+
+struct tool_ai_timing final : public Command {
+	CMD_NAME("tool/ai/timing")
+	STR_MENU("AI Auto-T&iming && Forced Alignment...")
+	STR_DISP("AI Auto-Timing & Forced Alignment")
+	STR_HELP("Transcribe audio to timed subtitles or force-align text/lyrics with automatic long-movie segmentation")
+
+	void operator()(agi::Context *c) override {
+		ShowAITimingDialog(c);
+	}
+};
+
 struct tool_lyrics_lrc_ttml_editor final : public Command {
 	CMD_NAME("tool/lyrics/lrc_ttml_editor")
 	STR_MENU("&LRC / TTML Lyrics Editor...")
@@ -1976,6 +1998,8 @@ namespace cmd {
 		reg(std::make_unique<tool_text_pair_check>());
 		reg(std::make_unique<tool_ai_analysis_settings>());
 		reg(std::make_unique<tool_ai_translate>());
+		reg(std::make_unique<tool_ai_review>());
+		reg(std::make_unique<tool_ai_timing>());
 		reg(std::make_unique<tool_lyrics_lrc_ttml_editor>());
 		reg(std::make_unique<tool_control_bridge>());
 		reg(std::make_unique<tool_text_furigana>());

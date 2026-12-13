@@ -8,6 +8,7 @@
 #include "ass_dialogue.h"
 #include "compat.h"
 #include "dialogs.h"
+#include "format.h"
 #include "include/aegisub/context.h"
 #include "options.h"
 #include "selection_controller.h"
@@ -338,7 +339,7 @@ class DialogAIAnalysisSettings final : public wxDialog {
 					if (!alive_token->load()) return;
 					fetch_models_btn->Enable(true);
 					if (!ok) {
-						status_text->SetLabel(to_wx("Fetch models failed: " + err.substr(0, 140)));
+						status_text->SetLabel(fmt_tl("Fetch models failed: %s", err.substr(0, 140)));
 						return;
 					}
 					wxString current = model->GetValue();
@@ -372,7 +373,7 @@ class DialogAIAnalysisSettings final : public wxDialog {
 					if (ok)
 						status_text->SetLabel(to_wx(info));
 					else
-						status_text->SetLabel(to_wx("Test failed: " + err.substr(0, 160)));
+						status_text->SetLabel(fmt_tl("Test failed: %s", err.substr(0, 160)));
 				});
 			}
 		}).detach();
@@ -419,7 +420,10 @@ public:
 
 		base_url = new wxTextCtrl(this, -1, to_wx(OPT_GET("Tool/AI Analysis/Base URL")->GetString()));
 		wxArrayString model_choices;
-		std::string saved_model = OPT_GET("Tool/AI Analysis/Model")->GetString();
+		std::string raw_saved_model = OPT_GET("Tool/AI Analysis/Model")->GetString();
+		std::string saved_model = agi::ai::SanitizeModelId(raw_saved_model);
+		if (saved_model != raw_saved_model && !saved_model.empty())
+			OPT_SET("Tool/AI Analysis/Model")->SetString(saved_model);
 		if (!saved_model.empty()) model_choices.push_back(to_wx(saved_model));
 		for (auto const& preset : provider_presets) {
 			if (saved_model != preset.model)
@@ -442,7 +446,7 @@ public:
 		thinking->SetValue(OPT_GET("Tool/AI Analysis/Thinking")->GetBool());
 		cache = new wxCheckBox(this, -1, _("Cache identical analysis results in this session"));
 		cache->SetValue(OPT_GET("Tool/AI Analysis/Cache")->GetBool());
-		status_text = new wxStaticText(this, -1, _("Shared by AI Grammar Analysis and AI Subtitle Translation. Incompatible model parameters auto-fallback."));
+		status_text = new wxStaticText(this, -1, _("Shared by AI Grammar Analysis, AI Translation, and AI Review. Incompatible model parameters auto-fallback."));
 
 		auto grid = new wxFlexGridSizer(2, 8, 6);
 		grid->AddGrowableCol(1, 1);
@@ -469,7 +473,7 @@ public:
 		main->Add(status_text, wxSizerFlags().Expand().Border(wxLEFT | wxRIGHT | wxBOTTOM));
 		main->Add(CreateButtonSizer(wxOK | wxCANCEL), wxSizerFlags().Expand().Border(wxLEFT | wxRIGHT | wxBOTTOM));
 		SetSizerAndFit(main);
-		SetMinSize(wxSize(680, -1));
+		SetMinSize(FromDIP(wxSize(680, -1)));
 		CenterOnParent();
 
 		provider->Bind(wxEVT_CHOICE, &DialogAIAnalysisSettings::OnProvider, this);
@@ -502,7 +506,10 @@ class DialogAIAnalysis final : public wxDialog {
 				return;
 		}
 
-		std::string model = OPT_GET("Tool/AI Analysis/Model")->GetString();
+		std::string raw_model = OPT_GET("Tool/AI Analysis/Model")->GetString();
+		std::string model = agi::ai::SanitizeModelId(raw_model);
+		if (model != raw_model && !model.empty())
+			OPT_SET("Tool/AI Analysis/Model")->SetString(model);
 		std::string target = from_wx(target_language->GetValue());
 		double temp = OPT_GET("Tool/AI Analysis/Temperature")->GetDouble();
 		int max_tokens = OPT_GET("Tool/AI Analysis/Max Tokens")->GetInt();
@@ -590,7 +597,7 @@ public:
 	}
 
 	DialogAIAnalysis(wxWindow *parent, std::string line_text)
-	: wxDialog(parent, -1, _("AI Grammar Analysis"), wxDefaultPosition, wxSize(720, 560))
+	: wxDialog(parent, -1, _("AI Grammar Analysis"), wxDefaultPosition, parent ? parent->FromDIP(wxSize(720, 560)) : wxSize(720, 560), wxDEFAULT_DIALOG_STYLE | wxRESIZE_BORDER)
 	, text(std::move(line_text))
 	{
 		wxString target = to_wx(OPT_GET("Tool/AI Analysis/Target Language")->GetString().empty() ? default_target_language() : OPT_GET("Tool/AI Analysis/Target Language")->GetString());
