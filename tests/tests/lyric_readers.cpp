@@ -154,5 +154,37 @@ TEST_F(LyricReaders, TtmlTimedBackgroundWrapperPreservesChildWordTimingsAndParen
 	EXPECT_EQ(int(file.Events.back().Start), 2000);
 	EXPECT_EQ(int(file.Events.back().End), 2500);
 }
+TEST_F(LyricReaders, LrcSameTimestampBilingualSharesDurationAndColonCentiseconds) {
+	Read("[ti:Demo Song]\n[ar:Demo Artist]\n[00:05:50]Intro line\n[00:10.00]Hello world\n[00:10.00]你好世界\n[00:15.00]Next\n");
+	ASSERT_EQ(std::distance(file.Events.begin(), file.Events.end()), 4);
+	EXPECT_EQ(file.GetScriptInfo("LRC Artist"), "Demo Artist");
+	auto it = file.Events.begin();
+	EXPECT_EQ(int(it->Start), 5500);
+	++it;
+	EXPECT_EQ(int(it->Start), 10000);
+	EXPECT_EQ(int(it->End), 15000);
+	++it;
+	EXPECT_EQ(int(it->Start), 10000);
+	EXPECT_EQ(int(it->End), 15000);
+	EXPECT_EQ(it->Actor.get(), "translation");
+}
+TEST_F(LyricReaders, TtmlAppleMusicMetadataAgentsAndTranslations) {
+	Read(
+		R"(<?xml version="1.0" encoding="UTF-8"?>)"
+		R"(<tt xmlns="http://www.w3.org/ns/ttml" xmlns:ttm="http://www.w3.org/ns/ttml#metadata" xmlns:itunes="http://music.apple.com/lyric-ttml-internal">)"
+		R"(<head><metadata><ttm:agent xml:id="v1" type="person"><ttm:name>Singer A</ttm:name></ttm:agent>)"
+		R"(<iTunesMetadata><translations><translation xml:lang="zh-Hans"><text for="L1">你好</text></translation></translations></iTunesMetadata></metadata></head>)"
+		R"(<body><div itunes:songPart="Chorus"><p begin="1s" end="3s" ttm:agent="v1" itunes:key="L1">Hello</p></div></body></tt>)",
+		true);
+	ASSERT_EQ(std::distance(file.Events.begin(), file.Events.end()), 2);
+	auto it = file.Events.begin();
+	EXPECT_EQ(it->Actor.get(), "Singer A");
+	EXPECT_EQ(it->Effect.get(), "songPart:Chorus");
+	++it;
+	EXPECT_EQ(it->Actor.get(), "translation:zh-Hans");
+	EXPECT_EQ(it->Text.get(), "你好");
+	EXPECT_EQ(int(it->Start), 1000);
+	EXPECT_EQ(int(it->End), 3000);
+}
 
 }
