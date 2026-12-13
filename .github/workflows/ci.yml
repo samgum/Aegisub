@@ -116,13 +116,13 @@ jobs:
           arm64_candidates = [
               ("IN_MAC_ARM_REL", {
                   "name": "macOS arm64 Release",
-                  "os": "macos-15",
+                  "os": "macos-latest",
                   "buildtype": "release",
                   "args": "-Ddefault_library=static -Dbuild_osx_bundle=true -Dlocal_boost=true --force-fallback-for=ffms2",
               }),
               ("IN_DEBUG", {
                   "name": "macOS arm64 Debug",
-                  "os": "macos-15",
+                  "os": "macos-latest",
                   "buildtype": "debugoptimized",
                   "args": "-Ddefault_library=static -Dbuild_osx_bundle=false -Dlocal_boost=true --force-fallback-for=ffms2",
               }),
@@ -166,7 +166,7 @@ jobs:
       - name: Setup Meson
         run: |
           python -m pip install --upgrade pip setuptools
-          pip install meson
+          pip install meson ninja
 
       - name: Setup MSVC
         if: startsWith(matrix.config.os, 'windows-') && matrix.config.msvc == true
@@ -254,15 +254,11 @@ jobs:
         run: |
           export HOMEBREW_NO_INSTALL_CLEANUP=1
           export HOMEBREW_NO_AUTO_UPDATE=1
-          missing_formulae=()
-          for formula in ninja libass zlib fftw hunspell sound-touch portaudio; do
+          for formula in libass zlib fftw hunspell sound-touch portaudio; do
             if ! brew list --formula "$formula" >/dev/null 2>&1; then
-              missing_formulae+=("$formula")
+              brew install --force-bottle "$formula" || echo "No prebuilt bottle for $formula, will use Meson fallback"
             fi
           done
-          if [ ${#missing_formulae[@]} -gt 0 ]; then
-            brew install "${missing_formulae[@]}"
-          fi
 
       - name: Install dependencies (Linux)
         if: startsWith(matrix.config.os, 'ubuntu-')
@@ -388,7 +384,7 @@ jobs:
       - name: Setup Meson
         run: |
           python -m pip install --upgrade pip setuptools
-          pip install meson
+          pip install meson ninja
 
       - name: Install dependencies (MacOS)
         run: |
