@@ -383,6 +383,9 @@ class DirectSoundPlayer2Thread {
 	/// Event object, thread to world, set when playback is ongoing
 	Win32KernelHandle is_playing;
 
+	/// Event object, thread to world, set whenever a start-playback request finishes handling
+	Win32KernelHandle start_handled;
+
 	/// Event object, thread to world, set if an error state has occurred (implies thread is dying)
 	Win32KernelHandle error_happened;
 
@@ -603,7 +606,14 @@ void DirectSoundPlayer2Thread::Run()
 
 				DWORD bytes_filled = FillAndUnlockBuffers(buf, buf_size, 0, 0, tempo_stream, next_input_frame, bfr.get());
 				if (bytes_filled == 0)
-					goto stop_playback;
+				{
+					// Still notify Play() so the UI thread never deadlocks waiting for is_playing
+					bfr->Stop();
+					ResetEvent(is_playing);
+					playback_should_be_running = false;
+					SetEvent(start_handled);
+					break;
+				}
 
 				buffer_offset += bytes_filled;
 				if (buffer_offset >= bufSize) buffer_offset -= bufSize;
@@ -628,6 +638,7 @@ void DirectSoundPlayer2Thread::Run()
 
 				last_playback_restart = GetTickCount();
 				SetEvent(is_playing);
+				SetEvent(start_handled);
 				playback_should_be_running = true;
 
 				break;
@@ -852,6 +863,7 @@ DirectSoundPlayer2Thread::DirectSoundPlayer2Thread(agi::AudioProvider *provider,
 , event_kill_self       (CreateEvent(0, FALSE, FALSE, 0))
 , thread_running        (CreateEvent(0,  TRUE, FALSE, 0))
 , is_playing            (CreateEvent(0,  TRUE, FALSE, 0))
+, start_handled         (CreateEvent(0, FALSE, FALSE, 0))
 , error_happened        (CreateEvent(0, FALSE, FALSE, 0))
 , wanted_latency(WantedLatency)
 , buffer_length(BufferLength)
@@ -893,23 +905,40 @@ void DirectSoundPlayer2Thread::Play(int64_t start, int64_t count)
 {
 	CheckError();
 
-	start_frame = start;
-	end_frame = start+count;
-	last_position = start;
+	if (count <= 0 || start >= provider->GetNumSamples())
+	{
+		Stop();
+		return;
+	}
+
+	start_frame = std::max<int64_t>(0, start);
+	end_frame = std::min<int64_t>(provider->GetNumSamples(), start_frame + count);
+	if (end_frame <= start_frame)
+	{
+		Stop();
+		return;
+	}
+	last_position = start_frame;
+	ResetEvent(start_handled);
 	SetEvent(event_start_playback);
 
 	last_playback_restart = GetTickCount();
 
-	// Block until playback actually begins to avoid race conditions with
-	// checking if playback is in progress
-	HANDLE events_to_wait[] = { is_playing, error_happened };
-	switch (WaitForMultipleObjects(2, events_to_wait, FALSE, INFINITE))
+	// Wait until the playback thread processes the start request (whether it started or
+	// stopped immediately on empty audio), bounded by a finite timeout so UI can never hang forever.
+	HANDLE events_to_wait[] = { start_handled, error_happened, thread_handle };
+	switch (WaitForMultipleObjects(3, events_to_wait, FALSE, 5000))
 	{
-	case WAIT_OBJECT_0+0: // Playing
-		LOG_D("audio/player/dsound") << "Playback begun";
+	case WAIT_OBJECT_0+0: // Handled
+		LOG_D("audio/player/dsound") << "Playback start handled";
 		break;
 	case WAIT_OBJECT_0+1: // Error
 		throw error_message;
+	case WAIT_OBJECT_0+2: // Thread exited unexpectedly
+		throw "DirectSoundPlayer2Thread exited while starting playback.";
+	case WAIT_TIMEOUT:
+		LOG_W("audio/player/dsound") << "Timed out waiting for playback thread to start";
+		break;
 	default:
 		throw agi::InternalError("Unexpected result from WaitForMultipleObjects in DirectSoundPlayer2Thread::Play");
 	}

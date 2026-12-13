@@ -1104,7 +1104,9 @@ void AudioDisplay::OnMouseEvent(wxMouseEvent& event)
 
 	if (event.MiddleIsDown())
 	{
-		context->videoController->JumpToTime(TimeFromRelativeX(mouse_x), agi::vfr::EXACT);
+		const int target_frame = context->videoController->FrameAtTime(TimeFromRelativeX(mouse_x), agi::vfr::EXACT);
+		if (target_frame != context->videoController->GetFrameN())
+			context->videoController->JumpToFrame(target_frame);
 		return;
 	}
 

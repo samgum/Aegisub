@@ -252,6 +252,11 @@ def test_dsound2_openal_and_playback_speed_fixes():
     audio_cmd = (ROOT / "src" / "command" / "audio.cpp").read_text(encoding="utf-8")
     assert "silent_bytes_written" in dsound2
     assert "tempo_stream.IsFinished()" in dsound2
+    assert "start_handled" in dsound2
+    assert "WaitForMultipleObjects(3, events_to_wait, FALSE, 5000)" in dsound2
+    block_cache = (ROOT / "src" / "block_cache.h").read_text(encoding="utf-8")
+    assert "while (size > max_size && !age.empty())" in block_cache
+    assert "KillMacroBlock(*age.back());" in block_cache
     assert "std::min<int64_t>(end_frame, std::max<int64_t>(start_frame, start_frame + output_frames))" in openal
     assert "AL_SOURCE_STATE" in openal
     expected_speeds = "{ 25, 50, 75, 100, 125, 150, 175, 200, 250, 300, 400 }"
