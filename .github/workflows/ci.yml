@@ -103,13 +103,13 @@ jobs:
                   "name": "macOS x86_64 Debug",
                   "os": "macos-15-intel",
                   "buildtype": "debugoptimized",
-                  "args": "-Ddefault_library=static -Dbuild_osx_bundle=false -Dlocal_boost=true --force-fallback-for=ffms2",
+                  "args": "-Ddefault_library=static -Dbuild_osx_bundle=false -Dlocal_boost=true -Dfallback_nasm=true --force-fallback-for=ffms2",
               }),
               ("IN_MAC_X64_REL", {
                   "name": "macOS x86_64 Release",
                   "os": "macos-15-intel",
                   "buildtype": "release",
-                  "args": "-Ddefault_library=static -Dbuild_osx_bundle=true -Dlocal_boost=true --force-fallback-for=ffms2",
+                  "args": "-Ddefault_library=static -Dbuild_osx_bundle=true -Dlocal_boost=true -Dfallback_nasm=true --force-fallback-for=ffms2",
               }),
           ]
 
@@ -118,13 +118,13 @@ jobs:
                   "name": "macOS arm64 Release",
                   "os": "macos-15",
                   "buildtype": "release",
-                  "args": "-Ddefault_library=static -Dbuild_osx_bundle=true -Dlocal_boost=true --force-fallback-for=ffms2",
+                  "args": "-Ddefault_library=static -Dbuild_osx_bundle=true -Dlocal_boost=true -Dfallback_nasm=true --force-fallback-for=ffms2",
               }),
               ("IN_DEBUG", {
                   "name": "macOS arm64 Debug",
                   "os": "macos-15",
                   "buildtype": "debugoptimized",
-                  "args": "-Ddefault_library=static -Dbuild_osx_bundle=false -Dlocal_boost=true --force-fallback-for=ffms2",
+                  "args": "-Ddefault_library=static -Dbuild_osx_bundle=false -Dlocal_boost=true -Dfallback_nasm=true --force-fallback-for=ffms2",
               }),
           ]
 
@@ -255,9 +255,10 @@ jobs:
           export HOMEBREW_NO_INSTALL_CLEANUP=1
           export HOMEBREW_NO_AUTO_UPDATE=1
           export HOMEBREW_NO_INSTALLED_DEPENDENTS_CHECK=1
-          for formula in libass zlib fftw hunspell sound-touch portaudio; do
+          # Only install small formulae with fast prebuilt bottles; let Meson subprojects handle static libs cleanly.
+          for formula in nasm pkg-config gettext portaudio fftw; do
             if ! brew list --formula "$formula" >/dev/null 2>&1; then
-              perl -e 'alarm 180; exec @ARGV' brew install --force-bottle "$formula" || echo "No fast bottle for $formula, will use Meson fallback"
+              brew install --force-bottle "$formula" || echo "Skipping $formula (using Meson fallback)"
             fi
           done
 
@@ -392,9 +393,9 @@ jobs:
           export HOMEBREW_NO_INSTALL_CLEANUP=1
           export HOMEBREW_NO_AUTO_UPDATE=1
           export HOMEBREW_NO_INSTALLED_DEPENDENTS_CHECK=1
-          for formula in libass zlib fftw hunspell sound-touch portaudio; do
+          for formula in nasm pkg-config gettext portaudio fftw; do
             if ! brew list --formula "$formula" >/dev/null 2>&1; then
-              perl -e 'alarm 180; exec @ARGV' brew install --force-bottle "$formula" || echo "No fast bottle for $formula, will use Meson fallback"
+              brew install --force-bottle "$formula" || echo "Skipping $formula (using Meson fallback)"
             fi
           done
 

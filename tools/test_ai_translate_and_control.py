@@ -63,8 +63,16 @@ def test_ai_model_compat_and_translator():
     assert "CURLOPT_SSL_SESSIONID_CACHE" in ai_cpp
     assert "enable_thinking" in ai_cpp
     assert "Ollama (Local)" in ai_cpp
-    assert "deepseek-chat" in ai_cpp
-    assert "deepseek-v4-pro" not in cfg
+    assert "deepseek-flash" in ai_cpp
+    assert "deepseek-v4-pro" in ai_cpp
+    assert "gemini-4-neon" in ai_cpp
+    assert "gemini-4-hydrogen" in ai_cpp
+    assert "gpt-transcribe" in ai_cpp
+    assert "gpt-5.5" in ai_cpp
+    assert "grok-4.7" in ai_cpp
+    assert "qwen3.8-max" in ai_cpp
+    assert "gemini-2.5-flash" not in cfg
+    assert "deepseek-chat" not in cfg
 
     assert "ShowAITranslateDialog" in tr_cpp
     assert "parse_translation_batch" in tr_cpp

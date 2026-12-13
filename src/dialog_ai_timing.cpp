@@ -517,7 +517,7 @@ class DialogAITiming final : public wxDialog {
 	wxChoice *task_mode_choice;
 	wxChoice *preset_choice;
 	wxTextCtrl *base_url_ctrl;
-	wxTextCtrl *model_ctrl;
+	wxComboBox *model_ctrl;
 	wxTextCtrl *api_key_ctrl;
 	wxChoice *range_choice;
 	wxTextCtrl *range_start_ctrl;
@@ -680,12 +680,47 @@ class DialogAITiming final : public wxDialog {
 		AppendLog(fmt_tl("Committed %d timed subtitle lines to project (press Ctrl+Z to undo).", static_cast<int>(lines.size())));
 	}
 
+	void PopulateModelSuggestionsForPreset(int idx, std::string const& select_model) {
+		wxArrayString items;
+		auto add_unique = [&](char const* m) {
+			wxString ws = to_wx(m);
+			if (items.Index(ws) == wxNOT_FOUND) items.Add(ws);
+		};
+		auto const& presets = agi::ai::GetAudioTimingPresets();
+		if (idx >= 0 && static_cast<size_t>(idx) < presets.size())
+			add_unique(presets[idx].model);
+		if (idx == 0) {
+			for (char const* m : { "gemini-4-neon", "gemini-4-hydrogen", "gemini-4-carbon", "gemini-4-argon", "gemini-3.8-flash", "gemini-3.5-flash-lite" })
+				add_unique(m);
+		}
+		else if (idx == 1) {
+			for (char const* m : { "google/gemini-4-neon", "google/gemini-4-hydrogen", "google/gemini-4-carbon", "google/gemini-4-argon", "google/gemini-3.8-flash", "openai/gpt-audio", "qwen/qwen3.8-omni-flash" })
+				add_unique(m);
+		}
+		else if (idx == 2) {
+			for (char const* m : { "gpt-transcribe", "whisper-1" })
+				add_unique(m);
+		}
+		else if (idx == 3) {
+			for (char const* m : { "whisper-large-v3-turbo", "whisper-large-v3" })
+				add_unique(m);
+		}
+		else if (idx == 4) {
+			for (char const* m : { "qwen3-omni-flash", "qwen3.8-omni-flash", "qwen3-asr-flash" })
+				add_unique(m);
+		}
+		model_ctrl->Clear();
+		for (auto const& it : items)
+			model_ctrl->Append(it);
+		model_ctrl->SetValue(to_wx(select_model));
+	}
+
 	void OnPresetChanged(wxCommandEvent&) {
 		auto const& presets = agi::ai::GetAudioTimingPresets();
 		int idx = preset_choice->GetSelection();
 		if (idx >= 0 && static_cast<size_t>(idx) < presets.size()) {
 			base_url_ctrl->SetValue(to_wx(presets[idx].base_url));
-			model_ctrl->SetValue(to_wx(presets[idx].model));
+			PopulateModelSuggestionsForPreset(idx, presets[idx].model);
 		}
 	}
 
@@ -1066,12 +1101,13 @@ public:
 		preset_choice->SetSelection(saved_preset);
 
 		std::string saved_url = OPT_GET("Tool/AI Timing/Base URL")->GetString();
-		std::string saved_model = OPT_GET("Tool/AI Timing/Model")->GetString();
+		std::string saved_model = agi::ai::SanitizeModelId(OPT_GET("Tool/AI Timing/Model")->GetString());
 		if (saved_url.empty()) saved_url = presets[saved_preset].base_url;
 		if (saved_model.empty()) saved_model = presets[saved_preset].model;
 
 		base_url_ctrl = new wxTextCtrl(this, -1, to_wx(saved_url));
-		model_ctrl = new wxTextCtrl(this, -1, to_wx(saved_model));
+		model_ctrl = new wxComboBox(this, -1, to_wx(saved_model), wxDefaultPosition, wxDefaultSize, {}, wxCB_DROPDOWN);
+		PopulateModelSuggestionsForPreset(saved_preset, saved_model);
 		api_key_ctrl = new wxTextCtrl(this, -1, "", wxDefaultPosition, wxDefaultSize, wxTE_PASSWORD);
 		api_key_ctrl->SetHint(_("Leave empty to reuse AI Settings / environment key, or for local 127.0.0.1 servers"));
 

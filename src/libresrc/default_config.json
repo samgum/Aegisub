@@ -565,7 +565,7 @@
 			"Enabled" : false,
 			"Provider" : 0,
 			"Base URL" : "https://api.deepseek.com",
-			"Model" : "deepseek-chat",
+			"Model" : "deepseek-flash",
 			"Target Language" : "",
 			"Temperature" : 1.0,
 			"Max Tokens" : 1200,
@@ -583,8 +583,8 @@
 		},
 		"AI Timing" : {
 			"Preset" : 0,
-			"Base URL" : "https://api.openai.com/v1",
-			"Model" : "whisper-1",
+			"Base URL" : "https://generativelanguage.googleapis.com/v1beta",
+			"Model" : "gemini-4-neon",
 			"Chunk Seconds" : 300,
 			"Silence Window Seconds" : 20
 		},

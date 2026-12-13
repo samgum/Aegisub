@@ -60,15 +60,16 @@ struct ProviderPreset {
 };
 
 ProviderPreset const provider_presets[] = {
-	{ "DeepSeek", "https://api.deepseek.com", "deepseek-chat" },
-	{ "OpenRouter", "https://openrouter.ai/api/v1", "deepseek/deepseek-chat-v3.1" },
-	{ "Gemini OpenAI-compatible", "https://generativelanguage.googleapis.com/v1beta/openai", "gemini-2.5-flash" },
-	{ "Alibaba Cloud Bailian", "https://dashscope.aliyuncs.com/compatible-mode/v1", "qwen3.5-plus" },
-	{ "OpenAI", "https://api.openai.com/v1", "gpt-5.2" },
-	{ "xAI Grok", "https://api.x.ai/v1", "grok-4-1-fast-non-reasoning" },
-	{ "Ollama (Local)", "http://127.0.0.1:11434/v1", "qwen2.5:14b" },
+	{ "DeepSeek (V4.1 Flash)", "https://api.deepseek.com", "deepseek-flash" },
+	{ "DeepSeek (V4 Pro)", "https://api.deepseek.com", "deepseek-v4-pro" },
+	{ "Google Gemini (OpenAI-compatible)", "https://generativelanguage.googleapis.com/v1beta/openai", "gemini-4-hydrogen" },
+	{ "OpenRouter", "https://openrouter.ai/api/v1", "google/gemini-4-hydrogen" },
+	{ "Alibaba Cloud Bailian (Qwen 3.8)", "https://dashscope.aliyuncs.com/compatible-mode/v1", "qwen3.8-max" },
+	{ "OpenAI", "https://api.openai.com/v1", "gpt-5.5" },
+	{ "xAI Grok", "https://api.x.ai/v1", "grok-4.7" },
+	{ "Ollama (Local)", "http://127.0.0.1:11434/v1", "qwen3:14b" },
 	{ "LM Studio (Local)", "http://127.0.0.1:1234/v1", "local-model" },
-	{ "OpenAI-compatible custom", "https://api.openai.com/v1", "gpt-5.2" }
+	{ "OpenAI-compatible custom", "https://api.openai.com/v1", "gpt-5.5" }
 };
 
 std::string json_escape_ai(std::string const& text) {
@@ -426,8 +427,17 @@ public:
 			OPT_SET("Tool/AI Analysis/Model")->SetString(saved_model);
 		if (!saved_model.empty()) model_choices.push_back(to_wx(saved_model));
 		for (auto const& preset : provider_presets) {
-			if (saved_model != preset.model)
-				model_choices.push_back(preset.model);
+			if (model_choices.Index(to_wx(preset.model)) == wxNOT_FOUND)
+				model_choices.push_back(to_wx(preset.model));
+		}
+		for (char const* extra_m : {
+			"gemini-4-neon", "gemini-4-carbon", "gemini-4-argon", "gemini-3.8-flash", "gemini-3.5-flash-lite",
+			"google/gemini-4-neon", "google/gemini-4-carbon", "google/gemini-4-argon", "google/gemini-3.8-flash",
+			"deepseek/deepseek-v4-pro", "deepseek/deepseek-flash",
+			"qwen3.8-flash", "gpt-5.5-pro", "gpt-6-luna"
+		}) {
+			if (model_choices.Index(to_wx(extra_m)) == wxNOT_FOUND)
+				model_choices.push_back(to_wx(extra_m));
 		}
 		model = new wxComboBox(this, -1, to_wx(saved_model), wxDefaultPosition, wxDefaultSize, model_choices, wxCB_DROPDOWN);
 		fetch_models_btn = new wxButton(this, -1, _("Fetch Models"));
