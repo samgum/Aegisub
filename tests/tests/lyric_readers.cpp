@@ -186,5 +186,34 @@ TEST_F(LyricReaders, TtmlAppleMusicMetadataAgentsAndTranslations) {
 	EXPECT_EQ(int(it->Start), 1000);
 	EXPECT_EQ(int(it->End), 3000);
 }
+TEST_F(LyricReaders, LrcBomAndUppercaseOffset) {
+	Read("\xEF\xBB\xBF[OFFSET:+1000]\n[00:10.00]Hello\n");
+	ASSERT_EQ(std::distance(file.Events.begin(), file.Events.end()), 1);
+	EXPECT_EQ(int(file.Events.front().Start), 9000);
+	EXPECT_EQ(Text(0), "Hello");
+}
+TEST_F(LyricReaders, TtmlSpanDurationAndMetadataSkip) {
+	Read(
+		R"(<tt xmlns="http://www.w3.org/ns/ttml"><body><metadata><p>Ignored</p></metadata>)"
+		R"(<div><p begin="1s" end="4s"><span begin="1s" dur="500ms">Hel</span><span begin="1.5s" dur="1s">lo</span></p></div></body></tt>)",
+		true);
+	ASSERT_EQ(std::distance(file.Events.begin(), file.Events.end()), 1);
+	EXPECT_EQ(Text(0), "{\\kf50}Hel{\\kf100}lo");
+}
+TEST_F(LyricReaders, TtmlCanReadXmlOnlyWhenRootIsTt) {
+	auto ttml_xml = dir / "sample.xml";
+	{
+		std::ofstream out(ttml_xml, std::ios::binary);
+		out << "<?xml version=\"1.0\"?>\n<!-- note --><tt:tt xmlns:tt=\"http://www.w3.org/ns/ttml\"/>";
+	}
+	auto other_xml = dir / "other.xml";
+	{
+		std::ofstream out(other_xml, std::ios::binary);
+		out << "<?xml version=\"1.0\"?><svg xmlns=\"http://www.w3.org/2000/svg\"/>";
+	}
+	TTMLSubtitleFormat fmt;
+	EXPECT_TRUE(fmt.CanReadFile(ttml_xml, "UTF-8"));
+	EXPECT_FALSE(fmt.CanReadFile(other_xml, "UTF-8"));
+}
 
 }

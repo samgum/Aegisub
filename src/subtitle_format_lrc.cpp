@@ -158,8 +158,14 @@ void LrcSubtitleFormat::ReadFile(AssFile *target, agi::fs::path const& filename,
 	std::vector<int64_t> clear_markers;
 	std::vector<std::string> untimed_lines;
 
+	bool first_line = true;
 	while (file.HasMoreLines()) {
 		std::string line = file.ReadLineFromFile();
+		if (first_line) {
+			first_line = false;
+			if (line.starts_with("\xEF\xBB\xBF"))
+				line.erase(0, 3);
+		}
 		boost::trim(line);
 		if (line.empty()) continue;
 		if (line[0] != '[') {
@@ -186,7 +192,7 @@ void LrcSubtitleFormat::ReadFile(AssFile *target, agi::fs::path const& filename,
 			if (TryParseTag(body, ms)) {
 				timestamps.push_back(ms);
 			}
-			else if (body.starts_with("offset:")) {
+			else if (ToLowerAscii(body).starts_with("offset:")) {
 				int64_t off = 0;
 				auto val = std::string_view(body).substr(7);
 				// string_view has no erase(); strip spaces by moving the ends.

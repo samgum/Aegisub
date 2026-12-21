@@ -31,6 +31,7 @@
 
 #include <libaegisub/ass/karaoke.h>
 #include <libaegisub/ass/time.h>
+#include <libaegisub/io.h>
 
 #include <wx/xml/xml.h>
 
@@ -129,6 +130,51 @@ int64_t ParseTTMLTime(std::string_view value) {
 			|| minutes >= 60) return -1;
 	}
 	return Milliseconds(static_cast<double>(hours) * 3600 + static_cast<double>(minutes) * 60 + seconds, 1000);
+}
+
+bool LooksLikeTTML(std::string_view prefix) {
+	if (prefix.starts_with("\xEF\xBB\xBF"))
+		prefix.remove_prefix(3);
+
+	size_t pos = 0;
+	while (pos < prefix.size()) {
+		while (pos < prefix.size() && std::isspace(static_cast<unsigned char>(prefix[pos])))
+			++pos;
+		if (pos >= prefix.size() || prefix[pos] != '<')
+			return false;
+
+		if (prefix.substr(pos).starts_with("<?")) {
+			auto end = prefix.find("?>", pos + 2);
+			if (end == prefix.npos) return false;
+			pos = end + 2;
+			continue;
+		}
+		if (prefix.substr(pos).starts_with("<!--")) {
+			auto end = prefix.find("-->", pos + 4);
+			if (end == prefix.npos) return false;
+			pos = end + 3;
+			continue;
+		}
+		if (prefix.substr(pos).starts_with("<!")) {
+			auto end = prefix.find('>', pos + 2);
+			if (end == prefix.npos) return false;
+			pos = end + 1;
+			continue;
+		}
+
+		size_t name_start = pos + 1;
+		size_t name_end = name_start;
+		while (name_end < prefix.size() &&
+			!std::isspace(static_cast<unsigned char>(prefix[name_end])) &&
+			prefix[name_end] != '>' && prefix[name_end] != '/') {
+			++name_end;
+		}
+		auto tag = prefix.substr(name_start, name_end - name_start);
+		auto colon = tag.find(':');
+		auto local = colon == tag.npos ? tag : tag.substr(colon + 1);
+		return local == "tt";
+	}
+	return false;
 }
 
 // Local name of an XML node with any namespace prefix stripped.
@@ -406,7 +452,7 @@ struct ParagraphBuilder {
 						break;
 					}
 					if (IsElement(node, "span")) {
-						std::string begin_attr, end_attr;
+						std::string begin_attr, end_attr, dur_attr;
 						bool role_bg = false;
 						for (auto attr = node->GetAttributes(); attr; attr = attr->GetNext()) {
 							std::string name = attr->GetName().ToStdString(wxConvUTF8);
@@ -414,6 +460,7 @@ struct ParagraphBuilder {
 							if (pos != std::string::npos) name = name.substr(pos + 1);
 							if (name == "begin") begin_attr = attr->GetValue().ToStdString(wxConvUTF8);
 							else if (name == "end") end_attr = attr->GetValue().ToStdString(wxConvUTF8);
+							else if (name == "dur") dur_attr = attr->GetValue().ToStdString(wxConvUTF8);
 							else if (name == "role") {
 								// Apple Music marks background vocals with
 								// ttm:role="x-bg"; they sing alongside the lead.
@@ -431,6 +478,11 @@ struct ParagraphBuilder {
 						std::string span_text = CollectVisibleText(node);
 						int64_t span_begin = ParseTTMLTime(begin_attr);
 						int64_t span_end = end_attr.empty() ? -1 : ParseTTMLTime(end_attr);
+						if (span_end < 0 && !dur_attr.empty() && span_begin >= 0) {
+							int64_t span_dur = ParseTTMLTime(dur_attr);
+							if (span_dur >= 0 && span_dur <= std::numeric_limits<int>::max() - span_begin)
+								span_end = span_begin + span_dur;
+						}
 						if (span_begin >= 0 && !span_text.empty() && !HasTimedChildSpan(node)) {
 							has_karaoke = true;
 							std::string& prefix = voice_bg ? pending_bg_prefix : pending_lead_prefix;
@@ -496,6 +548,24 @@ std::vector<std::string> TTMLSubtitleFormat::GetReadWildcards() const {
 
 std::vector<std::string> TTMLSubtitleFormat::GetWriteWildcards() const {
 	return {"ttml", "dfxp"};
+}
+
+bool TTMLSubtitleFormat::CanReadFile(agi::fs::path const& filename, const char *) const {
+	if (agi::fs::HasExtension(filename, "ttml") || agi::fs::HasExtension(filename, "dfxp"))
+		return true;
+	if (!agi::fs::HasExtension(filename, "xml"))
+		return false;
+
+	try {
+		auto stream = agi::io::Open(filename);
+		std::string buf(4096, '\0');
+		stream->read(buf.data(), static_cast<std::streamsize>(buf.size()));
+		buf.resize(static_cast<size_t>(stream->gcount()));
+		return LooksLikeTTML(buf);
+	}
+	catch (...) {
+		return false;
+	}
 }
 
 void TTMLSubtitleFormat::ReadFile(AssFile *target, agi::fs::path const& filename, agi::vfr::Framerate const&, const char *) const {
@@ -576,7 +646,7 @@ void TTMLSubtitleFormat::ReadFile(AssFile *target, agi::fs::path const& filename
 			stack.pop_back();
 			wxXmlNode *cur = item.node;
 			if (cur->GetType() != wxXML_ELEMENT_NODE) continue;
-			if (IsElement(cur, "head")) continue;
+			if (IsElement(cur, "head") || IsElement(cur, "metadata")) continue;
 
 			std::string cur_part = item.song_part;
 			if (IsElement(cur, "div")) {
