@@ -7905,3 +7905,18 @@ msgstr "共同編集ルームへの接続が切れ、自動再接続に失敗し
 
 msgid "\n\nYour local subtitles are intact. You can re-host or re-join at any time."
 msgstr "\n\nローカルの字幕データはそのまま保持されています。いつでも再作成・再参加できます。"
+
+#: default_menu_platform.json:0
+msgctxt "Menu bar"
+msgid "&Tools"
+msgstr "ツール(&O)"
+
+#: default_menu_platform.json:0
+msgctxt "Menu bar"
+msgid "&Collaboration"
+msgstr "共同編集(&C)"
+
+#: default_menu_platform.json:0
+msgctxt "Menu bar"
+msgid "Window"
+msgstr "ウィンドウ"

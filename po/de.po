@@ -8122,3 +8122,18 @@ msgstr "Verbindung zum Raum verloren und automatische Wiederverbindung fehlgesch
 
 msgid "\n\nYour local subtitles are intact. You can re-host or re-join at any time."
 msgstr "\n\nIhre lokalen Untertitel sind unversehrt. Sie können jederzeit neu starten oder beitreten."
+
+#: default_menu_platform.json:0
+msgctxt "Menu bar"
+msgid "&Tools"
+msgstr "&Werkzeuge"
+
+#: default_menu_platform.json:0
+msgctxt "Menu bar"
+msgid "&Collaboration"
+msgstr "&Zusammenarbeit"
+
+#: default_menu_platform.json:0
+msgctxt "Menu bar"
+msgid "Window"
+msgstr "Fenster"

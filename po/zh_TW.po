@@ -8768,3 +8768,17 @@ msgstr "與協作房間的連線中斷，且多次自動重連失敗。\n\n原�
 msgid "\n\nYour local subtitles are intact. You can re-host or re-join at any time."
 msgstr "\n\n你本機的字幕內容完好無損，可以隨時重新發起或重新加入房間。"
 
+#: default_menu_platform.json:0
+msgctxt "Menu bar"
+msgid "&Tools"
+msgstr "工具(&O)"
+
+#: default_menu_platform.json:0
+msgctxt "Menu bar"
+msgid "&Collaboration"
+msgstr "協作(&C)"
+
+#: default_menu_platform.json:0
+msgctxt "Menu bar"
+msgid "Window"
+msgstr "視窗"

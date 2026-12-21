@@ -113,6 +113,17 @@ def test_zh_cn_completeness():
         assert src_specs == tr_specs, f"Format specifier mismatch for {s!r}: {src_specs} vs {tr_specs} in {tr!r}"
 
 
+    # Verify Menu bar context entries introduced by upstream v3.5.1
+    for menu_label in ("&Tools", "&Collaboration", "Window"):
+        assert ("Menu bar", menu_label) in entries and entries[("Menu bar", menu_label)].strip(), (
+            f"Missing msgctxt 'Menu bar' zh_CN translation for {menu_label!r}"
+        )
+
+    # Verify bundled MoonScript preserves legacy literal fallback for non-expression #{...} patterns (e.g. a-mo.TrimHandler)
+    moon_src = (ROOT / "automation" / "include" / "moonscript.lua").read_text(encoding="utf-8")
+    assert "(inner - interp) ^ 1" in moon_src, "moonscript.lua must keep legacy (inner - interp) fallback for Aegisub-Motion/TrimHandler"
+
+
 def main():
     test_hidpi_fromdip_usage()
     test_zh_cn_completeness()

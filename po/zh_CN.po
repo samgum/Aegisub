@@ -9653,3 +9653,18 @@ msgstr "多人并发编辑的不同字段已自动无损合并。"
 
 msgid "Edit conflict detected (reverted to host latest): "
 msgstr "检测到同字段编辑冲突（已同步为房主最新版）："
+
+#: default_menu_platform.json:0
+msgctxt "Menu bar"
+msgid "&Tools"
+msgstr "工具(&O)"
+
+#: default_menu_platform.json:0
+msgctxt "Menu bar"
+msgid "&Collaboration"
+msgstr "协作(&C)"
+
+#: default_menu_platform.json:0
+msgctxt "Menu bar"
+msgid "Window"
+msgstr "窗口"

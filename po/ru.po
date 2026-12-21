@@ -8450,3 +8450,18 @@ msgstr "Соединение с комнатой потеряно, автома�
 
 msgid "\n\nYour local subtitles are intact. You can re-host or re-join at any time."
 msgstr "\n\nВаши локальные субтитры сохранены. Вы можете заново создать или войти в комнату в любое время."
+
+#: default_menu_platform.json:0
+msgctxt "Menu bar"
+msgid "&Tools"
+msgstr "&Инструменты"
+
+#: default_menu_platform.json:0
+msgctxt "Menu bar"
+msgid "&Collaboration"
+msgstr "&Совместная работа"
+
+#: default_menu_platform.json:0
+msgctxt "Menu bar"
+msgid "Window"
+msgstr "Окно"

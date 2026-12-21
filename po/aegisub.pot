@@ -7588,3 +7588,18 @@ msgstr ""
 #: ../src/project.cpp:0
 msgid "Do not load"
 msgstr ""
+
+#: default_menu_platform.json:0
+msgctxt "Menu bar"
+msgid "&Tools"
+msgstr ""
+
+#: default_menu_platform.json:0
+msgctxt "Menu bar"
+msgid "&Collaboration"
+msgstr ""
+
+#: default_menu_platform.json:0
+msgctxt "Menu bar"
+msgid "Window"
+msgstr ""
