@@ -45,7 +45,13 @@ if ! find "${PKG_DIR}/Contents" -type f -print > "${SIGN_FILE_LIST}"; then
   exit 1
 fi
 
+MAIN_EXECUTABLE="${PKG_DIR}/Contents/MacOS/aegisub"
 while IFS= read -r fname; do
+  # Sign nested Mach-O helpers/libraries first; the main bundle executable is
+  # signed last when signing the enclosing .app bundle below.
+  if test "${fname}" = "${MAIN_EXECUTABLE}"; then
+    continue
+  fi
   case "$(file -b "${fname}")" in
     Mach-O*) sign_file "${fname}" ;;
   esac

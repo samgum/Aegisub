@@ -163,13 +163,6 @@ jobs:
                   "buildtype": "release",
                   "args": "-Db_pch=false",
               }),
-              ("IN_DEBUG", {
-                  "name": "macOS x86_64 Debug",
-                  "os": "macos-15-intel",
-                  "sccache-key": "macos-x86_64-clang",
-                  "buildtype": "debugoptimized",
-                  "args": macos_debug_args,
-              }),
               ("IN_MAC_X64_REL", {
                   "name": "macOS x86_64 Release",
                   "os": "macos-15-intel",

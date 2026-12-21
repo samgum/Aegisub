@@ -91,7 +91,7 @@ public:
 
 		auto *pbox = new wxStaticBoxSizer(wxVERTICAL, this, _("Fine-Grained Permissions"));
 		for (auto const& pd : kPermDefs) {
-			auto *cb = new wxCheckBox(this, wxID_ANY, _(pd.label));
+			auto *cb = new wxCheckBox(this, wxID_ANY, wxGetTranslation(to_wx(pd.label)));
 			cb->SetValue((initial_mask & pd.bit) != 0);
 			pbox->Add(cb, 0, wxALL, 3);
 			perm_cbs_.push_back(cb);
@@ -176,7 +176,7 @@ public:
 
 		auto *pbox = new wxStaticBoxSizer(wxVERTICAL, this, _("Bound Permissions"));
 		for (auto const& pd : kPermDefs) {
-			auto *cb = new wxCheckBox(this, wxID_ANY, _(pd.label));
+			auto *cb = new wxCheckBox(this, wxID_ANY, wxGetTranslation(to_wx(pd.label)));
 			pbox->Add(cb, 0, wxALL, 2);
 			perm_cbs_.push_back(cb);
 		}
