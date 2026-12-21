@@ -7478,15 +7478,6 @@ msgid "fix common errors (remove empty)"
 msgstr "Gyakori hibák javítása (üresek törlése)"
 
 
-#: ../src/auto4_base.cpp:0
-msgid "Load associated automation scripts?"
-msgstr "Load associated automation scripts?"
-
-#: ../src/auto4_base.cpp:0
-msgid "Trust the authors && load scripts"
-msgstr "Trust the authors && load scripts"
-
-
 #: ../src/preferences.cpp:0
 msgid "Current frame range"
 msgstr "Current frame range"
@@ -7494,3 +7485,4 @@ msgstr "Current frame range"
 #: ../src/preferences.cpp:0
 msgid "Previous frame range"
 msgstr "Previous frame range"
+
