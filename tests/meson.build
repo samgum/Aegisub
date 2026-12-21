@@ -100,6 +100,19 @@ lyric_runner = executable('lyric-reader-tests',
     link_with: libaegisub,
 )
 test('lyric readers', lyric_runner)
+
+# Exercise real collaboration 3-way merge, conflict detection, lock mutex, AssFile diff/apply, and host failover state machine.
+collab_sync_runner = executable('collab-sync-tests',
+    'support/main.cpp', 'support/collab_sync_stubs.cpp',
+    'tests/collab_sync_behavior.cpp',
+    '../src/collab_state.cpp', '../src/collab_engine.cpp',
+    include_directories: [tests_inc, libaegisub_inc],
+    dependencies: [tests_deps, deps],
+    cpp_args: tests_args + conf_defines,
+    link_with: libaegisub,
+)
+test('collab sync behavior', collab_sync_runner)
+
 test('luajit-52', executable('luajit-52', 'tests/luajit_52.c', dependencies: luajit))
 
 python = import('python').find_installation()

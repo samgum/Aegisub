@@ -9315,3 +9315,10 @@ msgstr "仅使用当前选中的字幕行（局部对轴）"
 
 msgid "Replaced %d line(s) in range [%s - %s] with %d new timed line(s) (outside lines untouched, Ctrl+Z to undo)."
 msgstr "已替换 %d 行旧字幕（区间 [%s - %s]），写入 %d 行新时间轴（区间外字幕完好保留，按 Ctrl+Z 可撤销）。"
+
+
+msgid "Concurrent edit auto-merged across different fields."
+msgstr "多人并发编辑的不同字段已自动无损合并。"
+
+msgid "Edit conflict detected (reverted to host latest): "
+msgstr "检测到同字段编辑冲突（已同步为房主最新版）："

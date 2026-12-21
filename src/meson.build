@@ -38,6 +38,7 @@ aegisub_src = files(
     'base_grid.cpp',
     'charset_detect.cpp',
     'collab_controller.cpp',
+    'collab_engine.cpp',
     'collab_state.cpp',
     'colorspace.cpp',
     'colour_button.cpp',

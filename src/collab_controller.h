@@ -1,5 +1,6 @@
 #pragma once
 
+#include "collab_engine.h"
 #include "collab_state.h"
 #include "collab_undo.h"
 
@@ -126,6 +127,7 @@ public:
 	ConnectionState State() const { return state_; }
 	uint32_t SelfPeerId() const { return self_peer_id_; }
 	uint32_t HostPeerId() const { return host_peer_id_; }
+	uint64_t HostEpoch() const { return failover_.Epoch(); }
 	uint64_t Revision() const { return rev_; }
 	std::string const& RoomCode() const { return room_code_; }
 	std::string const& ProjectName() const { return project_name_; }
@@ -206,11 +208,6 @@ private:
 	struct PendingLanAuth {
 		bool authenticated = false;
 	};
-	struct CommittedBatch {
-		uint64_t rev = 0;
-		uint32_t author_id = 0;
-		std::vector<SyncOp> ops;
-	};
 
 	agi::Context *context_;
 	std::shared_ptr<std::atomic<bool>> alive_ = std::make_shared<std::atomic<bool>>(true);
@@ -238,6 +235,7 @@ private:
 	int reconnect_attempts_ = 0;
 	wxTimer reconnect_timer_;
 	wxTimer presence_timer_;
+	wxTimer failover_timer_;
 	bool presence_dirty_ = false;
 	uint64_t last_sent_presence_uid_ = 0;
 	int last_sent_presence_video_ms_ = -2;
@@ -263,7 +261,8 @@ private:
 	RoomPolicy policy_;
 	SyncShadowState shadow_;
 	CollabUndoStack local_undo_;
-	std::deque<CommittedBatch> rev_history_;
+	HostFailoverMachine failover_;
+	std::deque<RevisionRecord> rev_history_;
 	std::unordered_map<uint32_t, CollabMember> members_;
 	std::unordered_map<uint64_t, uint32_t> line_locks_; // line_uid -> owner peer_id
 	std::vector<ChatMessage> chat_history_;
@@ -297,6 +296,8 @@ private:
 	void AttemptReconnect();
 	void SchedulePresenceBroadcast();
 	void FlushPresenceBroadcast();
+	void OnFailoverTick(bool relay_timeout = false);
+	std::vector<PeerIdentity> SnapshotPeerIdentities() const;
 	void SendControlJson(uint32_t target_peer, json::Object const& obj);
 	void SendAppMessage(uint32_t target_peer, json::Object const& obj, bool broadcast = false, bool exclude_self = true);
 	void SendFullSnapshotTo(uint32_t target_peer);

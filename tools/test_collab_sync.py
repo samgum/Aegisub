@@ -25,6 +25,13 @@ def main() -> int:
     assert_contains("meson.build", "COLLAB_DEFAULT_RELAY_URL")
     assert_contains("libaegisub/meson.build", "collab/crypto.cpp")
     assert_contains("src/meson.build", "collab_controller.cpp")
+    assert_contains("src/meson.build", "collab_engine.cpp")
+    assert_contains("tests/meson.build", "collab-sync-tests")
+    assert_contains("tests/tests/collab_sync_behavior.cpp", "disjoint_field_concurrent_edit_auto_merges_losslessly")
+    assert_contains("tests/tests/collab_sync_behavior.cpp", "same_field_concurrent_edit_detects_conflict_without_silent_overwrite")
+    assert_contains("tests/tests/collab_sync_behavior.cpp", "host_epoch_fencing_blocks_split_brain_old_host")
+    assert_contains("src/collab_controller.cpp", "ResolveProposalWith3WayMerge")
+    assert_contains("src/collab_controller.cpp", "AcceptAuthorityMessage")
     assert_contains("src/ass_dialogue.h", "uint64_t SyncUid = 0;")
     assert_contains("src/command/command.cpp", "init_collab();")
 

@@ -97,12 +97,14 @@ CollabController::CollabController(agi::Context *context)
 	commit_conn_ = context_->ass->AddCommitListener(&CollabController::OnLocalAssCommit, this);
 	reconnect_timer_.Bind(wxEVT_TIMER, [this](wxTimerEvent &) { AttemptReconnect(); });
 	presence_timer_.Bind(wxEVT_TIMER, [this](wxTimerEvent &) { FlushPresenceBroadcast(); });
+	failover_timer_.Bind(wxEVT_TIMER, [this](wxTimerEvent &) { OnFailoverTick(false); });
 }
 
 CollabController::~CollabController() {
 	alive_->store(false);
 	reconnect_timer_.Stop();
 	presence_timer_.Stop();
+	failover_timer_.Stop();
 	intentional_leave_ = true;
 	Leave();
 }
@@ -232,6 +234,7 @@ bool CollabController::StartLanHost(std::string const& project_name, uint16_t po
 	has_room_key_ = true;
 	self_peer_id_ = 1;
 	host_peer_id_ = 1;
+	failover_.Reset(1, 1);
 	rev_ = 1;
 	document_synced_ = true;
 	local_undo_.Clear();
@@ -476,6 +479,8 @@ void CollabController::Leave(std::string const& reason) {
 	issued_invites_.clear();
 	shared_images_.clear();
 	voice_speakers_.clear();
+	failover_timer_.Stop();
+	failover_.Reset(0, 1);
 	unread_messages_ = 0;
 	last_sent_presence_uid_ = 0;
 	last_sent_presence_video_ms_ = -2;
@@ -780,6 +785,12 @@ void CollabController::HandleControlJson(uint32_t from_peer, json::Object const&
 			host_secret_ = hs;
 		self_peer_id_ = static_cast<uint32_t>(jint(msg, "peer_id", 1));
 		host_peer_id_ = self_peer_id_;
+		uint64_t msg_epoch = static_cast<uint64_t>(jint(msg, "host_epoch", 0));
+		if (was_reattach)
+			failover_.OnHostReconnected(host_peer_id_, msg_epoch);
+		else
+			failover_.Reset(host_peer_id_, msg_epoch ? msg_epoch : 1);
+		failover_timer_.Stop();
 		state_ = ConnectionState::Connected;
 		reconnect_attempts_ = 0;
 
@@ -804,8 +815,14 @@ void CollabController::HandleControlJson(uint32_t from_peer, json::Object const&
 
 	if (t == "host_reconnected" && !IsHost()) {
 		uint32_t new_host = static_cast<uint32_t>(jint(msg, "host_peer_id", host_peer_id_));
-		if (new_host != 0) host_peer_id_ = new_host;
-		PushSystemChat("Host reconnected to room.");
+		uint64_t msg_epoch = static_cast<uint64_t>(jint(msg, "host_epoch", 0));
+		if (!failover_.OnHostReconnected(new_host, msg_epoch)) {
+			// Ignore stale-epoch reconnect from an old partitioned host
+			return;
+		}
+		failover_timer_.Stop();
+		host_peer_id_ = failover_.HostPeerId();
+		PushSystemChat("Host reconnected to room (epoch #" + std::to_string(failover_.Epoch()) + ").");
 		NotifyStatusBar(_("Collaboration host reconnected."));
 		// Re-announce hello so host syncs any missed changes cleanly
 		json::Object hello;
@@ -854,6 +871,9 @@ void CollabController::HandleControlJson(uint32_t from_peer, json::Object const&
 		room_code_ = jstr(msg, "room_code");
 		self_peer_id_ = static_cast<uint32_t>(jint(msg, "peer_id"));
 		host_peer_id_ = static_cast<uint32_t>(jint(msg, "host_peer_id", 1));
+		uint64_t joined_epoch = static_cast<uint64_t>(jint(msg, "host_epoch", 1));
+		failover_.Reset(host_peer_id_, joined_epoch ? joined_epoch : 1);
+		failover_timer_.Stop();
 		peer_reconnect_token_ = jstr(msg, "reconnect_token");
 		state_ = ConnectionState::Connected;
 
@@ -941,49 +961,75 @@ void CollabController::HandleControlJson(uint32_t from_peer, json::Object const&
 	}
 
 	if (t == "host_disconnected") {
-		PushSystemChat("Host temporarily disconnected (grace window " + std::to_string(jint(msg, "grace_sec", 30)) + "s)...");
+		int grace_sec = static_cast<int>(jint(msg, "grace_sec", 30));
+		int64_t now_ms = std::chrono::duration_cast<std::chrono::milliseconds>(
+			std::chrono::steady_clock::now().time_since_epoch()).count();
+		failover_.OnHostDisconnected(now_ms, grace_sec);
+		if (!IsHost())
+			failover_timer_.Start(1000);
+		PushSystemChat("Host temporarily disconnected (grace window " + std::to_string(grace_sec) + "s)...");
 		StateChanged();
 		return;
 	}
 
 	if (t == "host_timeout" && !IsHost()) {
-		// Deterministic failover: Co-Host > lowest peer_id claims host
-		uint32_t best_pid = self_peer_id_;
-		bool self_is_cohost = (SelfRole() == Role::CoHost);
-		for (auto const& kv : members_) {
-			if (kv.second.is_host) continue;
-			bool other_cohost = (kv.second.role == Role::CoHost);
-			if (other_cohost && !self_is_cohost) { best_pid = kv.first; break; }
-			if (other_cohost == self_is_cohost && kv.first < best_pid) best_pid = kv.first;
-		}
-		if (best_pid == self_peer_id_) {
-			json::Object claim;
-			claim["t"] = "claim_host";
-			SendControlJson(0, claim);
-		}
+		OnFailoverTick(true);
 		return;
 	}
 
 	if (t == "host_changed") {
 		uint32_t new_host = static_cast<uint32_t>(jint(msg, "host_peer_id"));
-		host_peer_id_ = new_host;
+		uint64_t msg_epoch = static_cast<uint64_t>(jint(msg, "host_epoch", 0));
+		uint32_t prev_host = host_peer_id_;
+		if (!failover_.OnHostChanged(new_host, msg_epoch)) {
+			// Stale epoch host_changed ignored to prevent split-brain
+			return;
+		}
+		failover_timer_.Stop();
+		host_peer_id_ = failover_.HostPeerId();
+
+		// Release any line locks previously held by the departed host
+		if (prev_host != 0 && prev_host != new_host) {
+			for (auto it = line_locks_.begin(); it != line_locks_.end(); ) {
+				if (it->second == prev_host) it = line_locks_.erase(it);
+				else ++it;
+			}
+		}
+
 		for (auto &kv : members_) {
 			kv.second.is_host = (kv.first == new_host);
 			if (kv.first == new_host) {
 				kv.second.role = Role::Host;
 				kv.second.perm_mask = PERM_ALL;
+			} else if (kv.first == prev_host && kv.second.role == Role::Host) {
+				kv.second.role = Role::CoHost;
+				kv.second.perm_mask = DefaultPermMaskForRole(Role::CoHost);
 			}
 		}
 		if (new_host == self_peer_id_) {
 			mode_ = SessionMode::RelayHost;
 			host_secret_ = jstr(msg, "host_secret");
+			rev_history_.clear();
 			shadow_ = CaptureShadow(*context_->ass);
-			PushSystemChat("You are now the room Host.");
+			++rev_;
+			PushSystemChat("You are now the room Host (epoch #" + std::to_string(failover_.Epoch()) + ").");
 			BroadcastRoomState();
+			BroadcastFullSnapshot("Host failover completed (epoch #" + std::to_string(failover_.Epoch()) + ")");
 		} else {
-			PushSystemChat("Host transferred to Peer #" + std::to_string(new_host));
+			if (IsHost()) {
+				// Demote former partitioned host cleanly to peer to eliminate split-brain
+				mode_ = SessionMode::RelayPeer;
+				host_secret_.clear();
+				PushSystemChat("Host authority moved to Peer #" + std::to_string(new_host)
+					+ " (epoch #" + std::to_string(failover_.Epoch()) + "); demoted to Co-Host.");
+				RequestResyncFromHost();
+			} else {
+				PushSystemChat("Host transferred to Peer #" + std::to_string(new_host)
+					+ " (epoch #" + std::to_string(failover_.Epoch()) + ").");
+			}
 		}
 		StateChanged();
+		PresenceChanged();
 		return;
 	}
 
@@ -1173,11 +1219,19 @@ void CollabController::HandleEncryptedAppMessage(uint32_t from_peer, json::Objec
 	}
 
 	if (t == "snapshot_full" && !IsHost()) {
+		uint64_t msg_epoch = static_cast<uint64_t>(jint(msg, "host_epoch", 0));
+		if (!failover_.AcceptAuthorityMessage(msg_epoch, from_peer))
+			return;
+		if (msg_epoch > failover_.Epoch())
+			failover_.OnHostChanged(from_peer ? from_peer : host_peer_id_, msg_epoch);
 		ApplyIncomingSnapshot(msg);
 		return;
 	}
 
 	if (t == "room_state" && !IsHost()) {
+		uint64_t msg_epoch = static_cast<uint64_t>(jint(msg, "host_epoch", 0));
+		if (!failover_.AcceptAuthorityMessage(msg_epoch, from_peer))
+			return;
 		policy_.global_frozen = jbool(msg, "frozen");
 		policy_.link_enabled = jbool(msg, "link_enabled", true);
 		policy_.approval_required = jbool(msg, "approval_required");
@@ -1229,40 +1283,69 @@ void CollabController::HandleEncryptedAppMessage(uint32_t from_peer, json::Objec
 		auto ops = DeserializeOps(static_cast<json::Array const&>(ops_it->second));
 		if (ops.empty()) return;
 
-		std::string reject_reason;
-		if (!ValidateOpsForPeer(mit->second, ops, reject_reason)) {
-			// Reject and send back authoritative lines so peer reverts cleanly
+		uint64_t base_rev = static_cast<uint64_t>(jint(msg, "base_rev", 0));
+		PeerIdentity proposer;
+		proposer.peer_id = mit->second.peer_id;
+		proposer.role = mit->second.role;
+		proposer.perm_mask = mit->second.perm_mask;
+		proposer.is_host = mit->second.is_host;
+		proposer.pending_approval = mit->second.pending_approval;
+
+		MergeResolution res = ResolveProposalWith3WayMerge(
+			shadow_, rev_, rev_history_, proposer, policy_, line_locks_, base_rev, ops);
+
+		if (!res.accepted) {
+			// Reject with structured conflict details & send back authoritative snapshot so peer converges cleanly
 			json::Object rej;
 			rej["t"] = "op_reject";
+			rej["host_epoch"] = int64_t(failover_.Epoch());
 			rej["client_op_id"] = jstr(msg, "client_op_id");
-			rej["reason"] = reject_reason;
+			rej["reason"] = res.reason;
+			rej["is_conflict"] = (res.conflict_kind != ConflictKind::PermissionOrLockDenied);
+			if (!res.conflicts.empty()) {
+				auto const& fc = res.conflicts.front();
+				rej["conflict_uid"] = std::to_string(fc.uid);
+				rej["conflict_fields"] = DescribeFieldMask(fc.conflicting_fields);
+				rej["remote_preview"] = fc.remote_preview;
+				rej["local_preview"] = fc.local_preview;
+			}
 			SendAppMessage(from_peer, rej, false, false);
 			SendFullSnapshotTo(from_peer);
+			if (res.conflict_kind != ConflictKind::PermissionOrLockDenied) {
+				PushSystemChat("Blocked conflicting edit from " + mit->second.nickname + ": " + res.reason);
+			}
 			return;
 		}
 
-		// Authoritatively apply on Host
+		// Authoritatively apply resolved (possibly 3-way merged) ops on Host
 		SyncShadowState before = shadow_;
-		ApplyRemoteOpsToContext(ops);
+		if (!res.resolved_ops.empty())
+			ApplyRemoteOpsToContext(res.resolved_ops);
 		++rev_;
-		RecordEditHistory(rev_, from_peer, before, ops);
-		rev_history_.push_back({rev_, from_peer, ops});
+		RecordEditHistory(rev_, from_peer, before, res.resolved_ops);
+		rev_history_.push_back({rev_, from_peer, res.resolved_ops});
 		if (rev_history_.size() > 500) rev_history_.pop_front();
 
 		json::Object commit;
 		commit["t"] = "op_commit";
+		commit["host_epoch"] = int64_t(failover_.Epoch());
 		commit["rev"] = int64_t(rev_);
 		commit["author_id"] = int64_t(from_peer);
 		commit["client_op_id"] = jstr(msg, "client_op_id");
-		commit["ops"] = SerializeOps(ops);
+		commit["auto_merged"] = res.auto_merged;
+		commit["ops"] = SerializeOps(res.resolved_ops);
 		commit["hash"] = ComputeDocumentHash(shadow_);
 		SendAppMessage(0, commit, true, false);
 		return;
 	}
 
 	if (t == "op_commit" && !IsHost()) {
+		uint64_t msg_epoch = static_cast<uint64_t>(jint(msg, "host_epoch", 0));
+		if (!failover_.AcceptAuthorityMessage(msg_epoch, from_peer))
+			return;
 		uint64_t incoming_rev = static_cast<uint64_t>(jint(msg, "rev"));
 		uint32_t author = static_cast<uint32_t>(jint(msg, "author_id"));
+		bool auto_merged = jbool(msg, "auto_merged", false);
 		bool rev_gap = (rev_ > 0 && incoming_rev > rev_ + 1);
 		rev_ = incoming_rev;
 		if (author != self_peer_id_) {
@@ -1272,6 +1355,8 @@ void CollabController::HandleEncryptedAppMessage(uint32_t from_peer, json::Objec
 				ApplyRemoteOpsToContext(ops);
 				RecordEditHistory(incoming_rev, author, before, ops);
 			}
+		} else if (auto_merged) {
+			NotifyStatusBar(_("Concurrent edit auto-merged across different fields."));
 		}
 		std::string expected_hash = jstr(msg, "hash");
 		if (rev_gap || (!expected_hash.empty() && ComputeDocumentHash(shadow_) != expected_hash)) {
@@ -1281,9 +1366,18 @@ void CollabController::HandleEncryptedAppMessage(uint32_t from_peer, json::Objec
 	}
 
 	if (t == "op_reject" && !IsHost()) {
+		uint64_t msg_epoch = static_cast<uint64_t>(jint(msg, "host_epoch", 0));
+		if (!failover_.AcceptAuthorityMessage(msg_epoch, from_peer))
+			return;
 		std::string reason = jstr(msg, "reason");
-		NotifyStatusBar(_("Edit rejected by host: ") + to_wx(reason));
-		PushSystemChat("Edit rejected: " + reason);
+		bool is_conflict = jbool(msg, "is_conflict", false);
+		if (is_conflict) {
+			NotifyStatusBar(_("Edit conflict detected (reverted to host latest): ") + to_wx(reason));
+			PushSystemChat("Conflict rejected (your text preserved in log): " + reason);
+		} else {
+			NotifyStatusBar(_("Edit rejected by host: ") + to_wx(reason));
+			PushSystemChat("Edit rejected: " + reason);
+		}
 		return;
 	}
 
@@ -1430,63 +1524,47 @@ void CollabController::HandleEncryptedAppMessage(uint32_t from_peer, json::Objec
 }
 
 bool CollabController::ValidateOpsForPeer(CollabMember const& member, std::vector<SyncOp> const& ops, std::string &reason_out) const {
-	size_t line_count = ops.size();
-	for (auto const& op : ops) {
-		OpPermissionKind pk = OpPermissionKind::EditMeta;
-		switch (op.kind) {
-		case SyncOpKind::LineInsert:
-		case SyncOpKind::LineDelete:
-			pk = OpPermissionKind::AddDelLines;
-			break;
-		case SyncOpKind::LineOrder:
-			pk = OpPermissionKind::ReorderLines;
-			break;
-		case SyncOpKind::StylesReplace:
-			pk = OpPermissionKind::EditStyles;
-			break;
-		case SyncOpKind::InfoReplace:
-			pk = OpPermissionKind::EditScriptInfo;
-			break;
-		case SyncOpKind::ExtradataReplace:
-			pk = OpPermissionKind::EditMeta;
-			break;
-		case SyncOpKind::LinePatch: {
-			if (op.field_mask & FIELD_TEXT) {
-				auto r = CheckOpAllowed(member.role, member.perm_mask, OpPermissionKind::EditText, line_count, policy_);
-				if (!r.allowed) { reason_out = r.reason; return false; }
-			}
-			if (op.field_mask & (FIELD_START | FIELD_END)) {
-				auto r = CheckOpAllowed(member.role, member.perm_mask, OpPermissionKind::EditTime, line_count, policy_);
-				if (!r.allowed) { reason_out = r.reason; return false; }
-			}
-			if (op.field_mask & (FIELD_COMMENT | FIELD_LAYER | FIELD_MARGIN | FIELD_STYLE | FIELD_ACTOR | FIELD_EFFECT | FIELD_EXTRADATA)) {
-				auto r = CheckOpAllowed(member.role, member.perm_mask, OpPermissionKind::EditMeta, line_count, policy_);
-				if (!r.allowed) { reason_out = r.reason; return false; }
-			}
-			if (auto lit = line_locks_.find(op.uid); lit != line_locks_.end()) {
-				if (!CanModifyLockedLine(member.peer_id, member.role, member.perm_mask, lit->second)) {
-					reason_out = "Line is locked by another collaborator";
-					return false;
-				}
-			}
-			continue;
-		}
-		}
-		auto r = CheckOpAllowed(member.role, member.perm_mask, pk, line_count, policy_);
-		if (!r.allowed) {
-			reason_out = r.reason;
-			return false;
-		}
-		if (op.kind == SyncOpKind::LineDelete) {
-			if (auto lit = line_locks_.find(op.uid); lit != line_locks_.end()) {
-				if (!CanModifyLockedLine(member.peer_id, member.role, member.perm_mask, lit->second)) {
-					reason_out = "Cannot delete a line locked by another collaborator";
-					return false;
-				}
-			}
-		}
+	PeerIdentity pi;
+	pi.peer_id = member.peer_id;
+	pi.role = member.role;
+	pi.perm_mask = member.perm_mask;
+	pi.is_host = member.is_host;
+	pi.pending_approval = member.pending_approval;
+	return ValidateOpsAgainstPolicyAndLocks(pi, policy_, line_locks_, ops, reason_out);
+}
+
+std::vector<PeerIdentity> CollabController::SnapshotPeerIdentities() const {
+	std::vector<PeerIdentity> out;
+	out.reserve(members_.size());
+	for (auto const& kv : members_) {
+		out.push_back({
+			kv.second.peer_id,
+			kv.second.role,
+			kv.second.perm_mask,
+			kv.second.is_host,
+			kv.second.pending_approval
+		});
 	}
-	return true;
+	return out;
+}
+
+void CollabController::OnFailoverTick(bool relay_timeout) {
+	if (!IsActive() || IsHost()) {
+		failover_timer_.Stop();
+		return;
+	}
+	int64_t now_ms = std::chrono::duration_cast<std::chrono::milliseconds>(
+		std::chrono::steady_clock::now().time_since_epoch()).count();
+	auto act = failover_.Tick(now_ms, self_peer_id_, SnapshotPeerIdentities(), relay_timeout);
+	if (act.should_claim_host) {
+		json::Object claim;
+		claim["t"] = "claim_host";
+		claim["expected_epoch"] = int64_t(act.expected_epoch);
+		claim["proposed_epoch"] = int64_t(act.proposed_epoch);
+		SendControlJson(0, claim);
+		PushSystemChat("Claiming host authority (rank #" + std::to_string(act.candidate_rank)
+			+ ", epoch #" + std::to_string(act.proposed_epoch) + ")...");
+	}
 }
 
 void CollabController::ApplyRemoteOpsToContext(std::vector<SyncOp> const& ops) {
@@ -1740,6 +1818,7 @@ void CollabController::SubmitLocalOps(wxString const& desc, std::vector<SyncOp> 
 
 		json::Object commit;
 		commit["t"] = "op_commit";
+		commit["host_epoch"] = int64_t(failover_.Epoch());
 		commit["rev"] = int64_t(rev_);
 		commit["author_id"] = int64_t(self_peer_id_);
 		commit["ops"] = SerializeOps(forward_ops);
@@ -1748,6 +1827,7 @@ void CollabController::SubmitLocalOps(wxString const& desc, std::vector<SyncOp> 
 	} else {
 		json::Object prop;
 		prop["t"] = "op_propose";
+		prop["host_epoch"] = int64_t(failover_.Epoch());
 		prop["base_rev"] = int64_t(rev_);
 		prop["client_op_id"] = std::to_string(++client_op_seq_);
 		prop["ops"] = SerializeOps(forward_ops);
@@ -1830,6 +1910,7 @@ void CollabController::SendAppMessage(uint32_t target_peer, json::Object const& 
 void CollabController::SendFullSnapshotTo(uint32_t target_peer) {
 	json::Object msg;
 	msg["t"] = "snapshot_full";
+	msg["host_epoch"] = int64_t(failover_.Epoch());
 	msg["rev"] = int64_t(rev_);
 	msg["project_name"] = project_name_;
 	msg["doc"] = SerializeShadow(shadow_);
@@ -1840,6 +1921,7 @@ void CollabController::BroadcastFullSnapshot(std::string const& note) {
 	if (!IsHost()) return;
 	json::Object msg;
 	msg["t"] = "snapshot_full";
+	msg["host_epoch"] = int64_t(failover_.Epoch());
 	msg["rev"] = int64_t(rev_);
 	msg["project_name"] = project_name_;
 	if (!note.empty()) msg["note"] = note;
@@ -1905,6 +1987,7 @@ void CollabController::BroadcastRoomState() {
 	if (!IsHost()) return;
 	json::Object msg;
 	msg["t"] = "room_state";
+	msg["host_epoch"] = int64_t(failover_.Epoch());
 	msg["frozen"] = policy_.global_frozen;
 	msg["link_enabled"] = policy_.link_enabled;
 	msg["approval_required"] = policy_.approval_required;
@@ -2032,6 +2115,8 @@ void CollabController::TransferHost(uint32_t target_peer_id) {
 	json::Object msg;
 	msg["t"] = "transfer_host";
 	msg["target_peer_id"] = int64_t(target_peer_id);
+	msg["expected_epoch"] = int64_t(failover_.Epoch());
+	msg["proposed_epoch"] = int64_t(failover_.Epoch() + 1);
 	SendControlJson(0, msg);
 }
 
