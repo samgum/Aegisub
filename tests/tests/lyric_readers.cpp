@@ -40,6 +40,11 @@ protected:
 		if (ttml) TTMLSubtitleFormat().ReadFile(&file, agi::fs::path(path.string()), agi::vfr::Framerate(), "utf-8");
 		else LrcSubtitleFormat().ReadFile(&file, agi::fs::path(path.string()), agi::vfr::Framerate(), "utf-8");
 	}
+	agi::fs::path WriteTemp(std::string const& name, std::string const& content) {
+		auto path = directory / name;
+		std::ofstream(path, std::ios::binary) << content;
+		return agi::fs::path(path.string());
+	}
 	std::string Text(size_t index = 0) {
 		return std::next(file.Events.begin(), index)->Text.get();
 	}
@@ -201,16 +206,8 @@ TEST_F(LyricReaders, TtmlSpanDurationAndMetadataSkip) {
 	EXPECT_EQ(Text(0), "{\\kf50}Hel{\\kf100}lo");
 }
 TEST_F(LyricReaders, TtmlCanReadXmlOnlyWhenRootIsTt) {
-	auto ttml_xml = dir / "sample.xml";
-	{
-		std::ofstream out(ttml_xml, std::ios::binary);
-		out << "<?xml version=\"1.0\"?>\n<!-- note --><tt:tt xmlns:tt=\"http://www.w3.org/ns/ttml\"/>";
-	}
-	auto other_xml = dir / "other.xml";
-	{
-		std::ofstream out(other_xml, std::ios::binary);
-		out << "<?xml version=\"1.0\"?><svg xmlns=\"http://www.w3.org/2000/svg\"/>";
-	}
+	auto ttml_xml = WriteTemp("sample.xml", "<?xml version=\"1.0\"?>\n<!-- note --><tt:tt xmlns:tt=\"http://www.w3.org/ns/ttml\"/>");
+	auto other_xml = WriteTemp("other.xml", "<?xml version=\"1.0\"?><svg xmlns=\"http://www.w3.org/2000/svg\"/>");
 	TTMLSubtitleFormat fmt;
 	EXPECT_TRUE(fmt.CanReadFile(ttml_xml, "UTF-8"));
 	EXPECT_FALSE(fmt.CanReadFile(other_xml, "UTF-8"));
