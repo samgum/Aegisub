@@ -20,11 +20,23 @@
 #include "video_frame.h"
 
 
+#include <cstdint>
 #include <iterator>
+#include <limits>
 #include <list>
 #include <unordered_map>
 
 namespace {
+size_t compute_max_cache_size(int64_t size_mb) {
+	if (size_mb <= 0)
+		return 0;
+	constexpr size_t kBytesPerMiB = size_t{1} << 20;
+	auto mb = static_cast<size_t>(size_mb);
+	if (mb > std::numeric_limits<size_t>::max() / kBytesPerMiB)
+		return std::numeric_limits<size_t>::max();
+	return mb * kBytesPerMiB;
+}
+
 /// A video frame and its frame number
 struct CachedFrame {
 	VideoFrame frame;
@@ -45,9 +57,9 @@ class VideoProviderCache final : public VideoProvider {
 
 	/// @brief Maximum size of the cache in bytes
 	///
-	/// Note that this is a soft limit. The cache stops allocating new frames
-	/// once it has exceeded the limit, but it never tries to shrink
-	const size_t max_cache_size = OPT_GET("Provider/Video/Cache/Size")->GetInt() << 20; // convert MB to bytes
+	/// Zero disables caching. A single frame larger than max_cache_size is
+	/// still cached alone so repeated reads of the current frame hit cache.
+	const size_t max_cache_size = compute_max_cache_size(OPT_GET("Provider/Video/Cache/Size")->GetInt());
 
 	/// Cache of video frames with the most recently used ones at the front
 	Cache cache;
@@ -97,14 +109,22 @@ void VideoProviderCache::GetFrame(int n, VideoFrame &out) {
 	if (max_cache_size == 0)
 		return;
 
-	// Keep the exact byte budget when possible. A single oversized frame is
-	// still cached (the documented soft-limit behavior), but never alongside
-	// stale entries. This also makes duplicate frame numbers impossible.
+	// Keep the exact byte budget when possible while reusing the last evicted
+	// node's VideoFrame buffer in place (avoiding multi-megabyte reallocations
+	// in steady-state playback). A single oversized frame is still cached alone.
 	auto frame_size = out.data.size();
 	while (!cache.empty() && (total_size > max_cache_size || frame_size > max_cache_size - total_size)) {
 		auto victim = std::prev(cache.end());
 		total_size -= victim->frame.data.size();
 		index.erase(victim->frame_number);
+		if (victim == cache.begin() || (total_size <= max_cache_size && frame_size <= max_cache_size - total_size)) {
+			cache.splice(cache.begin(), cache, victim);
+			victim->frame_number = n;
+			victim->frame = out;
+			index.emplace(n, victim);
+			total_size += frame_size;
+			return;
+		}
 		cache.erase(victim);
 	}
 
