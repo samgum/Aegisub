@@ -235,11 +235,10 @@ DialogShiftTimes::DialogShiftTimes(agi::Context *context)
 }
 
 DialogShiftTimes::~DialogShiftTimes() {
-	long shift;
-	shift_frames->GetValue().ToLong(&shift);
-
 	OPT_SET("Tool/Shift Times/Time")->SetInt(shift_time->GetTime());
-	OPT_SET("Tool/Shift Times/Frames")->SetInt(shift);
+	long shift = 0;
+	if (shift_frames->GetValue().ToLong(&shift))
+		OPT_SET("Tool/Shift Times/Frames")->SetInt(shift);
 	OPT_SET("Tool/Shift Times/ByTime")->SetBool(shift_by_time->GetValue());
 	OPT_SET("Tool/Shift Times/Type")->SetInt(time_fields->GetSelection());
 	OPT_SET("Tool/Shift Times/Affect")->SetInt(selection_mode->GetSelection());
@@ -374,7 +373,7 @@ void DialogShiftTimes::Process(wxCommandEvent &) {
 
 	auto const& sel = context->selectionController->GetSelectedSet();
 
-	long shift = 0;  // initialize: ToLong leaves the value unchanged on failure
+	long shift = 0;
 	if (by_time) {
 		shift = shift_time->GetTime();
 		if (shift == 0) {
@@ -382,9 +381,9 @@ void DialogShiftTimes::Process(wxCommandEvent &) {
 			return;
 		}
 	}
-	else {
-		if (!shift_frames->GetValue().ToLong(&shift))
-			shift = 0;  // parse failure (empty/non-numeric) -> no shift
+	else if (!shift_frames->GetValue().ToLong(&shift)) {
+		Close();
+		return;
 	}
 
 	if (reverse)

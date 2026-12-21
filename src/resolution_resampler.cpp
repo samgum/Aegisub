@@ -281,10 +281,5 @@ void ResampleResolution(AssFile *ass, ResampleSettings settings) {
 		ass->SetScriptInfo("LayoutResY", std::to_string(new_lry));
 	}
 
-	if (lrx != 0 && lry != 0) {
-		ass->SetScriptInfo("LayoutResX", std::to_string(new_lrx));
-		ass->SetScriptInfo("LayoutResY", std::to_string(new_lry));
-	}
-
 	ass->Commit(_("resolution resampling"), AssFile::COMMIT_SCRIPTINFO | AssFile::COMMIT_DIAG_FULL);
 }
