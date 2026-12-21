@@ -36,7 +36,7 @@ void AudioProvider::GetAudioWithVolume(void *buf, int64_t start, int64_t count, 
 		throw agi::InternalError("GetAudioWithVolume called on unconverted audio stream");
 
 	auto buffer = static_cast<int16_t *>(buf);
-	for (size_t i = 0; i < (size_t)count; ++i)
+	for (int64_t i = 0; i < count * channels; ++i)
 		buffer[i] = util::mid(-0x8000, static_cast<int>(buffer[i] * volume + 0.5), 0x7FFF);
 }
 
@@ -56,8 +56,8 @@ void AudioProvider::GetAudio(void *buf, int64_t start, int64_t count) const {
 		start = 0;
 	}
 
-	if (start + count > num_samples) {
-		int64_t zero_count = std::min(count, start + count - num_samples);
+	if (start + count > num_sample_frames) {
+		int64_t zero_count = std::min(count, start + count - num_sample_frames);
 		count -= zero_count;
 		ZeroFill(static_cast<char *>(buf) + count * bytes_per_sample * channels, zero_count);
 	}
@@ -111,7 +111,7 @@ public:
 }
 
 void SaveAudioClip(AudioProvider const& provider, fs::path const& path, int start_time, int end_time) {
-	const auto max_samples = provider.GetNumSamples();
+	const auto max_samples = provider.GetNumSampleFrames();
 	const auto start_sample = std::min(max_samples, ((int64_t)start_time * provider.GetSampleRate() + 999) / 1000);
 	const auto end_sample = util::mid(start_sample, ((int64_t)end_time * provider.GetSampleRate() + 999) / 1000, max_samples);
 

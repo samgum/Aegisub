@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Aegisub 3.2\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2025-02-02 21:53+0100\n"
+"POT-Creation-Date: 2026-07-25 16:15+0200\n"
 "PO-Revision-Date: 2025-11-18 21:22+0800\n"
 "Last-Translator: Howardisme <howard940114@gmail.com>\n"
 "Language-Team: None <None@None>\n"
@@ -16,6 +16,14 @@ msgstr ""
 "Plural-Forms: nplurals=1; plural=0;\n"
 "X-Generator: Poedit 3.8\n"
 "X-Poedit-SourceCharset: UTF-8\n"
+
+#: ../src/command/app.cpp:156
+msgid "Language"
+msgstr "語言"
+
+#: ../src/aegisublocale.cpp:113
+msgid "Please choose a language:"
+msgstr ""
 
 #: ../src/ass_style.cpp:196
 msgid "Auto-detect base direction (libass only)"
@@ -109,18 +117,6 @@ msgstr "垂直縮放"
 msgid "Audio Volume"
 msgstr "音量"
 
-#: ../src/audio_box.cpp:91
-msgid "Playback speed"
-msgstr "播放速度"
-
-#: ../src/command/audio.cpp:470
-msgid "Increase playback speed"
-msgstr "提高播放速度"
-
-#: ../src/command/audio.cpp:483
-msgid "Decrease playback speed"
-msgstr "降低播放速度"
-
 #: ../src/audio_display.cpp:706
 #, c-format
 msgid "%d%%, %d pixel/second"
@@ -171,6 +167,82 @@ msgstr "計時"
 msgid "karaoke timing"
 msgstr "卡拉OK計時"
 
+#: ../src/auto4_base.cpp:346
+msgid ""
+"A script in the Automation autoload directory failed to load.\n"
+"Please review the errors, fix them and use the Rescan Autoload Dir button in "
+"Automation Manager to load the scripts again."
+msgstr ""
+
+#: ../src/auto4_base.cpp:349
+msgid ""
+"Multiple scripts in the Automation autoload directory failed to load.\n"
+"Please review the errors, fix them and use the Rescan Autoload Dir button in "
+"Automation Manager to load the scripts again."
+msgstr ""
+
+#: ../src/auto4_base.cpp:352
+msgid ""
+"A script in the Automation autoload directory loaded with warnings.\n"
+"Please review the warnings, fix them and use the Rescan Autoload Dir button "
+"in Automation Manager to load the scripts again."
+msgstr ""
+
+#: ../src/auto4_base.cpp:355
+msgid ""
+"Multiple scripts in the Automation autoload directory loaded with warnings.\n"
+"Please review the warnings, fix them and use the Rescan Autoload Dir button "
+"in Automation Manager to load the scripts again."
+msgstr ""
+
+#: ../src/auto4_base.cpp:394
+#, c-format
+msgid ""
+"Automation Script referenced with unknown location specifier character.\n"
+"Location specifier found: %c\n"
+"Filename specified: %s"
+msgstr ""
+
+#: ../src/auto4_base.cpp:412
+#, c-format
+msgid ""
+"The subtitle file you have opened contains local automation scripts. Do you "
+"want to load the associated automation scripts?\n"
+"\n"
+"List of scripts:\n"
+"\n"
+"%s\n"
+"\n"
+"You should only load associated automation scripts if you trust their "
+"authors! They are not required to view or edit the subtitle file."
+msgstr ""
+
+#: ../src/auto4_base.cpp:418
+#, c-format
+msgid "    %s (%s)"
+msgstr ""
+
+#: ../src/auto4_base.cpp:0
+msgid "Load associated automation scripts?"
+msgstr "載入關聯的自動化腳本？"
+
+#: ../src/auto4_base.cpp:422
+msgid "No"
+msgstr ""
+
+#: ../src/auto4_base.cpp:0
+msgid "Trust the authors && load scripts"
+msgstr "信任作者並載入腳本"
+
+#: ../src/auto4_base.cpp:437
+#, c-format
+msgid ""
+"Automation Script referenced could not be found.\n"
+"Filename specified: %s\n"
+"Searched relative to: %s\n"
+"Resolved filename: %s"
+msgstr ""
+
 #: ../src/auto4_base.cpp:454
 #, c-format
 msgid ""
@@ -179,6 +251,13 @@ msgid ""
 msgstr ""
 "一個自動化腳本載入失敗，檔案名稱： '%s'，錯誤報告：\n"
 " %s"
+
+#: ../src/auto4_base.cpp:501
+#, c-format
+msgid ""
+"Warning when loading Automation script '%s':\n"
+"%s"
+msgstr ""
 
 #: ../src/auto4_base.cpp:461
 #, c-format
@@ -200,6 +279,67 @@ msgstr "所有支援的格式"
 #: ../src/auto4_base.cpp:502
 msgid "File was not recognized as a script"
 msgstr "檔案未被識別為腳本"
+
+#: ../src/auto4_lua.cpp:180
+#, c-format
+msgid ""
+"Warning in Automation script '%s':\n"
+"%s"
+msgstr ""
+
+#: ../src/auto4_lua.cpp:464
+msgid "Could not initialize Lua state"
+msgstr ""
+
+#: ../src/auto4_lua.cpp:547
+#, c-format
+msgid ""
+"Error initialising Lua script \"%s\":\n"
+"\n"
+"%s"
+msgstr ""
+
+#: ../src/auto4_lua.cpp:557
+msgid ""
+"Attempted to load an Automation 3 script as an Automation 4 Lua script. "
+"Automation 3 is no longer supported."
+msgstr ""
+
+#: ../src/auto4_lua.cpp:831
+#, c-format
+msgid ""
+"Runtime error in Lua macro validation function:\n"
+"%s"
+msgstr ""
+
+#: ../src/auto4_lua.cpp:885
+#, c-format
+msgid "Active row %d is out of bounds (must be 1-%u)"
+msgstr ""
+
+#: ../src/auto4_lua.cpp:901
+#, c-format
+msgid "Selected row %d is out of bounds (must be 1-%u)"
+msgstr ""
+
+#: ../src/auto4_lua.cpp:907
+#, c-format
+msgid "Selected row %d is not a dialogue line"
+msgstr ""
+
+#: ../src/auto4_lua.cpp:973
+#, c-format
+msgid ""
+"Runtime error in Lua macro IsActive function:\n"
+"%s"
+msgstr ""
+
+#: ../src/auto4_lua.cpp:1079
+#, c-format
+msgid ""
+"Runtime error in Lua config dialog function:\n"
+"%s"
+msgstr ""
 
 #: ../src/charset_detect.cpp:50
 msgid ""
@@ -289,13 +429,19 @@ msgstr "退出程式"
 msgid "&Language..."
 msgstr "語言(&L)… (Language)"
 
-#: ../src/command/app.cpp:156
-msgid "Language"
-msgstr "語言"
-
 #: ../src/command/app.cpp:157
 msgid "Select Aegisub interface language"
 msgstr "選擇Aegisub介面語言"
+
+#: ../src/command/app.cpp:167
+msgid ""
+"Aegisub needs to be restarted so that the new language can be applied. "
+"Restart now?"
+msgstr ""
+
+#: ../src/command/app.cpp:167
+msgid "Restart Aegisub?"
+msgstr ""
 
 #: ../src/command/app.cpp:180
 msgid "&Log window"
@@ -423,6 +569,11 @@ msgstr "音訊格式"
 msgid "Video Formats"
 msgstr "視訊格式"
 
+#: ../src/command/audio.cpp:85
+msgctxt "dialog title"
+msgid "Open Audio File"
+msgstr ""
+
 #: ../src/command/audio.cpp:93 ../src/command/audio.cpp:94
 msgid "Open 2h30 Blank Audio"
 msgstr "打開150分鐘(2h30min)的空白音訊"
@@ -484,8 +635,8 @@ msgid "Save an audio clip of the selected line"
 msgstr "建立所選行的音訊剪輯"
 
 #: ../src/command/audio.cpp:177
-msgid "Save audio clip"
-msgstr "儲存音訊剪輯"
+msgid "Save Audio Clip"
+msgstr ""
 
 #: ../src/command/audio.cpp:192 ../src/command/audio.cpp:193
 msgid "Play current audio selection"
@@ -594,6 +745,24 @@ msgstr "轉至所選部分"
 #: ../src/command/audio.cpp:399
 msgid "Scroll the audio display to center on the current audio selection"
 msgstr "捲動音訊使所選部分顯示在中間"
+
+#: ../src/command/audio.cpp:408 ../src/command/audio.cpp:409
+msgid "Go to selection start"
+msgstr ""
+
+#: ../src/command/audio.cpp:410
+msgid ""
+"Scroll the audio display to center on the start of current audio selection"
+msgstr ""
+
+#: ../src/command/audio.cpp:419 ../src/command/audio.cpp:420
+msgid "Go to selection end"
+msgstr ""
+
+#: ../src/command/audio.cpp:421
+msgid ""
+"Scroll the audio display to center on the end of current audio selection"
+msgstr ""
 
 #: ../src/command/audio.cpp:408 ../src/command/audio.cpp:409
 msgid "Scroll left"
@@ -1463,8 +1632,8 @@ msgid "Open a keyframe list file"
 msgstr "打開一個關鍵影格列表檔"
 
 #: ../src/command/keyframe.cpp:72
-msgid "Open keyframes file"
-msgstr "打開一個關鍵影格列表檔"
+msgid "Open Keyframes File"
+msgstr ""
 
 #: ../src/command/keyframe.cpp:87
 msgid "Save Keyframes..."
@@ -1479,8 +1648,13 @@ msgid "Save the current list of keyframes to a file"
 msgstr "儲存目前的關鍵影格列表"
 
 #: ../src/command/keyframe.cpp:97
-msgid "Save keyframes file"
-msgstr "儲存關鍵影格…"
+msgid "Save Keyframes File"
+msgstr ""
+
+#: ../src/command/keyframe.cpp:97 ../src/command/timecode.cpp:73
+#: ../src/command/timecode.cpp:93
+msgid "Text Files"
+msgstr ""
 
 #: ../src/command/recent.cpp:43 ../src/command/recent.cpp:53
 msgid "Open recent audio"
@@ -1621,9 +1795,9 @@ msgid "Open a subtitles file"
 msgstr "打開字幕檔案"
 
 #: ../src/command/subtitle.cpp:274 ../src/command/subtitle.cpp:304
-#: ../src/dialog_style_manager.cpp:667
-msgid "Open subtitles file"
-msgstr "打開字幕檔案"
+#: ../src/dialog_style_manager.cpp:674
+msgid "Open Subtitles File"
+msgstr ""
 
 #: ../src/command/subtitle.cpp:282
 msgid "Open A&utosaved Subtitles..."
@@ -1682,8 +1856,20 @@ msgid "Open script properties window"
 msgstr "打開腳本屬性視窗"
 
 #: ../src/command/subtitle.cpp:347
-msgid "Save subtitles file"
-msgstr "儲存字幕檔"
+msgid "Save Subtitles File"
+msgstr ""
+
+#: ../src/dialog_fonts_collector.cpp:310 ../src/dialog_fonts_collector.cpp:315
+#: ../src/dialog_fonts_collector.cpp:320 ../src/dialog_kara_timing_copy.cpp:489
+#: ../src/dialog_kara_timing_copy.cpp:491
+#: ../src/dialog_kara_timing_copy.cpp:541 ../src/preferences.cpp:266
+msgid "Error"
+msgstr "錯誤"
+
+#: ../src/command/subtitle.cpp:360 ../src/dialog_export.cpp:211
+#: ../src/dialog_style_manager.cpp:698 ../src/project.cpp:142
+msgid "Unknown error"
+msgstr ""
 
 #: ../src/command/subtitle.cpp:367
 msgid "&Save Subtitles"
@@ -1941,6 +2127,11 @@ msgstr "打開時間碼檔…"
 msgid "Open a VFR timecodes v1 or v2 file"
 msgstr "打開一個可變影格時間碼(VFR timecode)v1或v2檔"
 
+#: ../src/command/timecode.cpp:74
+msgctxt "dialog title"
+msgid "Open Timecodes File"
+msgstr ""
+
 #: ../src/command/timecode.cpp:83
 msgid "Save Timecodes File..."
 msgstr "儲存時間碼檔…"
@@ -1952,6 +2143,15 @@ msgstr "儲存時間碼檔"
 #: ../src/command/timecode.cpp:85
 msgid "Save a VFR timecodes v2 file"
 msgstr "儲存一個可變影格時間碼(VFR timecode)v1或v2檔"
+
+#: ../src/command/timecode.cpp:94
+msgctxt "dialog title"
+msgid "Save Timecodes File"
+msgstr ""
+
+#: ../src/command/timecode.cpp:103
+msgid "Error saving timecodes"
+msgstr ""
 
 #: ../src/command/tool.cpp:56
 msgid "&Export Subtitles..."
@@ -2432,8 +2632,8 @@ msgid "Open a video file"
 msgstr "打開一個視訊檔案"
 
 #: ../src/command/video.cpp:593
-msgid "Open video file"
-msgstr "打開視訊檔案"
+msgid "Open Video File"
+msgstr ""
 
 #: ../src/command/video.cpp:602
 msgid "&Use Dummy Video..."
@@ -2460,12 +2660,16 @@ msgid "Play"
 msgstr "播放"
 
 #: ../src/command/video.cpp:635
-msgid "Play video starting on this position"
-msgstr "從該位置開始播放視訊"
+msgid "Play the video starting on this position"
+msgstr ""
 
 #: ../src/command/video.cpp:645 ../src/command/video.cpp:646
 msgid "Play line"
 msgstr "播放字幕行"
+
+#: ../src/command/video.cpp:647
+msgid "Play the video for the current line"
+msgstr ""
 
 #: ../src/command/video.cpp:656
 msgid "Show &Overscan Mask"
@@ -2480,6 +2684,18 @@ msgid ""
 "Show a mask over the video, indicating areas that might get cropped off by "
 "overscan on televisions"
 msgstr "在視訊上顯示一個遮罩，表示這些區域可能在一些電視上會因過掃描而被剪下"
+
+#: ../src/command/video.cpp:673
+msgid "Reset Video &Pan"
+msgstr ""
+
+#: ../src/command/video.cpp:674
+msgid "Reset Video Pan"
+msgstr ""
+
+#: ../src/command/video.cpp:675
+msgid "Reset the video's position in the video display"
+msgstr ""
 
 #: ../src/command/video.cpp:674
 msgid "&100%"
@@ -2607,56 +2823,56 @@ msgid "Line"
 msgstr "直線"
 
 #: ../src/command/vis_tool.cpp:141
-msgid "Appends a line"
-msgstr "新增一條直線"
+msgid "Append a line"
+msgstr ""
 
 #: ../src/command/vis_tool.cpp:146 ../src/command/vis_tool.cpp:147
 msgid "Bicubic"
 msgstr "兩次立方曲線"
 
 #: ../src/command/vis_tool.cpp:148
-msgid "Appends a bezier bicubic curve"
-msgstr "新增一條雙三次貝茲曲線"
+msgid "Append a bezier bicubic curve"
+msgstr ""
 
 #: ../src/command/vis_tool.cpp:153 ../src/command/vis_tool.cpp:154
 msgid "Convert"
 msgstr "轉換"
 
 #: ../src/command/vis_tool.cpp:155
-msgid "Converts a segment between line and bicubic"
-msgstr "將一條線段在直線和曲線之間轉換"
+msgid "Convert a segment between line and bicubic"
+msgstr ""
 
 #: ../src/command/vis_tool.cpp:160 ../src/command/vis_tool.cpp:161
 msgid "Insert"
 msgstr "插入"
 
 #: ../src/command/vis_tool.cpp:162
-msgid "Inserts a control point"
-msgstr "插入一個控制點"
+msgid "Insert a control point"
+msgstr ""
 
 #: ../src/command/vis_tool.cpp:167 ../src/command/vis_tool.cpp:168
 msgid "Remove"
 msgstr "移除"
 
 #: ../src/command/vis_tool.cpp:169
-msgid "Removes a control point"
-msgstr "移除一個控制點"
+msgid "Remove a control point"
+msgstr ""
 
 #: ../src/command/vis_tool.cpp:174 ../src/command/vis_tool.cpp:175
 msgid "Freehand"
 msgstr "手繪"
 
 #: ../src/command/vis_tool.cpp:176
-msgid "Draws a freehand shape"
-msgstr "畫一個手繪形狀"
+msgid "Draw a freehand shape"
+msgstr ""
 
 #: ../src/command/vis_tool.cpp:181 ../src/command/vis_tool.cpp:182
 msgid "Freehand smooth"
 msgstr "平滑手繪"
 
 #: ../src/command/vis_tool.cpp:183
-msgid "Draws a smoothed freehand shape"
-msgstr "畫一個平滑的手繪形狀"
+msgid "Draw a smoothed freehand shape"
+msgstr ""
 
 #: ../src/dialog_about.cpp:46
 msgid "Translated into LANGUAGE by PERSON\n"
@@ -2720,9 +2936,17 @@ msgstr "分類"
 msgid "Choose file to be attached"
 msgstr "選擇要附加的檔案"
 
+#: ../src/dialog_attachments.cpp:139 ../src/dialog_attachments.cpp:170
+msgid "Font Files"
+msgstr ""
+
 #: ../src/dialog_attachments.cpp:142
 msgid "attach font file"
 msgstr "附加字型檔案"
+
+#: ../src/dialog_attachments.cpp:149 ../src/dialog_attachments.cpp:170
+msgid "Graphic Files"
+msgstr ""
 
 #: ../src/dialog_attachments.cpp:152
 msgid "attach graphics file"
@@ -2780,6 +3004,11 @@ msgstr "描述"
 msgid "Add Automation script"
 msgstr "新增自動化腳本"
 
+#: ../src/dialog_automation.cpp:240
+#, c-format
+msgid "Script '%s' is already loaded"
+msgstr ""
+
 #: ../src/dialog_automation.cpp:277
 #, c-format
 msgid ""
@@ -2795,7 +3024,7 @@ msgstr ""
 msgid "Scripting engines installed:"
 msgstr "已安裝的腳本引擎："
 
-#: ../src/dialog_automation.cpp:289
+#: ../src/dialog_automation.cpp:291
 #, c-format
 msgid ""
 "\n"
@@ -2806,19 +3035,7 @@ msgid ""
 "Version: %s\n"
 "Full path: %s\n"
 "State: %s\n"
-"\n"
-"Features provided by script:"
 msgstr ""
-"\n"
-"腳本資訊：\n"
-"名稱： %s\n"
-"描述： %s\n"
-"作者： %s\n"
-"版本： %s\n"
-"完整路徑： %s\n"
-"狀態： %s\n"
-"\n"
-"腳本功能特性："
 
 #: ../src/dialog_automation.cpp:295
 msgid "Correctly loaded"
@@ -2827,6 +3044,19 @@ msgstr "載入成功"
 #: ../src/dialog_automation.cpp:295
 msgid "Failed to load"
 msgstr "載入失敗"
+
+#: ../src/dialog_automation.cpp:297
+msgid "Loaded with warnings"
+msgstr ""
+
+#: ../src/dialog_automation.cpp:300
+#, c-format
+msgid "Warning: %s\n"
+msgstr ""
+
+#: ../src/dialog_automation.cpp:303
+msgid "Features provided by script:\n"
+msgstr ""
 
 #: ../src/dialog_automation.cpp:298
 #, c-format
@@ -2949,9 +3179,61 @@ msgstr "濃度："
 msgid "Video: %s"
 msgstr "視訊： %s"
 
+#: ../src/dialog_dummy_video.cpp:71
+msgid "640×480 (SD fullscreen)"
+msgstr ""
+
+#: ../src/dialog_dummy_video.cpp:72
+msgid "704×480 (SD anamorphic)"
+msgstr ""
+
+#: ../src/dialog_dummy_video.cpp:73
+msgid "640×360 (SD widescreen)"
+msgstr ""
+
+#: ../src/dialog_dummy_video.cpp:74
+msgid "704×396 (SD widescreen)"
+msgstr ""
+
+#: ../src/dialog_dummy_video.cpp:75
+msgid "640×352 (SD widescreen MOD16)"
+msgstr ""
+
+#: ../src/dialog_dummy_video.cpp:76
+msgid "704×400 (SD widescreen MOD16)"
+msgstr ""
+
+#: ../src/dialog_dummy_video.cpp:77
+msgid "1024×576 (SuperPAL widescreen)"
+msgstr ""
+
+#: ../src/dialog_dummy_video.cpp:78
+msgid "1280×720 (HD 720p)"
+msgstr ""
+
+#: ../src/dialog_dummy_video.cpp:79
+msgid "1920×1080 (FHD 1080p)"
+msgstr ""
+
+#: ../src/dialog_dummy_video.cpp:80
+msgid "2560×1440 (QHD 1440p)"
+msgstr ""
+
+#: ../src/dialog_dummy_video.cpp:81
+msgid "3840×2160 (4K UHD 2160p)"
+msgstr ""
+
+#: ../src/dialog_dummy_video.cpp:82
+msgid "1080×1920 (FHD vertical)"
+msgstr ""
+
 #: ../src/dialog_dummy_video.cpp:103
 msgid "Dummy video options"
 msgstr "空白視訊選項"
+
+#: ../src/dialog_resample.cpp:167 ../src/dialog_resample.cpp:181
+msgid "×"
+msgstr "×"
 
 #: ../src/dialog_dummy_video.cpp:115
 msgid "Checkerboard &pattern"
@@ -2982,6 +3264,10 @@ msgstr "最終長度： %s"
 msgid "Export"
 msgstr "匯出"
 
+#: ../src/dialog_export.cpp:148
+msgid "Filters"
+msgstr "濾鏡"
+
 #: ../src/dialog_export.cpp:121
 msgid "Move &Up"
 msgstr "上移(&U)"
@@ -2998,17 +3284,18 @@ msgstr "不選(&N)"
 msgid "Text encoding:"
 msgstr "文字編碼："
 
-#: ../src/dialog_export.cpp:148
-msgid "Filters"
-msgstr "濾鏡"
-
 #: ../src/dialog_export.cpp:155
 msgid "Export..."
 msgstr "匯出…"
 
-#: ../src/dialog_export.cpp:187
-msgid "Export subtitles file"
-msgstr "匯出字幕檔案"
+#: ../src/dialog_export.cpp:190
+msgid "Export Subtitles File"
+msgstr ""
+
+#: ../src/dialog_export.cpp:205 ../src/dialog_export.cpp:208
+#: ../src/dialog_export.cpp:211
+msgid "Error exporting subtitles"
+msgstr ""
 
 #: ../src/dialog_export_ebu3264.cpp:83
 msgid "EBU STL export"
@@ -3023,6 +3310,18 @@ msgstr "時間碼偏移格式不正確。確保輸入為四組數位，每組兩
 #: ../src/dialog_export_ebu3264.cpp:99
 msgid "Export to EBU STL format"
 msgstr "匯出為EBU-STL(.stl)格式的字幕檔"
+
+#: ../src/dialog_export_ebu3264.cpp:152
+msgid "Text formatting"
+msgstr "文字格式"
+
+#: ../src/dialog_export_ebu3264.cpp:157
+msgid "Time codes"
+msgstr "時間碼"
+
+#: ../src/dialog_export_ebu3264.cpp:161
+msgid "Display standard"
+msgstr "顯示標準"
 
 #: ../src/dialog_export_ebu3264.cpp:102
 msgid "23.976 fps (non-standard, STL24.01)"
@@ -3123,18 +3422,6 @@ msgstr "最大行長度"
 #: ../src/dialog_export_ebu3264.cpp:149
 msgid "Time code offset:"
 msgstr "時間碼偏移："
-
-#: ../src/dialog_export_ebu3264.cpp:152
-msgid "Text formatting"
-msgstr "文字格式"
-
-#: ../src/dialog_export_ebu3264.cpp:157
-msgid "Time codes"
-msgstr "時間碼"
-
-#: ../src/dialog_export_ebu3264.cpp:161
-msgid "Display standard"
-msgstr "顯示標準"
 
 #: ../src/dialog_fonts_collector.cpp:101
 #, c-format
@@ -3241,13 +3528,6 @@ msgstr "記錄"
 msgid "&Start!"
 msgstr "開始！(&S)"
 
-#: ../src/dialog_fonts_collector.cpp:310 ../src/dialog_fonts_collector.cpp:315
-#: ../src/dialog_fonts_collector.cpp:320 ../src/dialog_kara_timing_copy.cpp:489
-#: ../src/dialog_kara_timing_copy.cpp:491
-#: ../src/dialog_kara_timing_copy.cpp:541 ../src/preferences.cpp:266
-msgid "Error"
-msgstr "錯誤"
-
 #: ../src/dialog_fonts_collector.cpp:310
 msgid "Invalid destination."
 msgstr "無效目標。"
@@ -3263,6 +3543,10 @@ msgstr "無效的 .zip 檔路徑。"
 #: ../src/dialog_fonts_collector.cpp:343
 msgid "Select archive file name"
 msgstr "選擇壓縮檔名"
+
+#: ../src/dialog_fonts_collector.cpp:348
+msgid "Zip Archives"
+msgstr ""
 
 #: ../src/dialog_fonts_collector.cpp:350
 msgid "Select folder to save fonts on"
@@ -3300,9 +3584,9 @@ msgstr "來源："
 msgid "Dest: "
 msgstr "目標："
 
-#: ../src/dialog_kara_timing_copy.cpp:385
-msgid "Kanji timing"
-msgstr "漢字計時器"
+#: ../src/dialog_kara_timing_copy.cpp:386
+msgid "Kanji timer"
+msgstr ""
 
 #: ../src/dialog_kara_timing_copy.cpp:390 ../src/dialog_paste_over.cpp:73
 #: ../src/grid_column.cpp:362 ../src/grid_column.cpp:363
@@ -3321,9 +3605,9 @@ msgstr "快速鍵"
 msgid "Commands"
 msgstr "指令"
 
-#: ../src/dialog_kara_timing_copy.cpp:402
-msgid "Attempt to &interpolate kanji."
-msgstr "嘗試插入漢字。(&I)"
+#: ../src/dialog_kara_timing_copy.cpp:408
+msgid "Attempt to &interpolate kanji"
+msgstr ""
 
 #: ../src/dialog_kara_timing_copy.cpp:409
 msgid ""
@@ -3491,14 +3775,18 @@ msgstr "編修者："
 msgid "Update details:"
 msgstr "更新摘要："
 
+#: ../src/dialog_properties.cpp:141
+msgid "Resolution"
+msgstr "解析度"
+
 #: ../src/dialog_properties.cpp:122 ../src/dialog_resample.cpp:141
 #: ../src/export_framerate.cpp:70
 msgid "From &video"
 msgstr "從視訊獲得(&V)"
 
-#: ../src/dialog_properties.cpp:141
-msgid "Resolution"
-msgstr "解析度"
+#: ../src/dialog_resample.cpp:172 ../src/dialog_resample.cpp:186
+msgid "YCbCr Matrix:"
+msgstr "YCbCr 標準："
 
 #: ../src/dialog_properties.cpp:149
 msgid "0: Smart wrapping, top line is wider"
@@ -3536,6 +3824,18 @@ msgstr ""
 msgid "property changes"
 msgstr "屬性更改"
 
+#: ../src/dialog_resample.cpp:175
+msgid "Source Resolution"
+msgstr "原解析度"
+
+#: ../src/dialog_resample.cpp:189
+msgid "Destination Resolution"
+msgstr "重設解析度"
+
+#: ../src/dialog_resample.cpp:162
+msgid "Margin offset"
+msgstr "邊距偏移"
+
 #: ../src/dialog_resample.cpp:119
 msgid "&Symmetrical"
 msgstr "對稱的(&S)"
@@ -3563,26 +3863,6 @@ msgstr "拉伸"
 #: ../src/dialog_resample.cpp:147
 msgid "Aspect Ratio Handling"
 msgstr "長寬比處理"
-
-#: ../src/dialog_resample.cpp:162
-msgid "Margin offset"
-msgstr "邊距偏移"
-
-#: ../src/dialog_resample.cpp:167 ../src/dialog_resample.cpp:181
-msgid "×"
-msgstr "×"
-
-#: ../src/dialog_resample.cpp:172 ../src/dialog_resample.cpp:186
-msgid "YCbCr Matrix:"
-msgstr "YCbCr 標準："
-
-#: ../src/dialog_resample.cpp:175
-msgid "Source Resolution"
-msgstr "原解析度"
-
-#: ../src/dialog_resample.cpp:189
-msgid "Destination Resolution"
-msgstr "重設解析度"
 
 #: ../src/dialog_search_replace.cpp:47
 msgid "Replace"
@@ -3766,10 +4046,11 @@ msgstr "所選"
 msgid "unsaved"
 msgstr "未儲存"
 
-#: ../src/dialog_shift_times.cpp:95
+#: ../src/dialog_video_details.cpp:62
 #, c-format
-msgid "%s frames"
-msgstr "影格 %s"
+msgid "1 frame"
+msgid_plural "%d frames (%s)"
+msgstr[0] "%d 影格(%s)"
 
 #: ../src/dialog_shift_times.cpp:97
 msgid "backward"
@@ -3803,6 +4084,14 @@ msgstr "從 %d 往後"
 #: ../src/dialog_shift_times.cpp:116
 msgid "sel "
 msgstr "所選"
+
+#: ../src/dialog_shift_times.cpp:203
+msgid "Shift by"
+msgstr "平移方式"
+
+#: ../src/dialog_shift_times.cpp:212
+msgid "Load from history"
+msgstr "從歷史打開"
 
 #: ../src/dialog_shift_times.cpp:143
 msgid "&Time: "
@@ -3880,14 +4169,6 @@ msgstr "時間"
 msgid "&Clear"
 msgstr "清除(&C)"
 
-#: ../src/dialog_shift_times.cpp:203
-msgid "Shift by"
-msgstr "平移方式"
-
-#: ../src/dialog_shift_times.cpp:212
-msgid "Load from history"
-msgstr "從歷史打開"
-
 #: ../src/dialog_shift_times.cpp:410
 msgid "shifting"
 msgstr "平移"
@@ -3895,6 +4176,14 @@ msgstr "平移"
 #: ../src/dialog_spellchecker.cpp:125
 msgid "Misspelled word:"
 msgstr "拼寫錯誤詞語："
+
+#: ../src/dialog_spellchecker.cpp:143
+msgid "No spellchecker available."
+msgstr ""
+
+#: ../src/dialog_spellchecker.cpp:149
+msgid "No spellchecker dictionaries available."
+msgstr ""
 
 #: ../src/dialog_spellchecker.cpp:183
 msgid "Ignore &UPPERCASE words"
@@ -3940,6 +4229,18 @@ msgstr "拼寫檢查取代"
 msgid "Style Editor"
 msgstr "樣式編輯器"
 
+#: ../src/dialog_style_editor.cpp:173
+msgid "Border boxes"
+msgstr ""
+
+#: ../src/dialog_style_editor.cpp:182 ../src/dialog_style_editor.cpp:285
+msgid "Outline"
+msgstr "邊框"
+
+#: ../src/dialog_style_editor.cpp:173
+msgid "Shadow box (libass only)"
+msgstr ""
+
 #: ../src/dialog_style_editor.cpp:179
 msgid "Font"
 msgstr "字型"
@@ -3951,10 +4252,6 @@ msgstr "顏色"
 #: ../src/dialog_style_editor.cpp:181
 msgid "Margins"
 msgstr "邊距"
-
-#: ../src/dialog_style_editor.cpp:182 ../src/dialog_style_editor.cpp:285
-msgid "Outline"
-msgstr "邊框"
 
 #: ../src/dialog_style_editor.cpp:183
 msgid "Miscellaneous"
@@ -3983,10 +4280,6 @@ msgstr "刪除線(&S)"
 #: ../src/dialog_style_editor.cpp:205
 msgid "Alignment"
 msgstr "對齊方式"
-
-#: ../src/dialog_style_editor.cpp:208
-msgid "&Opaque box"
-msgstr "不透明背景(&O)"
 
 #: ../src/dialog_style_editor.cpp:216
 msgid "Style name"
@@ -4028,11 +4321,9 @@ msgstr "與右邊界距離 (像素)"
 msgid "Distance from top/bottom edge, in pixels"
 msgstr "與上/下邊界距離 (像素)"
 
-#: ../src/dialog_style_editor.cpp:226
-msgid ""
-"When selected, display an opaque box behind the subtitles instead of an "
-"outline around the text"
-msgstr "選中時，則使用不透明背景取代字幕的邊框"
+#: ../src/dialog_style_editor.cpp:236
+msgid "Whether to draw a normal outline or opaque boxes around the text"
+msgstr ""
 
 #: ../src/dialog_style_editor.cpp:227
 msgid "Outline width, in pixels"
@@ -4099,6 +4390,10 @@ msgstr "邊框："
 #: ../src/dialog_style_editor.cpp:315
 msgid "Shadow:"
 msgstr "陰影："
+
+#: ../src/dialog_style_editor.cpp:326
+msgid "Border style:"
+msgstr ""
 
 #: ../src/dialog_style_editor.cpp:320
 msgid "Scale X%:"
@@ -4211,6 +4506,14 @@ msgstr[0] "您確定要刪除 %d 樣式？"
 msgid "Catalog of available storages"
 msgstr "可用樣式庫目錄"
 
+#: ../src/dialog_style_manager.cpp:288
+msgid "Storage"
+msgstr "樣式庫"
+
+#: ../src/dialog_style_manager.cpp:306
+msgid "Current script"
+msgstr "目前腳本"
+
 #: ../src/dialog_style_manager.cpp:274
 msgid "New"
 msgstr "新增"
@@ -4223,10 +4526,6 @@ msgstr "刪除"
 msgid "Copy to &current script ->"
 msgstr "複製到目前腳本 ->"
 
-#: ../src/dialog_style_manager.cpp:288
-msgid "Storage"
-msgstr "樣式庫"
-
 #: ../src/dialog_style_manager.cpp:294
 msgid "&Import from script..."
 msgstr "從腳本中匯入..."
@@ -4234,10 +4533,6 @@ msgstr "從腳本中匯入..."
 #: ../src/dialog_style_manager.cpp:295
 msgid "<- Copy to &storage"
 msgstr "<- 複製到樣式庫"
-
-#: ../src/dialog_style_manager.cpp:306
-msgid "Current script"
-msgstr "目前腳本"
 
 #: ../src/dialog_style_manager.cpp:453
 msgid "New catalog entry"
@@ -4316,6 +4611,10 @@ msgstr "確認從目前刪除"
 #: ../src/dialog_style_manager.cpp:662
 msgid "style delete"
 msgstr "樣式刪除"
+
+#: ../src/dialog_style_manager.cpp:689
+msgid "Unsupported subtitle format"
+msgstr ""
 
 #: ../src/dialog_style_manager.cpp:698
 msgid "Error Importing Styles"
@@ -4684,6 +4983,11 @@ msgstr "Aegisub檢查更新時發生未知錯誤。"
 msgid "Video Details"
 msgstr "影片屬性"
 
+#: ../src/dialog_video_details.cpp:66 ../src/preferences.cpp:167
+#: ../src/preferences.cpp:438
+msgid "Video"
+msgstr "視訊"
+
 #: ../src/dialog_video_details.cpp:59
 msgid "File name:"
 msgstr "檔案名稱："
@@ -4696,11 +5000,11 @@ msgstr "影格率："
 msgid "Resolution:"
 msgstr "解析度"
 
-#: ../src/dialog_video_details.cpp:62
+#: ../src/dialog_video_details.cpp:66
 #, c-format
-msgid "1 frame"
+msgid "%d frame (%s)"
 msgid_plural "%d frames (%s)"
-msgstr[0] "%d 影格(%s)"
+msgstr[0] ""
 
 #: ../src/dialog_video_details.cpp:62
 msgid "Length:"
@@ -4709,11 +5013,6 @@ msgstr "長度"
 #: ../src/dialog_video_details.cpp:64
 msgid "Decoder:"
 msgstr "解碼器："
-
-#: ../src/dialog_video_details.cpp:66 ../src/preferences.cpp:167
-#: ../src/preferences.cpp:438
-msgid "Video"
-msgstr "視訊"
 
 #: ../src/dialog_video_properties.cpp:44
 msgid "Resolution mismatch"
@@ -4968,6 +5267,13 @@ msgstr "每秒字元數"
 msgid "Invalid command name for hotkey"
 msgstr "快捷鍵命令無效"
 
+#: ../src/main.cpp:202
+#, c-format
+msgid ""
+"Configuration file is invalid. Error reported:\n"
+"%s"
+msgstr ""
+
 #: ../src/main.cpp:246
 #, c-format
 msgid ""
@@ -4996,9 +5302,29 @@ msgid ""
 "do it manually via the Help menu."
 msgstr "您想讓Aegisub啟動時檢查更新嗎？您也可以夠過説明功能表手動進行。"
 
+#: ../src/main.cpp:301
+msgid "Error saving config file"
+msgstr ""
+
+#: ../src/main.cpp:317 ../src/main.cpp:321 ../src/main.cpp:326
+msgid "Fatal error while initializing"
+msgstr ""
+
+#: ../src/main.cpp:326
+msgid "Unhandled exception"
+msgstr ""
+
 #: ../src/main.cpp:390 ../src/main.cpp:393
 msgid "Program error"
 msgstr "程式錯誤"
+
+#: ../src/main.cpp:417
+#, c-format
+msgid ""
+"Aegisub has crashed while starting up!\n"
+"\n"
+"The last startup step attempted was: %s."
+msgstr ""
 
 #: ../src/main.cpp:407
 #, c-format
@@ -5011,6 +5337,10 @@ msgstr ""
 "發生了一個意外的錯誤。請儲存您的文件並重啟Aegisub。 \n"
 "\n"
 "錯誤資訊： %s"
+
+#: ../src/main.cpp:432
+msgid "Exception in event handler"
+msgstr ""
 
 #: ../src/menu.cpp:96
 msgid "Empty"
@@ -5252,6 +5582,46 @@ msgstr "選擇的行改變後，視訊位置變為所選行的開始時間"
 msgid "Automatically open audio when opening video"
 msgstr "打開視訊時自動載入音訊"
 
+#: ../src/preferences.cpp:216
+msgid "Does nothing"
+msgstr ""
+
+#: ../src/preferences.cpp:216
+msgid "Pans the video"
+msgstr ""
+
+#: ../src/preferences.cpp:216
+msgid "Pans the video (X/Y swapped)"
+msgstr ""
+
+#: ../src/preferences.cpp:216
+msgid "Resizes the video box"
+msgstr ""
+
+#: ../src/preferences.cpp:216
+msgid "Resizes the video box (reversed)"
+msgstr ""
+
+#: ../src/preferences.cpp:216
+msgid "Zooms the video"
+msgstr ""
+
+#: ../src/preferences.cpp:216
+msgid "Zooms the video (reversed)"
+msgstr ""
+
+#: ../src/preferences.cpp:218
+msgid "Scrolling on the video display"
+msgstr ""
+
+#: ../src/preferences.cpp:219
+msgid "Ctrl+Scrolling on the video display"
+msgstr ""
+
+#: ../src/preferences.cpp:220
+msgid "Shift+Scrolling on the video display"
+msgstr ""
+
 #: ../src/preferences.cpp:181
 msgid "Default Zoom"
 msgstr "預設縮放"
@@ -5343,11 +5713,6 @@ msgstr "忽略空格"
 #: ../src/preferences.cpp:221
 msgid "Ignore punctuation"
 msgstr "忽略標點符號"
-
-#: ../src/preferences.cpp:223
-#: ../src/preferences.cpp:222
-msgid "Highlight lines wider than the video"
-msgstr "高亮超出畫面寬度的行"
 
 #: ../src/preferences.cpp:223
 msgid "Grid"
@@ -5458,11 +5823,6 @@ msgid "Karaoke variables"
 msgstr "卡拉OK變數"
 
 #: ../src/preferences.cpp:276
-#: ../src/preferences.cpp:271
-msgid "Overlong line highlight"
-msgstr "超寬行高亮"
-
-#: ../src/preferences.cpp:276
 msgid "Audio Color Schemes"
 msgstr "音訊配色方案"
 
@@ -5501,11 +5861,6 @@ msgstr "衝突行前景色"
 #: ../src/preferences.cpp:287
 msgid "In frame background"
 msgstr "在目前影格顯示的行背景色"
-
-#: ../src/preferences.cpp:288
-#: ../src/preferences.cpp:288
-msgid "Overlong line background"
-msgstr "超寬行背景"
 
 #: ../src/preferences.cpp:288
 msgid "Comment background"
@@ -5656,13 +6011,11 @@ msgstr "自動重新載入輸出"
 msgid "Advanced"
 msgstr "進階"
 
-#: ../src/preferences.cpp:358
+#: ../src/preferences.cpp:401
 msgid ""
-"Changing these settings might result in bugs and/or crashes.  Do not touch "
+"Changing these settings might result in bugs and/or crashes. Do not touch "
 "these unless you know what you're doing."
 msgstr ""
-"修改這些設定可能導致出錯，甚至異常崩潰， \n"
-"除非您知道自己在做什麼，否則請不要修改這些設定。"
 
 #: ../src/preferences.cpp:373 ../src/preferences.cpp:440
 msgid "Expert"
@@ -5804,6 +6157,34 @@ msgstr "允許 pre-2.56a Avisynth"
 msgid "Avisynth memory limit"
 msgstr "Avisynth 記憶體限額"
 
+#: ../src/preferences.cpp:501
+msgid "Debug"
+msgstr ""
+
+#: ../src/preferences.cpp:501
+msgid "Fatal"
+msgstr ""
+
+#: ../src/preferences.cpp:501
+msgid "Info"
+msgstr ""
+
+#: ../src/preferences.cpp:501
+msgid "Panic"
+msgstr ""
+
+#: ../src/preferences.cpp:501
+msgid "Quiet"
+msgstr ""
+
+#: ../src/preferences.cpp:501
+msgid "Verbose"
+msgstr ""
+
+#: ../src/preferences.cpp:501 ../src/project.cpp:331
+msgid "Warning"
+msgstr ""
+
 #: ../src/preferences.cpp:460
 msgid "Debug log verbosity"
 msgstr "Debug日誌的詳細級別"
@@ -5819,6 +6200,18 @@ msgstr "允許可能不安全的定位"
 #: ../src/preferences.cpp:599
 msgid "Hotkeys"
 msgstr "快捷鍵"
+
+#: ../src/preferences.cpp:664
+msgid "Search"
+msgstr ""
+
+#: ../src/preferences.cpp:680 ../src/preferences.cpp:683
+msgid "Hotkey"
+msgstr ""
+
+#: ../src/preferences.cpp:681 ../src/preferences.cpp:686
+msgid "Command"
+msgstr ""
 
 #: ../src/preferences.cpp:697
 msgid ""
@@ -5853,6 +6246,15 @@ msgstr "選擇…"
 #: ../src/preferences_base.cpp:251
 msgid "Font Size"
 msgstr "字型大小"
+
+#: ../src/project.cpp:85
+msgid "Error loading file"
+msgstr ""
+
+#: ../src/project.cpp:111 ../src/project.cpp:130
+#, c-format
+msgid "%s not found."
+msgstr ""
 
 #: ../src/project.cpp:186
 msgid "Do you want to load/unload the associated files?"
@@ -5924,6 +6326,18 @@ msgstr ""
 "\n"
 "將嘗試下列來源：\n"
 
+#: ../src/project.cpp:381
+msgid "Failed to parse timecodes file: "
+msgstr ""
+
+#: ../src/project.cpp:407
+msgid "Failed to parse keyframes file: "
+msgstr ""
+
+#: ../src/project.cpp:411
+msgid "Keyframes file in unknown format: "
+msgstr ""
+
 #: ../src/resolution_resampler.cpp:288
 msgid "resolution resampling"
 msgstr "重設解析度"
@@ -5951,14 +6365,22 @@ msgstr "您想儲存更改到 %s 嗎？"
 msgid "Unsaved changes"
 msgstr "未儲存的更改"
 
+#: ../src/subs_controller.cpp:404
+msgid "Untitled"
+msgstr "無標題"
+
 #: ../src/subs_controller.cpp:279
 #, c-format
 msgid "File backup saved as \"%s\"."
 msgstr "檔案備份儲存為 \"%s\"。"
 
-#: ../src/subs_controller.cpp:404
-msgid "Untitled"
-msgstr "無標題"
+#: ../src/subs_controller.cpp:282
+msgid "Exception when attempting to autosave file: "
+msgstr ""
+
+#: ../src/subs_controller.cpp:285
+msgid "Unhandled exception when attempting to autosave file."
+msgstr ""
 
 #: ../src/subs_controller.cpp:406
 msgid "untitled"
@@ -6142,6 +6564,16 @@ msgstr "詞典語言"
 msgid "Disable"
 msgstr "停用"
 
+#: ../src/subs_preview.cpp:142
+msgid ""
+"Could not get any subtitles provider for the preview box. Make sure that you "
+"have a provider installed."
+msgstr ""
+
+#: ../src/subs_preview.cpp:143
+msgid "No subtitles provider"
+msgstr ""
+
 #: ../src/subtitle_format.cpp:102
 #, c-format
 msgid "From video (%g)"
@@ -6232,6 +6664,54 @@ msgstr "目前影格時間和編號"
 msgid "Time of this frame relative to start and end of current subs"
 msgstr "該影格時間，相對於目前字幕的開始與結束時間"
 
+#: ../src/video_controller.cpp:228
+#, c-format
+msgid ""
+"Failed seeking video. The video file may be corrupt or incomplete.\n"
+"Error message reported: %s"
+msgstr ""
+
+#: ../src/video_controller.cpp:234
+#, c-format
+msgid ""
+"Failed rendering subtitles.\n"
+"Error message reported: %s"
+msgstr ""
+
+#: ../src/video_display.cpp:203
+#, c-format
+msgid ""
+"Failed to initialize video display. Closing other running programs and "
+"updating your video card drivers may fix this.\n"
+"Error message reported: %s"
+msgstr ""
+
+#: ../src/video_display.cpp:210
+#, c-format
+msgid ""
+"Could not upload video frame to graphics card.\n"
+"Error message reported: %s"
+msgstr ""
+
+#: ../src/video_display.cpp:252
+#, c-format
+msgid ""
+"An error occurred trying to render the video frame on the screen.\n"
+"Error message reported: %s"
+msgstr ""
+
+#: ../src/video_provider_manager.cpp:78
+msgid "file not found."
+msgstr ""
+
+#: ../src/video_provider_manager.cpp:84
+msgid "video is not in a supported format."
+msgstr ""
+
+#: ../src/video_provider_manager.cpp:101
+msgid "Could not open "
+msgstr ""
+
 #: ../src/visual_tool.cpp:119
 msgid "visual typesetting"
 msgstr "視覺化排版"
@@ -6297,8 +6777,73 @@ msgid "Override &AR"
 msgstr "更改長寬比(&A)"
 
 #: default_menu.json:0
+msgctxt "Menu bar"
 msgid "&File"
 msgstr "檔案(&F)"
+
+#: default_menu.json:0
+msgctxt "Menu bar"
+msgid "&Edit"
+msgstr "編輯(&E)"
+
+#: default_menu.json:0
+msgctxt "Menu bar"
+msgid "&Subtitle"
+msgstr "字幕(&S)"
+
+#: default_menu.json:0
+msgctxt "Menu bar"
+msgid "&Timing"
+msgstr "計時(&T)"
+
+#: default_menu.json:0
+msgctxt "Menu bar"
+msgid "&Video"
+msgstr "視訊(&V)"
+
+#: default_menu.json:0
+msgctxt "Menu bar"
+msgid "&Audio"
+msgstr "音訊(&A)"
+
+#: default_menu.json:0
+msgctxt "Menu bar"
+msgid "A&utomation"
+msgstr "自動化(&U)"
+
+#: default_menu.json:0
+msgctxt "Menu bar"
+msgid "Vie&w"
+msgstr "檢視(&W)"
+
+#: default_menu.json:0
+msgctxt "Menu bar"
+msgid "&Help"
+msgstr "幫助(&H)"
+
+#: default_menu.json:0
+msgid "&Insert Lines"
+msgstr "插入行(&I)"
+
+#: default_menu.json:0
+msgid "Join Lines"
+msgstr "合併行"
+
+#: default_menu.json:0
+msgid "Sort All Lines"
+msgstr "排序所有行"
+
+#: default_menu.json:0
+msgid "Sort Selected Lines"
+msgstr "排序選擇行"
+
+#: default_menu.json:0
+msgid "&File"
+msgstr "檔案(&F)"
+
+#: default_menu.json:0
+msgid "Vie&w"
+msgstr "檢視(&W)"
 
 #: default_menu.json:0
 msgid "&Subtitle"
@@ -6321,32 +6866,12 @@ msgid "A&utomation"
 msgstr "自動化(&U)"
 
 #: default_menu.json:0
-msgid "Vie&w"
-msgstr "檢視(&W)"
+msgid "Window"
+msgstr "視窗"
 
 #: default_menu.json:0
 msgid "&Help"
 msgstr "幫助(&H)"
-
-#: default_menu.json:0
-msgid "&Insert Lines"
-msgstr "插入行(&I)"
-
-#: default_menu.json:0
-msgid "Join Lines"
-msgstr "合併行"
-
-#: default_menu.json:0
-msgid "Sort All Lines"
-msgstr "排序所有行"
-
-#: default_menu.json:0
-msgid "Sort Selected Lines"
-msgstr "排序選擇行"
-
-#: default_menu.json:0
-msgid "Window"
-msgstr "視窗"
 
 #: default_menu.json:0
 msgid "Open..."
@@ -6433,6 +6958,16 @@ msgstr "此demo展示了如何用 Automation 4 編寫一個簡單的對行進行
 msgid "Adds \\be1 tags to all selected lines"
 msgstr "在所選行中新增 \\be1 標籤"
 
+#: ../automation/autoload/macro-2-mkfullwitdh.lua:6
+msgid "Make text fullwidth"
+msgstr ""
+
+#: ../automation/autoload/macro-2-mkfullwitdh.lua:7
+msgid ""
+"Shows how to use the unicode include to iterate over characters and a lookup "
+"table to convert those characters to something else."
+msgstr ""
+
 #: ../automation/autoload/macro-2-mkfullwitdh.lua:77
 msgid "Make fullwidth"
 msgstr "Make fullwidth - 轉換為全形字元"
@@ -6460,6 +6995,35 @@ msgstr "從所選行中移除所有特效標籤"
 #: ../automation/autoload/strip-tags.lua:28
 msgid "strip tags"
 msgstr "刪除特效標籤"
+
+#: packages/win_installer/fragment_strings.iss:1
+msgid "Installing runtime libraries..."
+msgstr "正在安裝執行階段涵式庫……"
+
+#: packages/win_installer/fragment_strings.iss:1
+msgid "Create a start menu icon"
+msgstr "建立開始功能表圖示"
+
+#: packages/win_installer/fragment_strings.iss:1
+msgid "Automatically check for new versions of Aegisub"
+msgstr "自動檢查Aegisub的新版本"
+
+#: packages/win_installer/fragment_strings.iss:1
+msgid "Update Checker:"
+msgstr "自動更新："
+
+#: packages/win_installer/fragment_strings.iss:1
+msgid ""
+"This will install Aegisub {#BUILD_GIT_VERSION_STRING} on your computer."
+"%n%nAegisub is covered by the GNU General Public License version 2. This "
+"means you may use the application for any purpose without charge, but that "
+"no warranties of any kind are given either.%n%nSee the Aegisub website for "
+"information on obtaining the source code."
+msgstr ""
+"將會在您的電腦上安裝Aegisub {#BUILD_GIT_VERSION_STRING} 。%n%n Aegisub適用於"
+"GNU通用公共許可證第二版(GPLv2)，這意味著您可以將該應用程式用於任何目的而不需"
+"要支付費用，但同時也不會得到任何形式的擔保。%n%n您可以到Aegisub官網取得原始程"
+"式碼資訊。"
 
 #: ../packages/desktop/aegisub.desktop.in.in:4
 #: ../packages/desktop/aegisub.metainfo.xml.in.in:6
@@ -6561,34 +7125,149 @@ msgstr "音訊與影片"
 msgid "Audio timing"
 msgstr "音訊對時"
 
-#: packages/win_installer/fragment_strings.iss:1
-msgid "Installing runtime libraries..."
-msgstr "正在安裝執行階段涵式庫……"
+#: ../src/audio_box.cpp:91
+msgid "Playback speed"
+msgstr "播放速度"
 
-#: packages/win_installer/fragment_strings.iss:1
-msgid "Create a start menu icon"
-msgstr "建立開始功能表圖示"
+#: ../src/command/audio.cpp:470
+msgid "Increase playback speed"
+msgstr "提高播放速度"
 
-#: packages/win_installer/fragment_strings.iss:1
-msgid "Automatically check for new versions of Aegisub"
-msgstr "自動檢查Aegisub的新版本"
+#: ../src/command/audio.cpp:483
+msgid "Decrease playback speed"
+msgstr "降低播放速度"
 
-#: packages/win_installer/fragment_strings.iss:1
-msgid "Update Checker:"
-msgstr "自動更新："
+#: ../src/command/audio.cpp:177
+msgid "Save audio clip"
+msgstr "儲存音訊剪輯"
 
-#: packages/win_installer/fragment_strings.iss:1
+#: ../src/command/keyframe.cpp:72
+msgid "Open keyframes file"
+msgstr "打開一個關鍵影格列表檔"
+
+#: ../src/command/keyframe.cpp:97
+msgid "Save keyframes file"
+msgstr "儲存關鍵影格…"
+
+#: ../src/command/subtitle.cpp:274 ../src/command/subtitle.cpp:304
+#: ../src/dialog_style_manager.cpp:667
+msgid "Open subtitles file"
+msgstr "打開字幕檔案"
+
+#: ../src/command/subtitle.cpp:347
+msgid "Save subtitles file"
+msgstr "儲存字幕檔"
+
+#: ../src/command/video.cpp:593
+msgid "Open video file"
+msgstr "打開視訊檔案"
+
+#: ../src/command/video.cpp:635
+msgid "Play video starting on this position"
+msgstr "從該位置開始播放視訊"
+
+#: ../src/command/vis_tool.cpp:141
+msgid "Appends a line"
+msgstr "新增一條直線"
+
+#: ../src/command/vis_tool.cpp:148
+msgid "Appends a bezier bicubic curve"
+msgstr "新增一條雙三次貝茲曲線"
+
+#: ../src/command/vis_tool.cpp:155
+msgid "Converts a segment between line and bicubic"
+msgstr "將一條線段在直線和曲線之間轉換"
+
+#: ../src/command/vis_tool.cpp:162
+msgid "Inserts a control point"
+msgstr "插入一個控制點"
+
+#: ../src/command/vis_tool.cpp:169
+msgid "Removes a control point"
+msgstr "移除一個控制點"
+
+#: ../src/command/vis_tool.cpp:176
+msgid "Draws a freehand shape"
+msgstr "畫一個手繪形狀"
+
+#: ../src/command/vis_tool.cpp:183
+msgid "Draws a smoothed freehand shape"
+msgstr "畫一個平滑的手繪形狀"
+
+#: ../src/dialog_automation.cpp:289
+#, c-format
 msgid ""
-"This will install Aegisub {#BUILD_GIT_VERSION_STRING} on your computer."
-"%n%nAegisub is covered by the GNU General Public License version 2. This "
-"means you may use the application for any purpose without charge, but that "
-"no warranties of any kind are given either.%n%nSee the Aegisub website for "
-"information on obtaining the source code."
+"\n"
+"Script info:\n"
+"Name: %s\n"
+"Description: %s\n"
+"Author: %s\n"
+"Version: %s\n"
+"Full path: %s\n"
+"State: %s\n"
+"\n"
+"Features provided by script:"
 msgstr ""
-"將會在您的電腦上安裝Aegisub {#BUILD_GIT_VERSION_STRING} 。%n%n Aegisub適用於"
-"GNU通用公共許可證第二版(GPLv2)，這意味著您可以將該應用程式用於任何目的而不需"
-"要支付費用，但同時也不會得到任何形式的擔保。%n%n您可以到Aegisub官網取得原始程"
-"式碼資訊。"
+"\n"
+"腳本資訊：\n"
+"名稱： %s\n"
+"描述： %s\n"
+"作者： %s\n"
+"版本： %s\n"
+"完整路徑： %s\n"
+"狀態： %s\n"
+"\n"
+"腳本功能特性："
+
+#: ../src/dialog_export.cpp:187
+msgid "Export subtitles file"
+msgstr "匯出字幕檔案"
+
+#: ../src/dialog_kara_timing_copy.cpp:385
+msgid "Kanji timing"
+msgstr "漢字計時器"
+
+#: ../src/dialog_kara_timing_copy.cpp:402
+msgid "Attempt to &interpolate kanji."
+msgstr "嘗試插入漢字。(&I)"
+
+#: ../src/dialog_shift_times.cpp:95
+#, c-format
+msgid "%s frames"
+msgstr "影格 %s"
+
+#: ../src/dialog_style_editor.cpp:208
+msgid "&Opaque box"
+msgstr "不透明背景(&O)"
+
+#: ../src/dialog_style_editor.cpp:226
+msgid ""
+"When selected, display an opaque box behind the subtitles instead of an "
+"outline around the text"
+msgstr "選中時，則使用不透明背景取代字幕的邊框"
+
+#: ../src/preferences.cpp:223
+#: ../src/preferences.cpp:222
+msgid "Highlight lines wider than the video"
+msgstr "高亮超出畫面寬度的行"
+
+#: ../src/preferences.cpp:276
+#: ../src/preferences.cpp:271
+msgid "Overlong line highlight"
+msgstr "超寬行高亮"
+
+#: ../src/preferences.cpp:288
+#: ../src/preferences.cpp:288
+msgid "Overlong line background"
+msgstr "超寬行背景"
+
+#: ../src/preferences.cpp:358
+msgid ""
+"Changing these settings might result in bugs and/or crashes.  Do not touch "
+"these unless you know what you're doing."
+msgstr ""
+"修改這些設定可能導致出錯，甚至異常崩潰， \n"
+"除非您知道自己在做什麼，否則請不要修改這些設定。"
 
 #: default_menu.json:0
 msgid "&Tools"
@@ -7234,7 +7913,6 @@ msgstr "超寬醒目提示模式"
 msgid "Overflow character limit"
 msgstr "超寬字元數限制"
 
-
 #: ../src/command/tool.cpp:0
 msgid "Music Lyrics Scroll Generator"
 msgstr "滾動歌詞產生器"
@@ -7530,15 +8208,6 @@ msgstr "依樣式跳過"
 #: ../src/dialog_timing_tools.cpp:0
 msgid "fix common errors (remove empty)"
 msgstr "修復常見錯誤（刪除空列）"
-
-#: ../src/auto4_base.cpp:0
-msgid "Load associated automation scripts?"
-msgstr "載入關聯的自動化腳本？"
-
-#: ../src/auto4_base.cpp:0
-msgid "Trust the authors && load scripts"
-msgstr "信任作者並載入腳本"
-
 
 #: ../src/preferences.cpp:0
 msgid "Current frame range"
@@ -8008,7 +8677,6 @@ msgstr "發起房間..."
 msgid "Join Room..."
 msgstr "加入房間..."
 
-
 # Real-time Collaboration (multi-language)
 msgid "&Collaboration"
 msgstr "協作(&C)"
@@ -8099,3 +8767,4 @@ msgstr "與協作房間的連線中斷，且多次自動重連失敗。\n\n原�
 
 msgid "\n\nYour local subtitles are intact. You can re-host or re-join at any time."
 msgstr "\n\n你本機的字幕內容完好無損，可以隨時重新發起或重新加入房間。"
+

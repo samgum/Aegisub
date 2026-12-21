@@ -51,14 +51,14 @@ TEST(lagi_audio, dummy_rejects_non_dummy_url) {
 	ASSERT_EQ(nullptr, provider.get());
 }
 
-template<typename Sample=uint16_t>
+template<typename Sample=uint16_t, int Channels = 1>
 struct TestAudioProvider : agi::AudioProvider {
 	int bias = 0;
 
 	TestAudioProvider(int64_t duration = 90, int rate=48000) {
-		channels = 1;
-		num_samples = duration * 48000;
-		decoded_samples = num_samples;
+		channels = Channels;
+		num_sample_frames = duration * 48000;
+		decoded_sample_frames = num_sample_frames;
 		sample_rate = rate;
 		bytes_per_sample = sizeof(Sample);
 		float_samples = false;
@@ -67,7 +67,8 @@ struct TestAudioProvider : agi::AudioProvider {
 	void FillBuffer(void *buf, int64_t start, int64_t count) const override {
 		auto out = static_cast<Sample *>(buf);
 		for (int64_t end = start + count; start < end; ++start)
-			*out++ = (Sample)(start + bias);
+			for (int c = 0; c < channels; c++)
+				*out++ = (Sample)(start + bias);
 	}
 };
 
@@ -103,7 +104,7 @@ TEST(lagi_audio, after_end) {
 
 	uint16_t buff[16];
 	memset(buff, 1, sizeof(buff));
-	provider.GetAudio(buff, provider.GetNumSamples() - 8, 16);
+	provider.GetAudio(buff, provider.GetNumSampleFrames() - 8, 16);
 
 	for (int i = 0; i < 8; ++i)
 		ASSERT_NE(0, buff[i]);
@@ -198,31 +199,37 @@ TEST(lagi_audio, volume_should_clamp_rather_than_wrap) {
 }
 
 TEST(lagi_audio, ram_cache) {
-	auto provider = agi::CreateRAMAudioProvider(std::make_unique<TestAudioProvider<>>());
-	EXPECT_EQ(1, provider->GetChannels());
-	EXPECT_EQ(90 * 48000, provider->GetNumSamples());
+	auto provider = agi::CreateRAMAudioProvider(std::make_unique<TestAudioProvider<uint16_t, 3>>());
+	EXPECT_EQ(3, provider->GetChannels());
+	EXPECT_EQ(90 * 48000, provider->GetNumSampleFrames());
 	EXPECT_EQ(48000, provider->GetSampleRate());
 	EXPECT_EQ(2, provider->GetBytesPerSample());
 	EXPECT_EQ(false, provider->AreSamplesFloat());
 	EXPECT_EQ(false, provider->NeedsCache());
-	while (provider->GetDecodedSamples() != provider->GetNumSamples()) agi::util::sleep_for(0);
+	while (provider->GetDecodedSampleFrames() != provider->GetNumSampleFrames()) agi::util::sleep_for(0);
 
-	uint16_t buff[512];
+	uint16_t buff[3 * 512];
 	provider->GetAudio(buff, (1 << 22) - 256, 512); // Stride two cache blocks
 
-	for (size_t i = 0; i < 512; ++i)
-		ASSERT_EQ(static_cast<uint16_t>((1 << 22) - 256 + i), buff[i]);
+	for (size_t i = 0; i < 512; ++i) {
+		ASSERT_EQ(static_cast<uint16_t>((1 << 22) - 256 + i), buff[3 * i]);
+		ASSERT_EQ(static_cast<uint16_t>((1 << 22) - 256 + i), buff[3 * i + 1]);
+		ASSERT_EQ(static_cast<uint16_t>((1 << 22) - 256 + i), buff[3 * i + 2]);
+	}
 }
 
 TEST(lagi_audio, hd_cache) {
-	auto provider = agi::CreateHDAudioProvider(std::make_unique<TestAudioProvider<>>(), agi::Path().Decode("?temp"));
-	while (provider->GetDecodedSamples() != provider->GetNumSamples()) agi::util::sleep_for(0);
+	auto provider = agi::CreateHDAudioProvider(std::make_unique<TestAudioProvider<uint16_t, 3>>(), agi::Path().Decode("?temp"));
+	while (provider->GetDecodedSampleFrames() != provider->GetNumSampleFrames()) agi::util::sleep_for(0);
 
-	uint16_t buff[512];
+	uint16_t buff[3 * 512];
 	provider->GetAudio(buff, (1 << 22) - 256, 512);
 
-	for (size_t i = 0; i < 512; ++i)
-		ASSERT_EQ(static_cast<uint16_t>((1 << 22) - 256 + i), buff[i]);
+	for (size_t i = 0; i < 512; ++i) {
+		ASSERT_EQ(static_cast<uint16_t>((1 << 22) - 256 + i), buff[3 * i]);
+		ASSERT_EQ(static_cast<uint16_t>((1 << 22) - 256 + i), buff[3 * i + 1]);
+		ASSERT_EQ(static_cast<uint16_t>((1 << 22) - 256 + i), buff[3 * i + 2]);
+	}
 }
 
 TEST(lagi_audio, convert_8bit) {
@@ -254,8 +261,8 @@ TEST(lagi_audio, sample_doubling) {
 	struct AudioProvider : agi::AudioProvider {
 		AudioProvider() {
 			channels = 1;
-			num_samples = 90 * 20000;
-			decoded_samples = num_samples;
+			num_sample_frames = 90 * 20000;
+			decoded_sample_frames = num_sample_frames;
 			sample_rate = 20000;
 			bytes_per_sample = 2;
 			float_samples = false;
@@ -290,8 +297,8 @@ TEST(lagi_audio, stereo_downmix) {
 	struct AudioProvider : agi::AudioProvider {
 		AudioProvider() {
 			channels = 2;
-			num_samples = 90 * 480000;
-			decoded_samples = num_samples;
+			num_sample_frames = 90 * 480000;
+			decoded_sample_frames = num_sample_frames;
 			sample_rate = 480000;
 			bytes_per_sample = 2;
 			float_samples = false;
@@ -306,7 +313,8 @@ TEST(lagi_audio, stereo_downmix) {
 		}
 	};
 
-	auto provider = agi::CreateConvertAudioProvider(std::make_unique<AudioProvider>());
+	AudioProvider inner;
+	auto provider = agi::CreateMonoDownmixAudioProvider(&inner);
 	EXPECT_EQ(1, provider->GetChannels());
 
 	int16_t samples[100];
@@ -319,8 +327,8 @@ template<typename Float>
 struct FloatAudioProvider : agi::AudioProvider {
 	FloatAudioProvider() {
 		channels = 1;
-		num_samples = 90 * 480000;
-		decoded_samples = num_samples;
+		num_sample_frames = 90 * 480000;
+		decoded_sample_frames = num_sample_frames;
 		sample_rate = 480000;
 		bytes_per_sample = sizeof(Float);
 		float_samples = true;
@@ -365,7 +373,7 @@ TEST(lagi_audio, pcm_simple) {
 	{
 		auto provider = agi::CreatePCMAudioProvider(path, nullptr);
 		EXPECT_EQ(1, provider->GetChannels());
-		EXPECT_EQ(48000, provider->GetNumSamples());
+		EXPECT_EQ(48000, provider->GetNumSampleFrames());
 		EXPECT_EQ(48000, provider->GetSampleRate());
 		EXPECT_EQ(2, provider->GetBytesPerSample());
 		EXPECT_EQ(false, provider->AreSamplesFloat());
@@ -397,7 +405,7 @@ TEST(lagi_audio, pcm_truncated) {
 		auto provider = agi::CreatePCMAudioProvider(path, nullptr);
 
 		// Should still report full duration
-		EXPECT_EQ(48000, provider->GetNumSamples());
+		EXPECT_EQ(48000, provider->GetNumSampleFrames());
 
 		// And should zero-pad past the end
 		int64_t sample_count = (1000 - 44) / 2;
@@ -468,7 +476,7 @@ TEST(lagi_audio, multiple_data_chunks) {
 
 	{
 		auto provider = agi::CreatePCMAudioProvider(path, nullptr);
-		ASSERT_EQ(3, provider->GetNumSamples());
+		ASSERT_EQ(3, provider->GetNumSampleFrames());
 
 		uint16_t samples[3];
 
@@ -511,7 +519,7 @@ TEST(lagi_audio, wave64_simple) {
 
 	{
 		auto provider = agi::CreatePCMAudioProvider(path, nullptr);
-		ASSERT_EQ(2, provider->GetNumSamples());
+		ASSERT_EQ(2, provider->GetNumSampleFrames());
 
 		uint16_t samples[2];
 		provider->GetAudio(samples, 0, 2);

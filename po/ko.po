@@ -2,8 +2,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Aegisub\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-02-16 22:57+0100\n"
-"PO-Revision-Date: 2026-03-11 00:20+0900\n"
+"POT-Creation-Date: 2026-07-26 14:45+0200\n"
+"PO-Revision-Date: 2026-10-15 20:00+0900\n"
 "Last-Translator: Hack茶ん\n"
 "Language-Team: TNC\n"
 "Language: ko_KR\n"
@@ -11,7 +11,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
-"X-Generator: Poedit 3.8\n"
+"X-Generator: Poedit 3.10\n"
 
 #: ../src/aegisublocale.cpp:113 ../src/command/app.cpp:156
 msgid "Language"
@@ -30,6 +30,7 @@ msgid "ANSI"
 msgstr "ANSI"
 
 #: ../src/ass_style.cpp:198 ../src/command/video.cpp:144
+#: default_hotkey.json:109
 msgid "Default"
 msgstr "기본값"
 
@@ -113,7 +114,7 @@ msgstr "세로 확대/축소"
 msgid "Audio Volume"
 msgstr "음향 음량"
 
-#: ../src/audio_display.cpp:718
+#: ../src/audio_display.cpp:719
 #, c-format
 msgid "%d%%, %d pixel/second"
 msgstr "%d%%, %d픽셀/초"
@@ -163,7 +164,7 @@ msgstr "타이밍"
 msgid "karaoke timing"
 msgstr "가라오케 타이밍"
 
-#: ../src/auto4_base.cpp:344
+#: ../src/auto4_base.cpp:346
 msgid ""
 "A script in the Automation autoload directory failed to load.\n"
 "Please review the errors, fix them and use the Rescan Autoload Dir button in "
@@ -173,7 +174,7 @@ msgstr ""
 "오류를 검토하고 수정한 후, 자동화 관리자에서 '자동 불러오기 디렉터리 다시 스"
 "캔' 버튼을 사용하여 스크립트를 다시 불러오십시오."
 
-#: ../src/auto4_base.cpp:347
+#: ../src/auto4_base.cpp:349
 msgid ""
 "Multiple scripts in the Automation autoload directory failed to load.\n"
 "Please review the errors, fix them and use the Rescan Autoload Dir button in "
@@ -183,7 +184,7 @@ msgstr ""
 "오류를 검토하고 수정하신 후, 자동화 관리자에서 '자동 불러오기 디렉터리 다시 "
 "스캔' 버튼을 사용하여 스크립트를 다시 불러오십시오."
 
-#: ../src/auto4_base.cpp:350
+#: ../src/auto4_base.cpp:352
 msgid ""
 "A script in the Automation autoload directory loaded with warnings.\n"
 "Please review the warnings, fix them and use the Rescan Autoload Dir button "
@@ -194,7 +195,7 @@ msgstr ""
 "경고 메시지를 검토하고 수정한 후, 자동화 관리자에서 '자동 불러오기 디렉터리 "
 "다시 스캔' 버튼을 사용하여 스크립트를 다시 불러오십시오."
 
-#: ../src/auto4_base.cpp:353
+#: ../src/auto4_base.cpp:355
 msgid ""
 "Multiple scripts in the Automation autoload directory loaded with warnings.\n"
 "Please review the warnings, fix them and use the Rescan Autoload Dir button "
@@ -205,7 +206,7 @@ msgstr ""
 "경고 메시지를 검토하고 수정한 후, 자동화 관리자에서 '자동 불러오기 디렉터리 "
 "다시 스캔' 버튼을 사용하여 스크립트를 다시 불러오십시오."
 
-#: ../src/auto4_base.cpp:393
+#: ../src/auto4_base.cpp:394
 #, c-format
 msgid ""
 "Automation Script referenced with unknown location specifier character.\n"
@@ -216,20 +217,60 @@ msgstr ""
 "위치 지정 문자 발견 : %c\n"
 "지정된 파일 이름 : %s"
 
-#: ../src/auto4_base.cpp:401
+#: ../src/auto4_base.cpp:412
+#, c-format
+msgid ""
+"The subtitle file you have opened contains local automation scripts. Do you "
+"want to load the associated automation scripts?\n"
+"\n"
+"List of scripts:\n"
+"\n"
+"%s\n"
+"\n"
+"You should only load associated automation scripts if you trust their "
+"authors! They are not required to view or edit the subtitle file."
+msgstr ""
+"열어보신 자막 파일에 로컬 자동화 스크립트가 포함되어 있습니다. 해당 자동화 스"
+"크립트를 불러오시겠습니까?\n"
+"\n"
+"스크립트 목록 :\n"
+"\n"
+"%s\n"
+"\n"
+"자동화 스크립트는 작성자를 신뢰할 수 있는 경우에만 불러오십시오! 자막 파일을 "
+"확인하거나 편집하는 데에는 이러한 스크립트가 필요하지 않습니다."
+
+#: ../src/auto4_base.cpp:418
+#, c-format
+msgid "    %s (%s)"
+msgstr "    %s(%s)"
+
+#: ../src/auto4_base.cpp:419
+msgid "Load associated automation scripts?"
+msgstr "연관된 자동화 스크립트를 불러올까요?"
+
+#: ../src/auto4_base.cpp:422
+msgid "No"
+msgstr "아니오"
+
+#: ../src/auto4_base.cpp:422
+msgid "Trust the authors && load scripts"
+msgstr "작성자를 신뢰하고 스크립트 불러오기"
+
+#: ../src/auto4_base.cpp:437
 #, c-format
 msgid ""
 "Automation Script referenced could not be found.\n"
-"Filename specified: %c%s\n"
+"Filename specified: %s\n"
 "Searched relative to: %s\n"
 "Resolved filename: %s"
 msgstr ""
-"참조된 자동화 스크립트를 찾을 수 없습니다.\n"
-"지정된 파일 이름 : %c%s\n"
-"상대 위치 : %s\n"
+"참조한 자동화 스크립트를 찾을 수 없습니다.\n"
+"지정된 파일 이름 : %s\n"
+"상대 검색 위치 : %s\n"
 "확인된 파일 이름 : %s"
 
-#: ../src/auto4_base.cpp:462
+#: ../src/auto4_base.cpp:498
 #, c-format
 msgid ""
 "Failed to load Automation script '%s':\n"
@@ -238,7 +279,7 @@ msgstr ""
 "스크립트 자동화 '%s' 불러오기 실패 :\n"
 "%s"
 
-#: ../src/auto4_base.cpp:465
+#: ../src/auto4_base.cpp:501
 #, c-format
 msgid ""
 "Warning when loading Automation script '%s':\n"
@@ -247,23 +288,23 @@ msgstr ""
 "스크립트 자동화 '%s' 불러오기 중 경고 :\n"
 "%s"
 
-#: ../src/auto4_base.cpp:472
+#: ../src/auto4_base.cpp:508
 #, c-format
 msgid "The file was not recognised as an Automation script: %s"
 msgstr "파일을 스크립트 자동화로 인식되지 않음 : %s"
 
-#: ../src/auto4_base.cpp:501 ../src/command/audio.cpp:84
+#: ../src/auto4_base.cpp:537 ../src/command/audio.cpp:84
 #: ../src/command/keyframe.cpp:76 ../src/command/timecode.cpp:73
 #: ../src/command/timecode.cpp:93 ../src/command/video.cpp:592
 msgid "All Files"
 msgstr "모든 파일"
 
-#: ../src/auto4_base.cpp:507 ../src/command/keyframe.cpp:74
+#: ../src/auto4_base.cpp:543 ../src/command/keyframe.cpp:74
 #: ../src/dialog_attachments.cpp:170 ../src/subtitle_format.cpp:318
 msgid "All Supported Formats"
 msgstr "모든 지원 형식"
 
-#: ../src/auto4_base.cpp:513
+#: ../src/auto4_base.cpp:549
 msgid "File was not recognized as a script"
 msgstr "파일이 스크립트로 인식되지 않음"
 
@@ -276,11 +317,11 @@ msgstr ""
 "자동화 스크립트 '%s'에서 경고 발생 :\n"
 "%s"
 
-#: ../src/auto4_lua.cpp:460
+#: ../src/auto4_lua.cpp:464
 msgid "Could not initialize Lua state"
 msgstr "Lua 상태를 초기화할 수 없음"
 
-#: ../src/auto4_lua.cpp:543
+#: ../src/auto4_lua.cpp:547
 #, c-format
 msgid ""
 "Error initialising Lua script \"%s\":\n"
@@ -291,7 +332,7 @@ msgstr ""
 "\n"
 "%s"
 
-#: ../src/auto4_lua.cpp:553
+#: ../src/auto4_lua.cpp:557
 msgid ""
 "Attempted to load an Automation 3 script as an Automation 4 Lua script. "
 "Automation 3 is no longer supported."
@@ -299,7 +340,7 @@ msgstr ""
 "자동화 3 스크립트를 자동화 4 Lua 스크립트로 불러오기를 시도했습니다. 자동화 3"
 "은 더 이상 지원되지 않습니다."
 
-#: ../src/auto4_lua.cpp:827
+#: ../src/auto4_lua.cpp:831
 #, c-format
 msgid ""
 "Runtime error in Lua macro validation function:\n"
@@ -308,22 +349,22 @@ msgstr ""
 "Lua 매크로 유효성 검사 함수에서 런타임 오류 발생 :\n"
 "%s"
 
-#: ../src/auto4_lua.cpp:881
+#: ../src/auto4_lua.cpp:885
 #, c-format
 msgid "Active row %d is out of bounds (must be 1-%u)"
 msgstr "활성 행 %d가 범위를 벗어남(1-%u 범위 내에 있어야 함)"
 
-#: ../src/auto4_lua.cpp:897
+#: ../src/auto4_lua.cpp:901
 #, c-format
 msgid "Selected row %d is out of bounds (must be 1-%u)"
 msgstr "선택한 행 %d가 범위를 벗어남(1-%u 범위 내에 있어야 함)"
 
-#: ../src/auto4_lua.cpp:903
+#: ../src/auto4_lua.cpp:907
 #, c-format
 msgid "Selected row %d is not a dialogue line"
 msgstr "선택한 행 %d는 대화 상자 줄이 아님"
 
-#: ../src/auto4_lua.cpp:969
+#: ../src/auto4_lua.cpp:973
 #, c-format
 msgid ""
 "Runtime error in Lua macro IsActive function:\n"
@@ -332,7 +373,7 @@ msgstr ""
 "Lua 매크로 IsActive 함수에서 런타임 오류 발생 :\n"
 "%s"
 
-#: ../src/auto4_lua.cpp:1075
+#: ../src/auto4_lua.cpp:1079
 #, c-format
 msgid ""
 "Runtime error in Lua config dialog function:\n"
@@ -423,7 +464,7 @@ msgstr "종료"
 
 #: ../src/command/app.cpp:145
 msgid "Exit the application"
-msgstr "응용프로그램 종료"
+msgstr "앱 종료"
 
 #: ../src/command/app.cpp:155
 msgid "&Language..."
@@ -467,15 +508,15 @@ msgstr "새 창"
 
 #: ../src/command/app.cpp:194
 msgid "Open a new application window"
-msgstr "새 응용프로그램 창 열기"
+msgstr "새 앱 창 열기"
 
 #: ../src/command/app.cpp:204
 msgid "&Options..."
 msgstr "옵션(&O)..."
 
-#: ../src/command/app.cpp:205 ../src/dialog_properties.cpp:151
-#: ../src/dialog_timing_processor.cpp:169 ../src/preferences.cpp:132
-#: ../src/preferences.cpp:172
+#: ../src/command/app.cpp:205 ../src/dialog_properties.cpp:182
+#: ../src/dialog_timing_processor.cpp:169 ../src/preferences.cpp:166
+#: ../src/preferences.cpp:206
 msgid "Options"
 msgstr "옵션"
 
@@ -853,7 +894,7 @@ msgid "&Automation..."
 msgstr "자동화(&A)..."
 
 #: ../src/command/automation.cpp:74 ../src/command/automation.cpp:86
-#: ../src/preferences.cpp:342
+#: ../src/preferences.cpp:400
 msgid "Automation"
 msgstr "자동화"
 
@@ -1202,7 +1243,7 @@ msgid "splitting"
 msgstr "분할"
 
 #: ../src/command/edit.cpp:1114 ../src/command/edit.cpp:1115
-#: ../src/subs_edit_ctrl.cpp:398
+#: ../src/subs_edit_ctrl.cpp:417
 msgid "Split at cursor (estimate times)"
 msgstr "커서에서 분할(예상 시간)"
 
@@ -1213,7 +1254,7 @@ msgid ""
 msgstr "커서에서 현재 라인을 분할하여 원래 라인의 길이를 새 라인으로 나눔"
 
 #: ../src/command/edit.cpp:1130 ../src/command/edit.cpp:1131
-#: ../src/subs_edit_ctrl.cpp:397
+#: ../src/subs_edit_ctrl.cpp:416
 msgid "Split at cursor (preserve times)"
 msgstr "커서에서 분할(시간 유지)"
 
@@ -1290,7 +1331,7 @@ msgid "revert line"
 msgstr "라인 되돌리기"
 
 #: ../src/command/edit.cpp:1223 ../src/command/edit.cpp:1224
-#: ../src/preferences.cpp:419
+#: ../src/preferences.cpp:477
 msgid "Clear"
 msgstr "지우기"
 
@@ -1870,8 +1911,8 @@ msgstr "자막 파일 저장"
 #: ../src/dialog_kara_timing_copy.cpp:547 ../src/dialog_search_replace.cpp:143
 #: ../src/dialog_spellchecker.cpp:143 ../src/dialog_spellchecker.cpp:149
 #: ../src/dialog_style_manager.cpp:689 ../src/dialog_style_manager.cpp:695
-#: ../src/dialog_style_manager.cpp:698 ../src/main.cpp:195
-#: ../src/preferences.cpp:275 ../src/preferences.cpp:467
+#: ../src/dialog_style_manager.cpp:698 ../src/main.cpp:202
+#: ../src/preferences.cpp:333 ../src/preferences.cpp:525
 msgid "Error"
 msgstr "오류"
 
@@ -1905,7 +1946,7 @@ msgid "Save subtitles with another name"
 msgstr "다른 이름으로 자막 저장"
 
 #: ../src/command/subtitle.cpp:395 ../src/dialog_export.cpp:127
-#: ../src/dialog_selected_choices.cpp:26 ../src/subs_edit_ctrl.cpp:392
+#: ../src/dialog_selected_choices.cpp:26 ../src/subs_edit_ctrl.cpp:411
 msgid "Select &All"
 msgstr "모두 선택(&A)"
 
@@ -1927,7 +1968,7 @@ msgstr "현재 영상 프레임에 표시되는 모든 대화 대사를 선택"
 
 #: ../src/command/subtitle.cpp:441
 msgid "Spell &Checker..."
-msgstr "맞춤법 검사기(&)..."
+msgstr "맞춤법 검사기(&C)..."
 
 #: ../src/command/subtitle.cpp:442 ../src/dialog_spellchecker.cpp:103
 msgid "Spell Checker"
@@ -2204,7 +2245,7 @@ msgstr "정의된 기준에 따라 라인 선택"
 msgid "&Resample Resolution..."
 msgstr "해상도 재표본화(&R)..."
 
-#: ../src/command/tool.cpp:94 ../src/dialog_resample.cpp:90
+#: ../src/command/tool.cpp:94 ../src/dialog_resample.cpp:114
 msgid "Resample Resolution"
 msgstr "해상도 재표본화"
 
@@ -2219,6 +2260,7 @@ msgid "St&yling Assistant..."
 msgstr "스타일 도우미(&Y)..."
 
 #: ../src/command/tool.cpp:109 ../src/dialog_styling_assistant.cpp:54
+#: default_hotkey.json:223
 msgid "Styling Assistant"
 msgstr "스타일 도우미"
 
@@ -2297,7 +2339,7 @@ msgid "&Translation Assistant..."
 msgstr "번역 도우미(&T)..."
 
 #: ../src/command/tool.cpp:187 ../src/dialog_translation.cpp:65
-#: ../src/preferences.cpp:238
+#: ../src/preferences.cpp:294 default_hotkey.json:291
 msgid "Translation Assistant"
 msgstr "번역 도우미"
 
@@ -2923,7 +2965,7 @@ msgid "E&xtract"
 msgstr "추출(&X)"
 
 #: ../src/dialog_attachments.cpp:79 ../src/dialog_style_manager.cpp:205
-#: ../src/preferences.cpp:615
+#: ../src/preferences.cpp:692
 msgid "&Delete"
 msgstr "삭제(&D)"
 
@@ -3008,7 +3050,7 @@ msgstr "이름"
 msgid "Filename"
 msgstr "파일 이름"
 
-#: ../src/dialog_automation.cpp:136 ../src/preferences.cpp:635
+#: ../src/dialog_automation.cpp:136 ../src/preferences.cpp:712
 msgid "Description"
 msgstr "설명"
 
@@ -3096,7 +3138,7 @@ msgstr "스크립트 자동화 정보"
 msgid "Open autosave file"
 msgstr "자동 저장 파일 열기"
 
-#: ../src/dialog_autosave.cpp:71 ../src/preferences.cpp:79
+#: ../src/dialog_autosave.cpp:71 ../src/preferences.cpp:113
 msgid "Files"
 msgstr "파일"
 
@@ -3118,79 +3160,79 @@ msgstr "%s [원본 백업]"
 msgid "%s [RECOVERED]"
 msgstr "%s [복구 완료]"
 
-#: ../src/dialog_colorpicker.cpp:552
+#: ../src/dialog_colorpicker.cpp:527
 msgid "Select Color"
 msgstr "색상 선택"
 
-#: ../src/dialog_colorpicker.cpp:566
+#: ../src/dialog_colorpicker.cpp:541
 msgid "Color spectrum"
 msgstr "스펙트럼 색상"
 
-#: ../src/dialog_colorpicker.cpp:572
+#: ../src/dialog_colorpicker.cpp:547
 msgid "HSL/L"
 msgstr "HSL/L"
 
-#: ../src/dialog_colorpicker.cpp:572
+#: ../src/dialog_colorpicker.cpp:547
 msgid "HSV/H"
 msgstr "HSV/H"
 
-#: ../src/dialog_colorpicker.cpp:572
+#: ../src/dialog_colorpicker.cpp:547
 msgid "RGB/B"
 msgstr "RGB/B"
 
-#: ../src/dialog_colorpicker.cpp:572
+#: ../src/dialog_colorpicker.cpp:547
 msgid "RGB/G"
 msgstr "RGB/G"
 
-#: ../src/dialog_colorpicker.cpp:572
+#: ../src/dialog_colorpicker.cpp:547
 msgid "RGB/R"
 msgstr "RGB/R"
 
-#: ../src/dialog_colorpicker.cpp:575
+#: ../src/dialog_colorpicker.cpp:550
 msgid "RGB color"
 msgstr "RGB 색상"
 
-#: ../src/dialog_colorpicker.cpp:576
+#: ../src/dialog_colorpicker.cpp:551
 msgid "HSL color"
 msgstr "HSL 색상"
 
-#: ../src/dialog_colorpicker.cpp:577
+#: ../src/dialog_colorpicker.cpp:552
 msgid "HSV color"
 msgstr "HSV 색상"
 
-#: ../src/dialog_colorpicker.cpp:614
+#: ../src/dialog_colorpicker.cpp:589
 msgid "Spectrum mode:"
 msgstr "스펙트럼 모드 :"
 
-#: ../src/dialog_colorpicker.cpp:631
+#: ../src/dialog_colorpicker.cpp:606
 msgid "Blue:"
 msgstr "파랑 :"
 
-#: ../src/dialog_colorpicker.cpp:631
+#: ../src/dialog_colorpicker.cpp:606
 msgid "Green:"
 msgstr "초록 :"
 
-#: ../src/dialog_colorpicker.cpp:631
+#: ../src/dialog_colorpicker.cpp:606
 msgid "Red:"
 msgstr "빨강 :"
 
-#: ../src/dialog_colorpicker.cpp:634
+#: ../src/dialog_colorpicker.cpp:609
 msgid "Alpha:"
 msgstr "알파 :"
 
-#: ../src/dialog_colorpicker.cpp:641 ../src/dialog_colorpicker.cpp:644
+#: ../src/dialog_colorpicker.cpp:616 ../src/dialog_colorpicker.cpp:619
 msgid "Hue:"
 msgstr "색조 :"
 
-#: ../src/dialog_colorpicker.cpp:641
+#: ../src/dialog_colorpicker.cpp:616
 msgid "Lum.:"
 msgstr "명도 :"
 
-#: ../src/dialog_colorpicker.cpp:641 ../src/dialog_colorpicker.cpp:644
+#: ../src/dialog_colorpicker.cpp:616 ../src/dialog_colorpicker.cpp:619
 msgid "Sat.:"
 msgstr "채도 :"
 
-#: ../src/dialog_colorpicker.cpp:644
+#: ../src/dialog_colorpicker.cpp:619
 msgid "Value:"
 msgstr "값 :"
 
@@ -3251,8 +3293,9 @@ msgstr "1080×1920(FHD 세로)"
 msgid "Dummy video options"
 msgstr "더미 영상 옵션"
 
-#: ../src/dialog_dummy_video.cpp:110 ../src/dialog_properties.cpp:136
-#: ../src/dialog_resample.cpp:175 ../src/dialog_resample.cpp:188
+#: ../src/dialog_dummy_video.cpp:110 ../src/dialog_properties.cpp:150
+#: ../src/dialog_properties.cpp:162 ../src/dialog_resample.cpp:195
+#: ../src/dialog_resample.cpp:208
 msgid "×"
 msgstr "×"
 
@@ -3762,85 +3805,97 @@ msgstr "취소"
 msgid "Cancelling..."
 msgstr "취소..."
 
-#: ../src/dialog_properties.cpp:91
+#: ../src/dialog_properties.cpp:98
 msgid "Script Properties"
 msgstr "스크립트 속성"
 
-#: ../src/dialog_properties.cpp:105
+#: ../src/dialog_properties.cpp:112
 msgid "Script"
 msgstr "스크립트"
 
-#: ../src/dialog_properties.cpp:109
+#: ../src/dialog_properties.cpp:116
 msgid "Title:"
 msgstr "제목 :"
 
-#: ../src/dialog_properties.cpp:110
+#: ../src/dialog_properties.cpp:117
 msgid "Original script:"
 msgstr "원본 스크립트 :"
 
-#: ../src/dialog_properties.cpp:111
+#: ../src/dialog_properties.cpp:118
 msgid "Translation:"
 msgstr "번역 :"
 
-#: ../src/dialog_properties.cpp:112
+#: ../src/dialog_properties.cpp:119
 msgid "Editing:"
 msgstr "편집 :"
 
-#: ../src/dialog_properties.cpp:113
+#: ../src/dialog_properties.cpp:120
 msgid "Timing:"
 msgstr "타이밍 :"
 
-#: ../src/dialog_properties.cpp:114
+#: ../src/dialog_properties.cpp:121
 msgid "Synch point:"
 msgstr "동기화 지점 :"
 
-#: ../src/dialog_properties.cpp:115
+#: ../src/dialog_properties.cpp:122
 msgid "Updated by:"
 msgstr "업데이트 :"
 
-#: ../src/dialog_properties.cpp:116
+#: ../src/dialog_properties.cpp:123
 msgid "Update details:"
 msgstr "업데이트 상세 내역 :"
 
-#: ../src/dialog_properties.cpp:122
+#: ../src/dialog_properties.cpp:129
 msgid "Resolution"
 msgstr "해상도"
 
-#: ../src/dialog_properties.cpp:128 ../src/dialog_resample.cpp:150
+#: ../src/dialog_properties.cpp:138 ../src/dialog_resample.cpp:170
 #: ../src/export_framerate.cpp:70
 msgid "From &video"
 msgstr "동영상에서(&V)"
 
-#: ../src/dialog_properties.cpp:144 ../src/dialog_resample.cpp:180
-#: ../src/dialog_resample.cpp:193
+#: ../src/dialog_properties.cpp:148
+msgid "Script: "
+msgstr "스크립트 : "
+
+#: ../src/dialog_properties.cpp:154 ../src/dialog_properties.cpp:169
+msgid "From video"
+msgstr "영상에서"
+
+#: ../src/dialog_properties.cpp:160
+msgid "Layout: "
+msgstr "레이아웃 : "
+
+#: ../src/dialog_properties.cpp:175 ../src/dialog_resample.cpp:200
+#: ../src/dialog_resample.cpp:213
 msgid "YCbCr Matrix:"
 msgstr "YCbCr 매트릭스 :"
 
-#: ../src/dialog_properties.cpp:155
+#: ../src/dialog_properties.cpp:186
 msgid "0: Smart wrapping, top line is wider"
 msgstr "0 : 스마트 래핑, 상단 라인이 더 넓어짐"
 
-#: ../src/dialog_properties.cpp:156
+#: ../src/dialog_properties.cpp:187
 msgid "1: End-of-line word wrapping, only \\N breaks"
 msgstr "1 : 줄 끝 단어 줄 바꿈, \\N만 줄 바꿈"
 
-#: ../src/dialog_properties.cpp:157
+#: ../src/dialog_properties.cpp:188
 msgid "2: No word wrapping, both \\n and \\N break"
 msgstr "2 : 단어 줄 바꿈 없음, \\n과 \\N 모두 나누기"
 
-#: ../src/dialog_properties.cpp:158
+#: ../src/dialog_properties.cpp:189
 msgid "3: Smart wrapping, bottom line is wider"
 msgstr "3 : 스마트 래핑, 결론이 더 넓어짐"
 
-#: ../src/dialog_properties.cpp:162
+#: ../src/dialog_properties.cpp:193
 msgid "Wrap Style: "
 msgstr "랩 스타일: "
 
-#: ../src/dialog_properties.cpp:165
+#: ../src/dialog_properties.cpp:196
 msgid "Scale Border and Shadow"
 msgstr "테두리 및 그림자 크기 조정"
 
-#: ../src/dialog_properties.cpp:166
+#: ../src/dialog_properties.cpp:197
 msgid ""
 "Scale border and shadow together with script/render resolution. If this is "
 "unchecked, relative border and shadow size will depend on renderer."
@@ -3848,47 +3903,47 @@ msgstr ""
 "스크립트/렌더 해상도와 함께 테두리 및 그림자 크기를 조정합니다. 이 옵션을 선"
 "택하지 않으면 렌더러에 따라 상대적인 테두리 및 그림자 크기가 달라집니다."
 
-#: ../src/dialog_properties.cpp:202
+#: ../src/dialog_properties.cpp:235
 msgid "property changes"
 msgstr "속성 변경 사항"
 
-#: ../src/dialog_resample.cpp:114
+#: ../src/dialog_resample.cpp:136
 msgid "Source Resolution"
 msgstr "소스 해상도"
 
-#: ../src/dialog_resample.cpp:115
+#: ../src/dialog_resample.cpp:137
 msgid "Destination Resolution"
 msgstr "대상 해상도"
 
-#: ../src/dialog_resample.cpp:116
+#: ../src/dialog_resample.cpp:138
 msgid "Margin offset"
 msgstr "여백 오프셋"
 
-#: ../src/dialog_resample.cpp:128
+#: ../src/dialog_resample.cpp:150
 msgid "&Symmetrical"
 msgstr "대칭(&S)"
 
-#: ../src/dialog_resample.cpp:152
+#: ../src/dialog_resample.cpp:172
 msgid "From s&cript"
 msgstr "스크립트에서(&C)"
 
-#: ../src/dialog_resample.cpp:155
+#: ../src/dialog_resample.cpp:175
 msgid "Add borders"
 msgstr "테두리 추가"
 
-#: ../src/dialog_resample.cpp:155
+#: ../src/dialog_resample.cpp:175
 msgid "Manual"
 msgstr "메뉴얼"
 
-#: ../src/dialog_resample.cpp:155
+#: ../src/dialog_resample.cpp:175
 msgid "Remove borders"
 msgstr "테두리 제거"
 
-#: ../src/dialog_resample.cpp:155
+#: ../src/dialog_resample.cpp:175
 msgid "Stretch"
 msgstr "스트레치"
 
-#: ../src/dialog_resample.cpp:156
+#: ../src/dialog_resample.cpp:176
 msgid "Aspect Ratio Handling"
 msgstr "종횡비 처리"
 
@@ -4278,7 +4333,7 @@ msgstr "섀도우 박스(libass 전용)"
 msgid "Font"
 msgstr "글꼴"
 
-#: ../src/dialog_style_editor.cpp:182 ../src/preferences.cpp:246
+#: ../src/dialog_style_editor.cpp:182 ../src/preferences.cpp:302
 msgid "Colors"
 msgstr "색상"
 
@@ -4480,7 +4535,7 @@ msgstr ""
 msgid "Update script?"
 msgstr "스크립트를 업데이트하시겠습니까?"
 
-#: ../src/dialog_style_editor.cpp:471 ../src/subs_edit_box.cpp:604
+#: ../src/dialog_style_editor.cpp:471 ../src/subs_edit_box.cpp:605
 msgid "style change"
 msgstr "스타일 변경"
 
@@ -4504,15 +4559,16 @@ msgstr "스타일 하단으로 이동"
 msgid "Sort styles alphabetically"
 msgstr "알파벳순으로 스타일 정렬"
 
-#: ../src/dialog_style_manager.cpp:202 ../src/preferences.cpp:613
+#: ../src/dialog_style_manager.cpp:202 ../src/preferences.cpp:690
 msgid "&New"
 msgstr "새로 만들기(&N)"
 
-#: ../src/dialog_style_manager.cpp:203 ../src/preferences.cpp:614
+#: ../src/dialog_style_manager.cpp:203 ../src/preferences.cpp:691
+#: default_menu.json:0
 msgid "&Edit"
 msgstr "편집(&E)"
 
-#: ../src/dialog_style_manager.cpp:204 ../src/subs_edit_ctrl.cpp:389
+#: ../src/dialog_style_manager.cpp:204 ../src/subs_edit_ctrl.cpp:408
 #: ../src/timeedit_ctrl.cpp:209
 msgid "&Copy"
 msgstr "복사(&C)"
@@ -4549,7 +4605,7 @@ msgstr "저장 장치"
 msgid "Current script"
 msgstr "현재 스크립트"
 
-#: ../src/dialog_style_manager.cpp:283
+#: ../src/dialog_style_manager.cpp:283 default_menu.json:0
 msgid "New"
 msgstr "새로 만들기"
 
@@ -5017,8 +5073,8 @@ msgstr ""
 "Aegisub 업데이트를 확인하는 동안 오류가 발생 :\n"
 "%s\n"
 "\n"
-"다른 응용프로그램이 인터넷에 정상적으로 액세스할 수 있다면 이는 일시적인 서"
-"버 문제일 수 있습니다."
+"다른 앱이 인터넷에 정상적으로 액세스할 수 있다면 이는 일시적인 서버 문제일 "
+"수 있습니다."
 
 #: ../src/dialog_version_check.cpp:381
 msgid "An unknown error occurred while checking for updates to Aegisub."
@@ -5028,8 +5084,8 @@ msgstr "Aegisub 업데이트를 확인하는 동안 알 수 없는 오류가 발
 msgid "Video Details"
 msgstr "영상 상세 정보"
 
-#: ../src/dialog_video_details.cpp:55 ../src/preferences.cpp:170
-#: ../src/preferences.cpp:447
+#: ../src/dialog_video_details.cpp:55 ../src/preferences.cpp:204
+#: ../src/preferences.cpp:505 default_hotkey.json:315
 msgid "Video"
 msgstr "영상"
 
@@ -5056,14 +5112,136 @@ msgid "Length:"
 msgstr "길이 :"
 
 #: ../src/dialog_video_details.cpp:68
+msgid "Actual color matrix:"
+msgstr "실제 색상표 :"
+
+#: ../src/dialog_video_details.cpp:69
+msgid "Forced color matrix:"
+msgstr "강제 색상표 :"
+
+#: ../src/dialog_video_details.cpp:70
+msgid "Actual color range:"
+msgstr "실제 색상 범위 :"
+
+#: ../src/dialog_video_details.cpp:71
+msgid "Forced color range:"
+msgstr "강제 색상 범위 :"
+
+#: ../src/dialog_video_details.cpp:72
 msgid "Decoder:"
 msgstr "디코더 :"
 
-#: ../src/dialog_video_properties.cpp:44
+#: ../src/dialog_video_properties.cpp:135
+#, c-format
+msgid ""
+"The video you have loaded has no specified color matrix. Aegisub will guess "
+"the color matrix to be %s, but there is no guarantee that other programs "
+"will guess the same matrix. This may make the video appear with different "
+"colors in different media players and can prevent subtitle colors from "
+"matching video colors.\n"
+" \n"
+"Consider tagging your video with a color matrix to ensure that your video "
+"displays consistently in all players and that subtitle colors can reliably "
+"match video colors."
+msgstr ""
+"불러온 영상에 색상표 정보가 지정되어 있지 않습니다. Aegisub은 색상표를 %s로 "
+"추정하지만, 다른 앱에서도 동일하게 추정할 것이라는 보장은 없습니다. 이로 인"
+"해 영상이 미디어 재생기마다 다른 색상으로 표시될 수 있으며, 자막 색상이 영상 "
+"색상과 일치하지 않을 수 있습니다.\n"
+"\n"
+"영상에 색상표 태그를 추가하여 모든 재생기에서 영상이 일관되게 표시되고 자막 "
+"색상이 영상 색상과 일치하도록 하는 것을 고려해 보세요."
+
+#: ../src/dialog_video_properties.cpp:140
+msgid "Untagged video"
+msgstr "태그 없는 영상"
+
+#: ../src/dialog_video_properties.cpp:145
+msgid ""
+"The video you have loaded has HDR and/or WCG colors. While ordinary dialogue "
+"subtitles will work fine on such videos, matching video colors using "
+"subtitles will not be possible on HDR and/or WCG footage."
+msgstr ""
+"불러오신 영상에는 HDR 및/또는 WCG 색상이 포함되어 있습니다. 일반적인 대사 자"
+"막은 이러한 영상에서도 문제없이 표시되지만, HDR 및/또는 WCG 영상의 색상에 맞"
+"춰 자막 색상을 조정하는 것은 불가능합니다."
+
+#: ../src/dialog_video_properties.cpp:148
+msgid "HDR and/or WCG video"
+msgstr "HDR / WCG 영상"
+
+#: ../src/dialog_video_properties.cpp:161
+#, c-format
+msgid ""
+"The current subtitle file has no YCbCr Matrix set.\n"
+"\n"
+"If you plan to use this subtitle file on this newly loaded video file,\n"
+"you should set the subtitle file's YCbCr Matrix to the video's color space "
+"(\"%s\").\n"
+"\n"
+"If you plan to use a different video file, you may want to\n"
+"leave the YCbCr Matrix unset until you load the correct video file.\n"
+"\n"
+"This prompt can be configured in the preferences."
+msgstr ""
+"현재 자막 파일에는 YCbCr 매트릭스가 설정되어 있지 않습니다.\n"
+"\n"
+"새로 불러온 영상 파일에서 이 자막 파일을 사용하려면,\n"
+"자막 파일의 YCbCr 매트릭스를 해당 영상의 색 공간인 '%s'(으)로 설정해야 합니"
+"다.\n"
+"\n"
+"다른 영상 파일을 사용할 계획이라면,\n"
+"올바른 영상 파일을 불러올 때까지 YCbCr 매트릭스를 설정하지 않은 상태로 두는 "
+"것이 좋습니다.\n"
+"\n"
+"이 알림은 환경 설정에서 구성할 수 있습니다."
+
+#: ../src/dialog_video_properties.cpp:166
+msgid "Set script's YCbCr Matrix?"
+msgstr "스크립트의 YCbCr 매트릭스를 설정할까요?"
+
+#: ../src/dialog_video_properties.cpp:167
+msgid "Leave YCbCr Matrix unset"
+msgstr "YCbCr 매트릭스 설정하지 않음"
+
+#: ../src/dialog_video_properties.cpp:167
+#: ../src/dialog_video_properties.cpp:226
+#, c-format
+msgid "Set script's YCbCr Matrix to the video's (\"%s\")"
+msgstr "스크립트의 YCbCr 매트릭스를 영상(\"%s\")의 것으로 설정"
+
+#: ../src/dialog_video_properties.cpp:221
+#, c-format
+msgid ""
+"This video's recommended YCbCr Matrix (\"%s\") differs from the subtitle "
+"file's YCbCr Matrix (\"%s\").\n"
+"\n"
+"If this new video's colors look identical to the video the subtitle file was "
+"originally authored for,\n"
+"then the subtitle file's YCbCr Matrix should be set to the video's YCbCr "
+"Matrix."
+msgstr ""
+"이 영상의 권장 YCbCr 매트릭스(\"%s\")가 자막 파일의 YCbCr 매트릭스(\"%s\")와 "
+"다릅니다.\n"
+"\n"
+"만약 이 새로운 영상의 색감이 해당 자막 파일이 원래 제작되었던 영상과 동일하"
+"게 보인다면,\n"
+"자막 파일의 YCbCr 매트릭스를 이 영상의 YCbCr 매트릭스로 설정해야 합니다."
+
+#: ../src/dialog_video_properties.cpp:225
+msgid "YCbCr Matrix mismatch"
+msgstr "YCbCr 매트릭스 불일치"
+
+#: ../src/dialog_video_properties.cpp:226
+#, c-format
+msgid "Leave script's YCbCr Matrix as it is (\"%s\")"
+msgstr "스크립트의 YCbCr 매트릭스를 그대로 유지(\"%s\")"
+
+#: ../src/dialog_video_properties.cpp:257
 msgid "Resolution mismatch"
 msgstr "해상도 불일치"
 
-#: ../src/dialog_video_properties.cpp:47
+#: ../src/dialog_video_properties.cpp:260
 #, c-format
 msgid ""
 "The resolution of the loaded video and the resolution specified for the "
@@ -5081,29 +5259,152 @@ msgstr ""
 "\n"
 "영상과 일치하도록 자막 해상도를 수정하시겠습니까?"
 
-#: ../src/dialog_video_properties.cpp:58 ../src/dialog_video_properties.cpp:67
-msgid "Set to video resolution"
-msgstr "영상 해상도로 설정"
+#: ../src/dialog_video_properties.cpp:271
+#: ../src/dialog_video_properties.cpp:280
+msgid "Leave resolution as it is"
+msgstr "해상도 유지"
 
-#: ../src/dialog_video_properties.cpp:59
+#: ../src/dialog_video_properties.cpp:272
 msgid "Resample script (stretch to new aspect ratio)"
 msgstr "스크립트 재표본화(새 종횡비로 늘이기)"
 
-#: ../src/dialog_video_properties.cpp:60
+#: ../src/dialog_video_properties.cpp:273
 msgid "Resample script (add borders)"
 msgstr "스크립트 재표본화(테두리 추가)"
 
-#: ../src/dialog_video_properties.cpp:61
+#: ../src/dialog_video_properties.cpp:274
 msgid "Resample script (remove borders)"
 msgstr "스크립트 재표본화(테두리 제거)"
 
-#: ../src/dialog_video_properties.cpp:68
+#: ../src/dialog_video_properties.cpp:281
 msgid "Resample script"
 msgstr "스크립트 재표본화"
 
-#: ../src/dialog_video_properties.cpp:168
+#: ../src/dialog_video_properties.cpp:389
+#, c-format
+msgid ""
+"The current subtitle file has no layout resolution set.\n"
+"\n"
+"If you plan to use this subtitle file on this newly loaded video file,\n"
+"you should set the subtitle file's layout resolution to the video's display "
+"resolution.\n"
+"\n"
+"If you plan to use a different video file, you may want to leave\n"
+"the layout resolution unset until you load the correct video file.\n"
+"\n"
+"If you are adapting an existing old subtitle file that does not yet have\n"
+"a layout resolution set, you should set its layout resolution to the "
+"resolution\n"
+"of the video the subtitle file was intended to be played back on.\n"
+"Often, this is the same as the file's script resolution. (%d × %d)\n"
+"\n"
+"This prompt can be configured in the preferences."
+msgstr ""
+"현재 자막 파일에는 레이아웃 해상도가 설정되어 있지 않습니다.\n"
+"\n"
+"이 자막 파일을 새로 불러온 영상 파일에 사용하려는 경우,\n"
+"자막 파일의 레이아웃 해상도를 해당 영상의 표시 해상도와 일치하도록 설정해야 "
+"합니다.\n"
+"\n"
+"만약 다른 영상 파일을 사용할 계획이라면,\n"
+"올바른 영상 파일을 불러올 때까지 레이아웃 해상도를 설정하지 않은 상태로 두는 "
+"것이 좋습니다.\n"
+"\n"
+"레이아웃 해상도가 설정되지 않은 기존 자막 파일을 수정하는 경우,\n"
+"해당 자막 파일이 원래 재생될 예정이었던 영상의 해상도로 레이아웃 해상도를 설"
+"정해야 합니다.\n"
+"대부분의 경우 이는 파일의 스크립트 해석과 동일합니다. (%d × %d)\n"
+"\n"
+"이 알림은 환경 설정에서 구성할 수 있습니다."
+
+#: ../src/dialog_video_properties.cpp:403
+msgid "Set script's layout resolution?"
+msgstr "스크립트의 레이아웃 해상도를 설정하시겠습니까?"
+
+#: ../src/dialog_video_properties.cpp:404
+msgid "Leave layout resolution unset"
+msgstr "레이아웃 해상도를 설정하지 않음"
+
+#: ../src/dialog_video_properties.cpp:405
+#: ../src/dialog_video_properties.cpp:484
+#, c-format
+msgid "Set script's layout resolution to the video's (%d × %d)"
+msgstr "스크립트의 레이아웃 해상도를 영상의 해상도(%d × %d)로 설정"
+
+#: ../src/dialog_video_properties.cpp:406
+#, c-format
+msgid "Set script's layout resolution to its script resolution (%d × %d)"
+msgstr "스크립트의 레이아웃 해상도를 해당 스크립트 해상도(%d × %d)로 설정"
+
+#: ../src/dialog_video_properties.cpp:464
+#, c-format
+msgid ""
+"The resolution of the loaded video and the layout resolution specified for "
+"the subtitles don't match.\n"
+"\n"
+"Video resolution:    %d × %d\n"
+"Subtitle layout resolution:    %d × %d\n"
+"\n"
+"Usually, this is not an issue, and you may leave the subtitle file's layout "
+"resolution as it is.\n"
+"If your subtitle file does not contain any significant formatting and you "
+"now intend to perform\n"
+"formatting on the newly loaded video, you may want to set the script's "
+"layout resolution\n"
+"to the video's display resolution."
+msgstr ""
+"불러온 영상의 해상도와 자막 파일에 지정된 레이아웃 해상도가 일치하지 않습니"
+"다.\n"
+"\n"
+"영상 해상도 :    %d × %d\n"
+"자막 레이아웃 해상도 :    %d × %d\n"
+"\n"
+"일반적으로는 문제가 되지 않으므로, 자막 파일의 레이아웃 해상도를 그대로 두어"
+"도 무방합니다.\n"
+"만약 자막 파일에 특별한 서식이 포함되어 있지 않고, 새로 불러온 영상에 맞춰 서"
+"식을 새로 지정하려는 경우라면,\n"
+"자막 스크립트의 레이아웃 해상도를 영상의 표시 해상도와 동일하게 설정하는 것"
+"이 좋습니다."
+
+#: ../src/dialog_video_properties.cpp:475
+#, c-format
+msgid ""
+"The resolution of the loaded video and the layout resolution specified for "
+"the subtitles differ in aspect ratios.\n"
+"\n"
+"Video resolution:    %d × %d\n"
+"Subtitle layout resolution:    %d × %d\n"
+"\n"
+"Change layout resolution of subtitles to match video?"
+msgstr ""
+"불러온 영상의 해상도와 자막에 설정된 레이아웃 해상도 간에 화면 비율 차이가 있"
+"습니다.\n"
+"\n"
+"영상 해상도 : %d × %d\n"
+"자막 해상도 : %d × %d\n"
+"\n"
+"자막의 레이아웃 해상도를 영상에 맞춰 변경하시겠습니까?"
+
+#: ../src/dialog_video_properties.cpp:483
+msgid "Layout resolution mismatch"
+msgstr "레이아웃 해상도 불일치"
+
+#: ../src/dialog_video_properties.cpp:484
+#, c-format
+msgid "Leave layout resolution as it is (%d × %d)"
+msgstr "레이아웃 해상도 그대로 유지(%d × %d)"
+
+#: ../src/dialog_video_properties.cpp:509
+msgid "change ycbcr matrix"
+msgstr "YCbCr 매트릭스 변경"
+
+#: ../src/dialog_video_properties.cpp:512
 msgid "change script resolution"
 msgstr "스크립트 해상도 변경"
+
+#: ../src/dialog_video_properties.cpp:515
+msgid "change layout resolution"
+msgstr "레이아웃 해상도 변경"
 
 #: ../src/export_fixstyle.cpp:46
 msgid "Fix Styles"
@@ -5316,7 +5617,7 @@ msgstr "초당 문자수"
 msgid "Invalid command name for hotkey"
 msgstr "단축키에 잘못된 명령어 이름"
 
-#: ../src/main.cpp:195
+#: ../src/main.cpp:202
 #, c-format
 msgid ""
 "Configuration file is invalid. Error reported:\n"
@@ -5325,7 +5626,7 @@ msgstr ""
 "구성 파일이 유효하지 않습니다. 보고된 오류 메시지 :\n"
 "%s"
 
-#: ../src/main.cpp:259
+#: ../src/main.cpp:266
 #, c-format
 msgid ""
 "Oops, Aegisub has crashed!\n"
@@ -5344,11 +5645,11 @@ msgstr ""
 "\n"
 "Aegisub가 종료됩니다."
 
-#: ../src/main.cpp:288
+#: ../src/main.cpp:295
 msgid "Check for updates?"
 msgstr "업데이트를 확인하시겠습니까?"
 
-#: ../src/main.cpp:288
+#: ../src/main.cpp:295
 msgid ""
 "Do you want Aegisub to check for updates whenever it starts? You can still "
 "do it manually via the Help menu."
@@ -5356,23 +5657,23 @@ msgstr ""
 "Aegisub가 시작될 때마다 업데이트를 확인하도록 하시겠습니까? 계속 도움말 메뉴"
 "를 통해 수동으로 확인할 수 있습니다."
 
-#: ../src/main.cpp:294
+#: ../src/main.cpp:301
 msgid "Error saving config file"
 msgstr "설정 파일 저장 중 오류 발생"
 
-#: ../src/main.cpp:310 ../src/main.cpp:314 ../src/main.cpp:319
+#: ../src/main.cpp:317 ../src/main.cpp:321 ../src/main.cpp:326
 msgid "Fatal error while initializing"
 msgstr "초기화 중 치명적인 오류 발생"
 
-#: ../src/main.cpp:319
+#: ../src/main.cpp:326
 msgid "Unhandled exception"
 msgstr "처리되지 않은 예외"
 
-#: ../src/main.cpp:407 ../src/main.cpp:410
+#: ../src/main.cpp:414 ../src/main.cpp:417
 msgid "Program error"
 msgstr "프로그램 오류"
 
-#: ../src/main.cpp:410
+#: ../src/main.cpp:417
 #, c-format
 msgid ""
 "Aegisub has crashed while starting up!\n"
@@ -5383,7 +5684,7 @@ msgstr ""
 "\n"
 "마지막으로 시도한 시작 단계 : %s."
 
-#: ../src/main.cpp:424
+#: ../src/main.cpp:431
 #, c-format
 msgid ""
 "An unexpected error has occurred. Please save your work and restart "
@@ -5395,7 +5696,7 @@ msgstr ""
 "\n"
 "오류 메시지 : %s"
 
-#: ../src/main.cpp:425
+#: ../src/main.cpp:432
 msgid "Exception in event handler"
 msgstr "이벤트 핸들러에서 예외 발생"
 
@@ -5407,84 +5708,88 @@ msgstr "비어 있음"
 msgid "&Recent"
 msgstr "최근 항목(&R)"
 
-#: ../src/menu.cpp:466
+#: ../src/menu.cpp:467
 msgid "No Automation macros loaded"
 msgstr "불러온 매크로 자동화 없음"
 
-#: ../src/mkv_wrap.cpp:241
+#: ../src/mkv_wrap.cpp:246
 msgid "Choose which track to read:"
 msgstr "읽을 트랙을 선택 :"
 
-#: ../src/mkv_wrap.cpp:241
+#: ../src/mkv_wrap.cpp:246
 msgid "Multiple subtitle tracks found"
 msgstr "여러 자막 트랙 발견"
 
-#: ../src/mkv_wrap.cpp:286
+#: ../src/mkv_wrap.cpp:291
 msgid "Parsing Matroska"
 msgstr "마트로스카(MKV) 구문 분석"
 
-#: ../src/mkv_wrap.cpp:286
+#: ../src/mkv_wrap.cpp:291
 msgid "Reading subtitles from Matroska file."
 msgstr "마트로스카(MKV) 파일에서 자막을 읽습니다."
 
-#: ../src/preferences.cpp:64 ../src/preferences.cpp:66
-#: ../src/preferences.cpp:344 ../src/preferences.cpp:365
+#: ../src/preferences.cpp:98 ../src/preferences.cpp:100
+#: ../src/preferences.cpp:402 ../src/preferences.cpp:423
 msgid "General"
 msgstr "일반"
 
-#: ../src/preferences.cpp:67
+#: ../src/preferences.cpp:101
 msgid "Check for updates on startup"
 msgstr "시작 시, 업데이트 확인"
 
-#: ../src/preferences.cpp:68
+#: ../src/preferences.cpp:102
 msgid "Show main toolbar"
 msgstr "기본 도구 모음 표시"
 
-#: ../src/preferences.cpp:69
+#: ../src/preferences.cpp:103
 msgid "Save UI state in subtitles files"
 msgstr "자막 파일에 UI 상태 저장"
 
-#: ../src/preferences.cpp:72
+#: ../src/preferences.cpp:106
 msgid "Toolbar Icon Size"
 msgstr "도구 모음 아이콘 크기"
 
-#: ../src/preferences.cpp:73
+#: ../src/preferences.cpp:107 ../src/preferences.cpp:250 default_hotkey.json:2
 msgid "Always"
 msgstr "항상"
 
-#: ../src/preferences.cpp:73 ../src/preferences.cpp:206
+#: ../src/preferences.cpp:107 ../src/preferences.cpp:240
+#: ../src/preferences.cpp:246 ../src/preferences.cpp:258
+#: ../src/preferences.cpp:262
 msgid "Ask"
 msgstr "표시"
 
-#: ../src/preferences.cpp:73 ../src/preferences.cpp:206
+#: ../src/preferences.cpp:107 ../src/preferences.cpp:240
+#: ../src/preferences.cpp:246 ../src/preferences.cpp:250
+#: ../src/preferences.cpp:258 ../src/preferences.cpp:262
 msgid "Never"
 msgstr "표시 안 함"
 
-#: ../src/preferences.cpp:75
+#: ../src/preferences.cpp:109
 msgid "Automatically load linked files"
 msgstr "연결된 파일 자동 불러오기"
 
-#: ../src/preferences.cpp:76
+#: ../src/preferences.cpp:110
 msgid "Undo Levels"
 msgstr "레벨 실행 취소"
 
-#: ../src/preferences.cpp:78
+#: ../src/preferences.cpp:112
 msgid "Recently Used Lists"
 msgstr "최근 사용 목록"
 
-#: ../src/preferences.cpp:80
+#: ../src/preferences.cpp:114
 msgid "Find/Replace"
 msgstr "찾기/바꾸기"
 
-#: ../src/preferences.cpp:86
+#: ../src/preferences.cpp:120
 msgid "Default styles"
 msgstr "기본 스타일"
 
-#: ../src/preferences.cpp:88
+#: ../src/preferences.cpp:122
 msgid "Default style catalogs"
 msgstr "기본 스타일 카탈로그"
 
-#: ../src/preferences.cpp:92
+#: ../src/preferences.cpp:126
 msgid ""
 "The chosen style catalogs will be loaded when you start a new file or import "
 "files in the various formats.\n"
@@ -5496,580 +5801,630 @@ msgstr ""
 "\n"
 "스타일 카탈로그는 스타일 관리자에서 설정할 수 있습니다."
 
-#: ../src/preferences.cpp:119
+#: ../src/preferences.cpp:153
 msgid "New files"
 msgstr "새 파일"
 
-#: ../src/preferences.cpp:120
+#: ../src/preferences.cpp:154
 msgid "MicroDVD import"
 msgstr "MicroDVD 가져오기"
 
-#: ../src/preferences.cpp:121
+#: ../src/preferences.cpp:155
 msgid "SRT import"
 msgstr "SRT 가져오기"
 
-#: ../src/preferences.cpp:122
+#: ../src/preferences.cpp:156
 msgid "TTXT import"
 msgstr "TTXT 가져오기"
 
-#: ../src/preferences.cpp:123
+#: ../src/preferences.cpp:157
 msgid "Plain text import"
 msgstr "일반 문서 가져오기"
 
-#: ../src/preferences.cpp:130 ../src/preferences.cpp:380
+#: ../src/preferences.cpp:164 ../src/preferences.cpp:438 default_hotkey.json:37
 msgid "Audio"
 msgstr "음향"
 
-#: ../src/preferences.cpp:133
+#: ../src/preferences.cpp:167
 msgid "Default mouse wheel to zoom"
 msgstr "확대/축소를 위한 기본 마우스 휠"
 
-#: ../src/preferences.cpp:134
+#: ../src/preferences.cpp:168
 msgid "Lock scroll on cursor"
 msgstr "커서 스크롤 잠금"
 
-#: ../src/preferences.cpp:135
+#: ../src/preferences.cpp:169
 msgid "Snap markers by default"
 msgstr "기본적으로 스냅 마커 사용"
 
-#: ../src/preferences.cpp:136
+#: ../src/preferences.cpp:170
 msgid "Auto-focus on mouse over"
 msgstr "마우스 오버 시, 자동 초점"
 
-#: ../src/preferences.cpp:137
+#: ../src/preferences.cpp:171
 msgid "Play audio when stepping in video"
 msgstr "영상 재생 시, 음향 재생"
 
-#: ../src/preferences.cpp:138
+#: ../src/preferences.cpp:172
 msgid "Left-click-drag moves end marker"
 msgstr "좌 클릭-드래그하여 종료 마커 이동"
 
-#: ../src/preferences.cpp:139
+#: ../src/preferences.cpp:173
 msgid "Default timing length (ms)"
 msgstr "기본 타이밍 길이(밀리초)"
 
-#: ../src/preferences.cpp:140
+#: ../src/preferences.cpp:174
 msgid "Default lead-in length (ms)"
 msgstr "기본 리드인 길이(밀리초)"
 
-#: ../src/preferences.cpp:141
+#: ../src/preferences.cpp:175
 msgid "Default lead-out length (ms)"
 msgstr "기본 리드아웃 길이(밀리초)"
 
-#: ../src/preferences.cpp:143
+#: ../src/preferences.cpp:177
 msgid "Marker drag-start sensitivity (px)"
 msgstr "마커 드래그 시작 감도(픽셀)"
 
-#: ../src/preferences.cpp:144
+#: ../src/preferences.cpp:178
 msgid "Line boundary thickness (px)"
 msgstr "라인 테두리 두께(픽셀)"
 
-#: ../src/preferences.cpp:145
+#: ../src/preferences.cpp:179
 msgid "Maximum snap distance (px)"
 msgstr "최대 스냅 거리(픽셀)"
 
-#: ../src/preferences.cpp:147
+#: ../src/preferences.cpp:181
 msgid "Don't show"
 msgstr "표시 안 함"
 
-#: ../src/preferences.cpp:147
+#: ../src/preferences.cpp:181
 msgid "Show all"
 msgstr "모두 표시"
 
-#: ../src/preferences.cpp:147
+#: ../src/preferences.cpp:181
 msgid "Show previous"
 msgstr "이전 표기"
 
-#: ../src/preferences.cpp:147
+#: ../src/preferences.cpp:181
 msgid "Show previous and next"
 msgstr "이전 및 다음 항목 표시"
 
-#: ../src/preferences.cpp:149
+#: ../src/preferences.cpp:183
 msgid "Show inactive lines"
 msgstr "비활성 라인 표시"
 
-#: ../src/preferences.cpp:151
+#: ../src/preferences.cpp:185
 msgid "Include commented inactive lines"
 msgstr "설명이 달린 비활성 라인 포함"
 
-#: ../src/preferences.cpp:153
+#: ../src/preferences.cpp:187
 msgid "Display Visual Options"
 msgstr "시각 옵션 표시"
 
-#: ../src/preferences.cpp:154
+#: ../src/preferences.cpp:188
 msgid "Keyframes in dialogue mode"
 msgstr "대화 상자 모드의 키프레임"
 
-#: ../src/preferences.cpp:155
+#: ../src/preferences.cpp:189
 msgid "Keyframes in karaoke mode"
 msgstr "가라오케 모드의 키프레임"
 
-#: ../src/preferences.cpp:156
+#: ../src/preferences.cpp:190
 msgid "Cursor time"
 msgstr "커서 시간"
 
-#: ../src/preferences.cpp:157
+#: ../src/preferences.cpp:191
 msgid "Video position"
 msgstr "영상 위치"
 
-#: ../src/preferences.cpp:158 ../src/preferences.cpp:260
+#: ../src/preferences.cpp:192 ../src/preferences.cpp:318
 msgid "Seconds boundaries"
 msgstr "초 단위 경계"
 
-#: ../src/preferences.cpp:160
+#: ../src/preferences.cpp:194
 msgid "Waveform Style"
 msgstr "파형 스타일"
 
-#: ../src/preferences.cpp:162
+#: ../src/preferences.cpp:196
 msgid "Audio labels"
 msgstr "음향 라벨"
 
-#: ../src/preferences.cpp:173
+#: ../src/preferences.cpp:207
 msgid "Show keyframes in slider"
 msgstr "슬라이더에 키프레임 표시"
 
-#: ../src/preferences.cpp:175
+#: ../src/preferences.cpp:209
 msgid "Only show visual tools when mouse is over video"
 msgstr "마우스가 영상 위에 있을 때만 시각 도구 표시"
 
-#: ../src/preferences.cpp:177
+#: ../src/preferences.cpp:211
 msgid "Seek video to line start on selection change"
 msgstr "선택 변경 시, 영상에서 라인 시작 찾기"
 
-#: ../src/preferences.cpp:179
+#: ../src/preferences.cpp:213
 msgid "Automatically open audio when opening video"
 msgstr "영상를 열 때, 음향 자동 열기"
 
-#: ../src/preferences.cpp:182
+#: ../src/preferences.cpp:216
 msgid "Does nothing"
 msgstr "아무것도 하지 않음"
 
-#: ../src/preferences.cpp:182
+#: ../src/preferences.cpp:216
 msgid "Pans the video"
 msgstr "영상 좌우 반전"
 
-#: ../src/preferences.cpp:182
+#: ../src/preferences.cpp:216
 msgid "Pans the video (X/Y swapped)"
 msgstr "영상 좌우 반전(X/Y 축 전환)"
 
-#: ../src/preferences.cpp:182
+#: ../src/preferences.cpp:216
 msgid "Resizes the video box"
 msgstr "영상 상자 크기 조정"
 
-#: ../src/preferences.cpp:182
+#: ../src/preferences.cpp:216
 msgid "Resizes the video box (reversed)"
 msgstr "영상 박스 크기 조정(반전)"
 
-#: ../src/preferences.cpp:182
+#: ../src/preferences.cpp:216
 msgid "Zooms the video"
 msgstr "영상 확대"
 
-#: ../src/preferences.cpp:182
+#: ../src/preferences.cpp:216
 msgid "Zooms the video (reversed)"
 msgstr "영상 확대(반전)"
 
-#: ../src/preferences.cpp:184
+#: ../src/preferences.cpp:218
 msgid "Scrolling on the video display"
 msgstr "영상 화면에서 스크롤하기"
 
-#: ../src/preferences.cpp:185
+#: ../src/preferences.cpp:219
 msgid "Ctrl+Scrolling on the video display"
 msgstr "Ctrl 키를 누른 채 영상 화면을 스크롤하기"
 
-#: ../src/preferences.cpp:186
+#: ../src/preferences.cpp:220
 msgid "Shift+Scrolling on the video display"
 msgstr "영상 화면에서 Shift 키를 누른 채 스크롤하기"
 
-#: ../src/preferences.cpp:190
+#: ../src/preferences.cpp:224
 msgid "Default Zoom"
 msgstr "기본 확대/축소"
 
-#: ../src/preferences.cpp:192
+#: ../src/preferences.cpp:226
 msgid "Fast jump step in frames"
 msgstr "프레임간 빠른 이동"
 
-#: ../src/preferences.cpp:196
+#: ../src/preferences.cpp:230
 msgid "Screenshot save path"
 msgstr "스크린샷 저장 경로"
 
-#: ../src/preferences.cpp:198
+#: ../src/preferences.cpp:232
 msgid "Script Resolution"
 msgstr "스크립트 해상도"
 
-#: ../src/preferences.cpp:199
+#: ../src/preferences.cpp:233
 msgid "Use resolution of first video opened"
 msgstr "처음 연 영상 해상도 사용"
 
-#: ../src/preferences.cpp:202
+#: ../src/preferences.cpp:236
 msgid "Default width"
 msgstr "기본 폭"
 
-#: ../src/preferences.cpp:204
+#: ../src/preferences.cpp:238
 msgid "Default height"
 msgstr "기본 높이"
 
-#: ../src/preferences.cpp:206
+#: ../src/preferences.cpp:240
 msgid "Always resample"
 msgstr "항상 재표본화"
 
-#: ../src/preferences.cpp:206
-msgid "Always set"
-msgstr "항상 설정"
-
-#: ../src/preferences.cpp:208
+#: ../src/preferences.cpp:242
 msgid "Match video resolution on open"
 msgstr "영상 해상도 맞추기"
 
-#: ../src/preferences.cpp:215
+#: ../src/preferences.cpp:244
+msgid "Layout Resolution"
+msgstr "레이아웃 해상도"
+
+#: ../src/preferences.cpp:246 ../src/preferences.cpp:258
+#: ../src/preferences.cpp:262
+msgid "Always set"
+msgstr "항상 설정"
+
+#: ../src/preferences.cpp:246
+msgid "Always set from script resolution"
+msgstr "항상 스크립트 해상도에서 설정"
+
+#: ../src/preferences.cpp:248
+msgid "Set layout resolution from video on open"
+msgstr "파일을 열 때, 영상에서 레이아웃 해상도 설정"
+
+#: ../src/preferences.cpp:250
+msgid "When aspect ratio changes"
+msgstr "화면비가 변경될 때"
+
+#: ../src/preferences.cpp:252
+msgid "Prompt on layout resolution mismatch"
+msgstr "레이아웃 해상도 불일치에 대한 알림"
+
+#: ../src/preferences.cpp:254
+msgid "YCbCr Matrix"
+msgstr "YCbCr 매트릭스"
+
+#: ../src/preferences.cpp:255
+msgid "Warn on untagged video color matrix"
+msgstr "태그가 지정되지 않은 영상 색상표에 대해 경고"
+
+#: ../src/preferences.cpp:256
+msgid "Warn on HDR/WCG video"
+msgstr "HDR/WCG 영상에 대한 경고"
+
+#: ../src/preferences.cpp:260
+msgid "Use video's YCbCr Matrix when script has no matrix set"
+msgstr ""
+"스크립트에 매트릭스가 설정되어 있지 않은 경우, 영상의 YCbCr 매트릭스 사용"
+
+#: ../src/preferences.cpp:264
+msgid "Match video's YCbCr Matrix on open"
+msgstr "파일을 열 때, 영상의 YCbCr 매트릭스 맞추기"
+
+#: ../src/preferences.cpp:271
 msgid "Interface"
 msgstr "인터페이스"
 
-#: ../src/preferences.cpp:217
+#: ../src/preferences.cpp:273
 msgid "Edit Box"
 msgstr "편집 상자"
 
-#: ../src/preferences.cpp:218
+#: ../src/preferences.cpp:274
 msgid "Enable call tips"
 msgstr "팁 기능 사용"
 
-#: ../src/preferences.cpp:219
+#: ../src/preferences.cpp:275
 msgid "Overwrite in time boxes"
 msgstr "타임박스에 덮어쓰기"
 
-#: ../src/preferences.cpp:220
+#: ../src/preferences.cpp:276
 msgid "Shift+Enter adds \\n"
 msgstr "Shift+Enter 누르면 \\n 추가"
 
-#: ../src/preferences.cpp:221
+#: ../src/preferences.cpp:277
 msgid "Enable syntax highlighting"
 msgstr "구문 강조 표시 활성화"
 
-#: ../src/preferences.cpp:222
+#: ../src/preferences.cpp:278
 msgid "Dictionaries path"
 msgstr "사전 경로"
 
-#: ../src/preferences.cpp:225
+#: ../src/preferences.cpp:281
 msgid "Character Counter"
 msgstr "글자 수"
 
-#: ../src/preferences.cpp:226
+#: ../src/preferences.cpp:282
 msgid "Maximum characters per line"
 msgstr "라인당 최대 글자 수"
 
-#: ../src/preferences.cpp:227
+#: ../src/preferences.cpp:283
 msgid "Characters Per Second Warning Threshold"
 msgstr "초당 문자 수 경고 임계값"
 
-#: ../src/preferences.cpp:228
+#: ../src/preferences.cpp:284
 msgid "Characters Per Second Error Threshold"
 msgstr "초당 문자 오류 임계값"
 
-#: ../src/preferences.cpp:229
+#: ../src/preferences.cpp:285
 msgid "Ignore whitespace"
 msgstr "공백 무시"
 
-#: ../src/preferences.cpp:230
+#: ../src/preferences.cpp:286
 msgid "Ignore punctuation"
 msgstr "문장 부호 무시"
 
-#: ../src/preferences.cpp:232
+#: ../src/preferences.cpp:288
 msgid "Grid"
 msgstr "그리드"
 
-#: ../src/preferences.cpp:233
+#: ../src/preferences.cpp:289
 msgid "Focus grid on click"
 msgstr "클릭 시, 초점 그리드"
 
-#: ../src/preferences.cpp:234
+#: ../src/preferences.cpp:290
 msgid "Highlight visible subtitles"
 msgstr "보이는 자막 강조 표시"
 
-#: ../src/preferences.cpp:235
+#: ../src/preferences.cpp:291
 msgid "Hide overrides symbol"
 msgstr "재정의 기호 숨기기"
 
-#: ../src/preferences.cpp:239
+#: ../src/preferences.cpp:295
 msgid "Skip over whitespace"
 msgstr "공백 건너뛰기"
 
-#: ../src/preferences.cpp:254
+#: ../src/preferences.cpp:310
 msgid "Audio Display"
 msgstr "음향 화면"
 
-#: ../src/preferences.cpp:255
+#: ../src/preferences.cpp:311
 msgid "Play cursor"
 msgstr "커서 재생"
 
-#: ../src/preferences.cpp:256
+#: ../src/preferences.cpp:312
+msgid "Current frame range"
+msgstr "현재 프레임 범위"
+
+#: ../src/preferences.cpp:313
+msgid "Previous frame range"
+msgstr "이전 프레임 범위"
+
+#: ../src/preferences.cpp:314
 msgid "Line boundary start"
 msgstr "라인 경계 시작"
 
-#: ../src/preferences.cpp:257
+#: ../src/preferences.cpp:315
 msgid "Line boundary end"
 msgstr "라인 경계 끝"
 
-#: ../src/preferences.cpp:258
+#: ../src/preferences.cpp:316
 msgid "Line boundary inactive line"
 msgstr "라인 경계 비활성 라인"
 
-#: ../src/preferences.cpp:259
+#: ../src/preferences.cpp:317
 msgid "Syllable boundaries"
 msgstr "음절 경계"
 
-#: ../src/preferences.cpp:262
+#: ../src/preferences.cpp:320
 msgid "Syntax Highlighting"
 msgstr "구문 강조 표시"
 
-#: ../src/preferences.cpp:263
+#: ../src/preferences.cpp:321
 msgid "Background"
 msgstr "배경"
 
-#: ../src/preferences.cpp:264
+#: ../src/preferences.cpp:322
 msgid "Normal"
 msgstr "보통"
 
-#: ../src/preferences.cpp:265
+#: ../src/preferences.cpp:323
 msgid "Comments"
 msgstr "설명"
 
-#: ../src/preferences.cpp:266
+#: ../src/preferences.cpp:324
 msgid "Drawing Commands"
 msgstr "그리기 명령"
 
-#: ../src/preferences.cpp:267
+#: ../src/preferences.cpp:325
 msgid "Drawing X Coords"
 msgstr "X 좌표 그리기"
 
-#: ../src/preferences.cpp:268
+#: ../src/preferences.cpp:326
 msgid "Drawing Y Coords"
 msgstr "Y 좌표 그리기"
 
-#: ../src/preferences.cpp:269
+#: ../src/preferences.cpp:327
 msgid "Underline Spline Endpoints"
 msgstr "스플라인 엔드포인트 밑줄"
 
-#: ../src/preferences.cpp:271
+#: ../src/preferences.cpp:329
 msgid "Brackets"
 msgstr "브라켓"
 
-#: ../src/preferences.cpp:272
+#: ../src/preferences.cpp:330
 msgid "Slashes and Parentheses"
 msgstr "슬래시 및 괄호"
 
-#: ../src/preferences.cpp:273
+#: ../src/preferences.cpp:331
 msgid "Tags"
 msgstr "태그"
 
-#: ../src/preferences.cpp:274
+#: ../src/preferences.cpp:332
 msgid "Parameters"
 msgstr "매개 변수"
 
-#: ../src/preferences.cpp:276
+#: ../src/preferences.cpp:334
 msgid "Error Background"
 msgstr "오류 배경"
 
-#: ../src/preferences.cpp:277
+#: ../src/preferences.cpp:335
 msgid "Line Break"
 msgstr "줄 바꿈"
 
-#: ../src/preferences.cpp:278
+#: ../src/preferences.cpp:336
 msgid "Karaoke templates"
 msgstr "가라오케 템플릿"
 
-#: ../src/preferences.cpp:279
+#: ../src/preferences.cpp:337
 msgid "Karaoke variables"
 msgstr "가라오케 변수"
 
-#: ../src/preferences.cpp:285
+#: ../src/preferences.cpp:343
 msgid "Audio Color Schemes"
 msgstr "음향 색 구성표"
 
-#: ../src/preferences.cpp:287 ../src/preferences.cpp:396
+#: ../src/preferences.cpp:345 ../src/preferences.cpp:454
 msgid "Spectrum"
 msgstr "스펙트럼"
 
-#: ../src/preferences.cpp:288
+#: ../src/preferences.cpp:346
 msgid "Waveform"
 msgstr "파형"
 
-#: ../src/preferences.cpp:290
+#: ../src/preferences.cpp:348 default_hotkey.json:262
 msgid "Subtitle Grid"
 msgstr "자막 그리드"
 
-#: ../src/preferences.cpp:291
+#: ../src/preferences.cpp:349
 msgid "Standard foreground"
 msgstr "표준 전경"
 
-#: ../src/preferences.cpp:292
+#: ../src/preferences.cpp:350
 msgid "Standard background"
 msgstr "표준 배경"
 
-#: ../src/preferences.cpp:293
+#: ../src/preferences.cpp:351
 msgid "Selection foreground"
 msgstr "선택 전경"
 
-#: ../src/preferences.cpp:294
+#: ../src/preferences.cpp:352
 msgid "Selection background"
 msgstr "선택 배경"
 
-#: ../src/preferences.cpp:295
+#: ../src/preferences.cpp:353
 msgid "Collision foreground"
 msgstr "충돌 전경"
 
-#: ../src/preferences.cpp:296
+#: ../src/preferences.cpp:354
 msgid "In frame background"
 msgstr "프레임 배경 내"
 
-#: ../src/preferences.cpp:297
+#: ../src/preferences.cpp:355
 msgid "Comment background"
 msgstr "설명 배경"
 
-#: ../src/preferences.cpp:298
+#: ../src/preferences.cpp:356
 msgid "Selected comment background"
 msgstr "선택한 설명 배경"
 
-#: ../src/preferences.cpp:299
+#: ../src/preferences.cpp:357
 msgid "Header background"
 msgstr "머리글 배경"
 
-#: ../src/preferences.cpp:300
+#: ../src/preferences.cpp:358
 msgid "Left Column"
 msgstr "좌측 열"
 
-#: ../src/preferences.cpp:301
+#: ../src/preferences.cpp:359
 msgid "Active Line Border"
 msgstr "활성 라인 테두리"
 
-#: ../src/preferences.cpp:302
+#: ../src/preferences.cpp:360
 msgid "Lines"
 msgstr "라인"
 
-#: ../src/preferences.cpp:303
+#: ../src/preferences.cpp:361
 msgid "CPS Error"
 msgstr "CPS 오류"
 
-#: ../src/preferences.cpp:305
+#: ../src/preferences.cpp:363
 msgid "Visual Typesetting Tools"
 msgstr "시각 서체 도구"
 
-#: ../src/preferences.cpp:306
+#: ../src/preferences.cpp:364
 msgid "Primary Lines"
 msgstr "기본 라인"
 
-#: ../src/preferences.cpp:307
+#: ../src/preferences.cpp:365
 msgid "Secondary Lines"
 msgstr "보조 라인"
 
-#: ../src/preferences.cpp:308
+#: ../src/preferences.cpp:366
 msgid "Primary Highlight"
 msgstr "주요 특징"
 
-#: ../src/preferences.cpp:309
+#: ../src/preferences.cpp:367
 msgid "Secondary Highlight"
 msgstr "추가 특징"
 
-#: ../src/preferences.cpp:312
+#: ../src/preferences.cpp:370
 msgid "Visual Typesetting Tools Alpha"
 msgstr "시각 서체 도구 알파"
 
-#: ../src/preferences.cpp:313
+#: ../src/preferences.cpp:371
 msgid "Shaded Area"
 msgstr "음영 영역"
 
-#: ../src/preferences.cpp:322
+#: ../src/preferences.cpp:380
 msgid "Backup"
 msgstr "백업"
 
-#: ../src/preferences.cpp:324
+#: ../src/preferences.cpp:382
 msgid "Automatic Save"
 msgstr "자동 저장"
 
-#: ../src/preferences.cpp:325 ../src/preferences.cpp:333
+#: ../src/preferences.cpp:383 ../src/preferences.cpp:391
 msgid "Enable"
 msgstr "활성화"
 
-#: ../src/preferences.cpp:328
+#: ../src/preferences.cpp:386
 msgid "Interval in seconds"
 msgstr "간격(초)"
 
-#: ../src/preferences.cpp:329 ../src/preferences.cpp:335
-#: ../src/preferences.cpp:394
+#: ../src/preferences.cpp:387 ../src/preferences.cpp:393
+#: ../src/preferences.cpp:452
 msgid "Path"
 msgstr "경로"
 
-#: ../src/preferences.cpp:330
+#: ../src/preferences.cpp:388
 msgid "Autosave after every change"
 msgstr "변경할 때마다 자동 저장"
 
-#: ../src/preferences.cpp:332
+#: ../src/preferences.cpp:390
 msgid "Automatic Backup"
 msgstr "자동 백업"
 
-#: ../src/preferences.cpp:346
+#: ../src/preferences.cpp:404
 msgid "Base path"
 msgstr "기본 경로"
 
-#: ../src/preferences.cpp:347
+#: ../src/preferences.cpp:405
 msgid "Include path"
 msgstr "경로 포함"
 
-#: ../src/preferences.cpp:348
+#: ../src/preferences.cpp:406
 msgid "Auto-load path"
 msgstr "자동 불러오기 경로"
 
-#: ../src/preferences.cpp:350
+#: ../src/preferences.cpp:408
 msgid "0: Fatal"
 msgstr "0 : 치명적"
 
-#: ../src/preferences.cpp:350
+#: ../src/preferences.cpp:408
 msgid "1: Error"
 msgstr "1 : 오류"
 
-#: ../src/preferences.cpp:350
+#: ../src/preferences.cpp:408
 msgid "2: Warning"
 msgstr "2 : 주의"
 
-#: ../src/preferences.cpp:350
+#: ../src/preferences.cpp:408
 msgid "3: Hint"
 msgstr "3 : 힌트"
 
-#: ../src/preferences.cpp:350
+#: ../src/preferences.cpp:408
 msgid "4: Debug"
 msgstr "4 : 디버그"
 
-#: ../src/preferences.cpp:350
+#: ../src/preferences.cpp:408
 msgid "5: Trace"
 msgstr "5 : 추적"
 
-#: ../src/preferences.cpp:352
+#: ../src/preferences.cpp:410
 msgid "Trace level"
 msgstr "추적 레벨"
 
-#: ../src/preferences.cpp:354
+#: ../src/preferences.cpp:412
 msgid "All scripts"
 msgstr "모든 스크립트"
 
-#: ../src/preferences.cpp:354
+#: ../src/preferences.cpp:412
 msgid "Global autoload scripts"
 msgstr "전역 자동 장전 스크립트"
 
-#: ../src/preferences.cpp:354
+#: ../src/preferences.cpp:412
 msgid "No scripts"
 msgstr "스크립트 없음"
 
-#: ../src/preferences.cpp:354
+#: ../src/preferences.cpp:412
 msgid "Subtitle-local scripts"
 msgstr "자막-로컬 스크립트"
 
-#: ../src/preferences.cpp:356
+#: ../src/preferences.cpp:414
 msgid "Autoreload on Export"
 msgstr "내보내기 시, 자동 불러오기"
 
-#: ../src/preferences.cpp:363
+#: ../src/preferences.cpp:421
 msgid "Advanced"
 msgstr "고급"
 
-#: ../src/preferences.cpp:367
+#: ../src/preferences.cpp:425
 msgid ""
 "Changing these settings might result in bugs and/or crashes. Do not touch "
 "these unless you know what you're doing."
@@ -6077,217 +6432,217 @@ msgstr ""
 "이 설정을 변경하면 버그나 오류가 발생할 수 있습니다. 사용법을 잘 모르면 이 설"
 "정을 건드리지 마세요."
 
-#: ../src/preferences.cpp:382 ../src/preferences.cpp:449
+#: ../src/preferences.cpp:440 ../src/preferences.cpp:507
 msgid "Expert"
 msgstr "전문"
 
-#: ../src/preferences.cpp:385
+#: ../src/preferences.cpp:443
 msgid "Audio provider"
 msgstr "음향 렌더러"
 
-#: ../src/preferences.cpp:388
+#: ../src/preferences.cpp:446
 msgid "Audio player"
 msgstr "음향 재생기"
 
-#: ../src/preferences.cpp:390
+#: ../src/preferences.cpp:448
 msgid "Cache"
 msgstr "캐시"
 
-#: ../src/preferences.cpp:391
+#: ../src/preferences.cpp:449
 msgid "Hard Disk"
 msgstr "하드 디스크"
 
-#: ../src/preferences.cpp:391
+#: ../src/preferences.cpp:449
 msgid "None (NOT RECOMMENDED)"
 msgstr "없음(추천하지 않음)"
 
-#: ../src/preferences.cpp:391
+#: ../src/preferences.cpp:449
 msgid "RAM"
 msgstr "램"
 
-#: ../src/preferences.cpp:393
+#: ../src/preferences.cpp:451
 msgid "Cache type"
 msgstr "캐시 유형"
 
-#: ../src/preferences.cpp:398
+#: ../src/preferences.cpp:456
 msgid "Better quality"
 msgstr "최적 품질"
 
-#: ../src/preferences.cpp:398
+#: ../src/preferences.cpp:456
 msgid "High quality"
 msgstr "고품질"
 
-#: ../src/preferences.cpp:398
+#: ../src/preferences.cpp:456
 msgid "Insane quality"
 msgstr "최고 품질"
 
-#: ../src/preferences.cpp:398
+#: ../src/preferences.cpp:456
 msgid "Regular quality"
 msgstr "일반 품질"
 
-#: ../src/preferences.cpp:400
+#: ../src/preferences.cpp:458
 msgid "Quality"
 msgstr "품질"
 
-#: ../src/preferences.cpp:402
+#: ../src/preferences.cpp:460
 msgid "Compressed"
 msgstr "압축"
 
-#: ../src/preferences.cpp:402
+#: ../src/preferences.cpp:460
 msgid "Extended"
 msgstr "확장"
 
-#: ../src/preferences.cpp:402
+#: ../src/preferences.cpp:460
 msgid "Linear"
 msgstr "선형"
 
-#: ../src/preferences.cpp:402
+#: ../src/preferences.cpp:460
 msgid "Logarithmic"
 msgstr "대수"
 
-#: ../src/preferences.cpp:402
+#: ../src/preferences.cpp:460
 msgid "Medium"
 msgstr "중간"
 
-#: ../src/preferences.cpp:404
+#: ../src/preferences.cpp:462
 msgid "Frequency mapping"
 msgstr "빈도 매핑"
 
-#: ../src/preferences.cpp:406
+#: ../src/preferences.cpp:464
 msgid "Cache memory max (MB)"
 msgstr "캐시 메모리 최대 용량(MB)"
 
-#: ../src/preferences.cpp:412
+#: ../src/preferences.cpp:470
 msgid "Avisynth down-mixer"
 msgstr "Avisynth 다운믹서"
 
-#: ../src/preferences.cpp:413
+#: ../src/preferences.cpp:471
 msgid "Force sample rate"
 msgstr "샘플 속도 강제"
 
-#: ../src/preferences.cpp:419
+#: ../src/preferences.cpp:477
 msgid "Abort"
 msgstr "정보"
 
-#: ../src/preferences.cpp:419
+#: ../src/preferences.cpp:477
 msgid "Ignore"
 msgstr "무시"
 
-#: ../src/preferences.cpp:419
+#: ../src/preferences.cpp:477
 msgid "Stop"
 msgstr "중지"
 
-#: ../src/preferences.cpp:421
+#: ../src/preferences.cpp:479
 msgid "Audio indexing error handling mode"
 msgstr "음향 색인 오류 처리 모드"
 
-#: ../src/preferences.cpp:423
+#: ../src/preferences.cpp:481
 msgid "Always index all audio tracks"
 msgstr "항상 모든 음향 트랙 색인화"
 
-#: ../src/preferences.cpp:428
+#: ../src/preferences.cpp:486
 msgid "Portaudio device"
 msgstr "PortAudio 장치"
 
-#: ../src/preferences.cpp:433
+#: ../src/preferences.cpp:491
 msgid "OSS Device"
 msgstr "OSS 장치"
 
-#: ../src/preferences.cpp:438
+#: ../src/preferences.cpp:496
 msgid "Buffer latency"
 msgstr "버퍼 대기 시간"
 
-#: ../src/preferences.cpp:439
+#: ../src/preferences.cpp:497
 msgid "Buffer length"
 msgstr "버퍼 길이"
 
-#: ../src/preferences.cpp:452
+#: ../src/preferences.cpp:510
 msgid "Video provider"
 msgstr "영상 렌더러"
 
-#: ../src/preferences.cpp:455
+#: ../src/preferences.cpp:513
 msgid "Subtitles provider"
 msgstr "자막 렌더러"
 
-#: ../src/preferences.cpp:459
+#: ../src/preferences.cpp:517
 msgid "Allow pre-2.56a Avisynth"
 msgstr "2.56a 이전 버전 Avisynth 허용"
 
-#: ../src/preferences.cpp:461
+#: ../src/preferences.cpp:519
 msgid "Avisynth memory limit"
 msgstr "Avisynth 메모리 제한"
 
-#: ../src/preferences.cpp:467
+#: ../src/preferences.cpp:525
 msgid "Debug"
 msgstr "디버그"
 
-#: ../src/preferences.cpp:467
+#: ../src/preferences.cpp:525
 msgid "Fatal"
 msgstr "치명적"
 
-#: ../src/preferences.cpp:467
+#: ../src/preferences.cpp:525
 msgid "Info"
 msgstr "정보"
 
-#: ../src/preferences.cpp:467
+#: ../src/preferences.cpp:525
 msgid "Panic"
 msgstr "공황"
 
-#: ../src/preferences.cpp:467
+#: ../src/preferences.cpp:525
 msgid "Quiet"
 msgstr "고요"
 
-#: ../src/preferences.cpp:467
+#: ../src/preferences.cpp:525
 msgid "Verbose"
 msgstr "상세"
 
-#: ../src/preferences.cpp:467 ../src/project.cpp:318
+#: ../src/preferences.cpp:525 ../src/project.cpp:330
 msgid "Warning"
 msgstr "경고"
 
-#: ../src/preferences.cpp:469
+#: ../src/preferences.cpp:527
 msgid "Debug log verbosity"
 msgstr "디버그 로그 상세 정보"
 
-#: ../src/preferences.cpp:471
+#: ../src/preferences.cpp:529
 msgid "Decoding threads"
 msgstr "디코딩 스레드"
 
-#: ../src/preferences.cpp:472
+#: ../src/preferences.cpp:530
 msgid "Enable unsafe seeking"
 msgstr "안전하지 않은 검색 활성화"
 
-#: ../src/preferences.cpp:607
+#: ../src/preferences.cpp:684
 msgid "Hotkeys"
 msgstr "단축키"
 
-#: ../src/preferences.cpp:611
+#: ../src/preferences.cpp:688
 msgid "Search"
 msgstr "찾기"
 
-#: ../src/preferences.cpp:627 ../src/preferences.cpp:630
+#: ../src/preferences.cpp:704 ../src/preferences.cpp:707
 msgid "Hotkey"
 msgstr "단축키"
 
-#: ../src/preferences.cpp:628 ../src/preferences.cpp:633
+#: ../src/preferences.cpp:705 ../src/preferences.cpp:710
 msgid "Command"
 msgstr "설명"
 
-#: ../src/preferences.cpp:707
+#: ../src/preferences.cpp:784
 msgid ""
 "Are you sure that you want to restore the defaults? All your settings will "
 "be overridden."
 msgstr "기본값으로 되돌리시겠습니까? 모든 설정이 재정의됩니다."
 
-#: ../src/preferences.cpp:707
+#: ../src/preferences.cpp:784
 msgid "Restore defaults?"
 msgstr "기본값으로 되돌리시겠습니까?"
 
-#: ../src/preferences.cpp:725
+#: ../src/preferences.cpp:802
 msgid "Preferences"
 msgstr "기본 설정"
 
-#: ../src/preferences.cpp:753
+#: ../src/preferences.cpp:830
 msgid "&Restore Defaults"
 msgstr "기본값으로 되돌리기(&R)"
 
@@ -6316,55 +6671,55 @@ msgstr "파일 불러오기 오류"
 msgid "%s not found."
 msgstr "%s을(를) 찾을 수 없습니다."
 
-#: ../src/project.cpp:186
+#: ../src/project.cpp:199
 msgid "Do you want to load/unload the associated files?"
 msgstr "연결된 파일을 불러오기/불러오기 취소 하시겠습니까?"
 
-#: ../src/project.cpp:197
+#: ../src/project.cpp:210
 #, c-format
 msgid "Load audio file: %s"
 msgstr "음향 파일 불러오기 : %s"
 
-#: ../src/project.cpp:197
+#: ../src/project.cpp:210
 msgid "Unload audio"
 msgstr "음향 불러오기 취소"
 
-#: ../src/project.cpp:199
+#: ../src/project.cpp:212
 #, c-format
 msgid "Load video file: %s"
 msgstr "영상 파일 불러오기 : %s"
 
-#: ../src/project.cpp:199
+#: ../src/project.cpp:212
 msgid "Unload video"
 msgstr "영상 불러오기 취소"
 
-#: ../src/project.cpp:201
+#: ../src/project.cpp:214
 #, c-format
 msgid "Load timecodes file: %s"
 msgstr "타임코드 파일 불러오기 : %s"
 
-#: ../src/project.cpp:201
+#: ../src/project.cpp:214
 msgid "Unload timecodes"
 msgstr "타임코드 불러오기 취소"
 
-#: ../src/project.cpp:203
+#: ../src/project.cpp:216
 #, c-format
 msgid "Load keyframes file: %s"
 msgstr "키프레임 파일 불러오기 : %s"
 
-#: ../src/project.cpp:203
+#: ../src/project.cpp:216
 msgid "Unload keyframes"
 msgstr "키프레임 불러오기 취소"
 
-#: ../src/project.cpp:205
+#: ../src/project.cpp:218
 msgid "(Un)Load files?"
 msgstr "파일을 불러오기(취소) 하시겠습니까?"
 
-#: ../src/project.cpp:254
+#: ../src/project.cpp:267
 msgid "The audio file was not found: "
 msgstr "음향 파일 찾기 실패 : "
 
-#: ../src/project.cpp:262
+#: ../src/project.cpp:275
 msgid ""
 "None of the available audio providers recognised the selected file as "
 "containing audio data.\n"
@@ -6376,7 +6731,7 @@ msgstr ""
 "\n"
 "다음 렌더러를 사용 :\n"
 
-#: ../src/project.cpp:265
+#: ../src/project.cpp:278
 msgid ""
 "None of the available audio providers have a codec available to handle the "
 "selected file.\n"
@@ -6387,19 +6742,19 @@ msgstr ""
 "\n"
 "다음 렌더러를 사용 :\n"
 
-#: ../src/project.cpp:368
+#: ../src/project.cpp:380
 msgid "Failed to parse timecodes file: "
 msgstr "타임코드 파일 구문 분석 실패 : "
 
-#: ../src/project.cpp:394
+#: ../src/project.cpp:406
 msgid "Failed to parse keyframes file: "
 msgstr "키프레임 파일 구문 분석 실패 : "
 
-#: ../src/project.cpp:398
+#: ../src/project.cpp:410
 msgid "Keyframes file in unknown format: "
 msgstr "알 수 없는 형식의 키프레임 파일 : "
 
-#: ../src/resolution_resampler.cpp:301
+#: ../src/resolution_resampler.cpp:241
 msgid "resolution resampling"
 msgstr "해상도 재표본화"
 
@@ -6551,79 +6906,79 @@ msgstr ""
 "자막 라인을 처음 선택했을 때의 내용을 수정 상자 위에 표시합니다. 이 기능은 자"
 "막을 편집하거나 자막을 다른 언어로 번역할 때 유용할 때가 있습니다."
 
-#: ../src/subs_edit_box.cpp:445
+#: ../src/subs_edit_box.cpp:446
 msgid "modify text"
 msgstr "텍스트 수정"
 
-#: ../src/subs_edit_box.cpp:523
+#: ../src/subs_edit_box.cpp:524
 msgid "modify times"
 msgstr "시간 수정"
 
-#: ../src/subs_edit_box.cpp:610
+#: ../src/subs_edit_box.cpp:611
 msgid "actor change"
 msgstr "제작자 바꾸기"
 
-#: ../src/subs_edit_box.cpp:615
+#: ../src/subs_edit_box.cpp:616
 msgid "layer change"
 msgstr "레이어 바꾸기"
 
-#: ../src/subs_edit_box.cpp:620
+#: ../src/subs_edit_box.cpp:621
 msgid "effect change"
 msgstr "이펙트 바꾸기"
 
-#: ../src/subs_edit_box.cpp:625
+#: ../src/subs_edit_box.cpp:626
 msgid "comment change"
 msgstr "설명 바꾸기"
 
-#: ../src/subs_edit_ctrl.cpp:378
+#: ../src/subs_edit_ctrl.cpp:397
 msgid "Spell checker language"
 msgstr "맞춤법 검사기 언어"
 
-#: ../src/subs_edit_ctrl.cpp:388
+#: ../src/subs_edit_ctrl.cpp:407
 msgid "Cu&t"
 msgstr "잘라내기(&T)"
 
-#: ../src/subs_edit_ctrl.cpp:390 ../src/timeedit_ctrl.cpp:210
+#: ../src/subs_edit_ctrl.cpp:409 ../src/timeedit_ctrl.cpp:210
 msgid "&Paste"
 msgstr "붙여넣기(&P)"
 
-#: ../src/subs_edit_ctrl.cpp:425
+#: ../src/subs_edit_ctrl.cpp:444
 #, c-format
 msgid "Remove \"%s\" from dictionary"
 msgstr "사전에서 \"%s\"을(를) 제거"
 
-#: ../src/subs_edit_ctrl.cpp:430
+#: ../src/subs_edit_ctrl.cpp:449
 msgid "No spell checker suggestions"
 msgstr "맞춤법 검사기 제안 없음"
 
-#: ../src/subs_edit_ctrl.cpp:436
+#: ../src/subs_edit_ctrl.cpp:455
 #, c-format
 msgid "Spell checker suggestions for \"%s\""
 msgstr "\"%s\"에 대한 맞춤법 검사기 제안 사항"
 
-#: ../src/subs_edit_ctrl.cpp:441
+#: ../src/subs_edit_ctrl.cpp:460
 msgid "No correction suggestions"
 msgstr "수정 제안 사항 없음"
 
-#: ../src/subs_edit_ctrl.cpp:447
+#: ../src/subs_edit_ctrl.cpp:466
 #, c-format
 msgid "Add \"%s\" to dictionary"
 msgstr "사전에 \"%s\"을(를) 추가"
 
-#: ../src/subs_edit_ctrl.cpp:482
+#: ../src/subs_edit_ctrl.cpp:501
 #, c-format
 msgid "Thesaurus suggestions for \"%s\""
 msgstr "\"%s\"에 대한 동의어 제안"
 
-#: ../src/subs_edit_ctrl.cpp:485
+#: ../src/subs_edit_ctrl.cpp:504
 msgid "No thesaurus suggestions"
 msgstr "동의어 제안 없음"
 
-#: ../src/subs_edit_ctrl.cpp:488
+#: ../src/subs_edit_ctrl.cpp:507
 msgid "Thesaurus language"
 msgstr "동의어 언어"
 
-#: ../src/subs_edit_ctrl.cpp:497
+#: ../src/subs_edit_ctrl.cpp:516
 msgid "Disable"
 msgstr "비활성화"
 
@@ -6747,7 +7102,7 @@ msgstr ""
 "자막 렌더링에 실패했습니다.\n"
 "보고된 오류 메시지 : %s"
 
-#: ../src/video_display.cpp:201
+#: ../src/video_display.cpp:203
 #, c-format
 msgid ""
 "Failed to initialize video display. Closing other running programs and "
@@ -6758,7 +7113,7 @@ msgstr ""
 "디오 카드 드라이버를 업데이트하면 이 문제가 해결될 수 있습니다.\n"
 "보고된 오류 메시지 : %s"
 
-#: ../src/video_display.cpp:208
+#: ../src/video_display.cpp:210
 #, c-format
 msgid ""
 "Could not upload video frame to graphics card.\n"
@@ -6767,7 +7122,7 @@ msgstr ""
 "그래픽 카드에 비디오 프레임을 할당할 수 없습니다.\n"
 "보고된 오류 메시지 : %s"
 
-#: ../src/video_display.cpp:253
+#: ../src/video_display.cpp:252
 #, c-format
 msgid ""
 "An error occurred trying to render the video frame on the screen.\n"
@@ -6788,7 +7143,7 @@ msgstr "영상 형식이 지원되지 않습니다."
 msgid "Could not open "
 msgstr "열 수 없음 "
 
-#: ../src/visual_tool.cpp:119
+#: ../src/visual_tool.cpp:123
 msgid "visual typesetting"
 msgstr "시각 서체"
 
@@ -6853,8 +7208,73 @@ msgid "Override &AR"
 msgstr "&AR 재정의"
 
 #: default_menu.json:0
+msgctxt "Menu bar"
 msgid "&File"
 msgstr "파일(&F)"
+
+#: default_menu.json:0
+msgctxt "Menu bar"
+msgid "&Edit"
+msgstr "편집(&E)"
+
+#: default_menu.json:0
+msgctxt "Menu bar"
+msgid "&Subtitle"
+msgstr "자막(&S)"
+
+#: default_menu.json:0
+msgctxt "Menu bar"
+msgid "&Timing"
+msgstr "타이밍(&T)"
+
+#: default_menu.json:0
+msgctxt "Menu bar"
+msgid "&Video"
+msgstr "영상(&V)"
+
+#: default_menu.json:0
+msgctxt "Menu bar"
+msgid "&Audio"
+msgstr "음향(&A)"
+
+#: default_menu.json:0
+msgctxt "Menu bar"
+msgid "A&utomation"
+msgstr "자동화(&U)"
+
+#: default_menu.json:0
+msgctxt "Menu bar"
+msgid "Vie&w"
+msgstr "보기(&W)"
+
+#: default_menu.json:0
+msgctxt "Menu bar"
+msgid "&Help"
+msgstr "도움말(&H)"
+
+#: default_menu.json:0
+msgid "&Insert Lines"
+msgstr "라인 삽입(&I)"
+
+#: default_menu.json:0
+msgid "Join Lines"
+msgstr "라인 합치기"
+
+#: default_menu.json:0
+msgid "Sort All Lines"
+msgstr "모든 라인 정렬"
+
+#: default_menu.json:0
+msgid "Sort Selected Lines"
+msgstr "선택한 라인 정렬"
+
+#: default_menu.json:0
+msgid "&File"
+msgstr "파일(&F)"
+
+#: default_menu.json:0
+msgid "Vie&w"
+msgstr "보기(&W)"
 
 #: default_menu.json:0
 msgid "&Subtitle"
@@ -6877,32 +7297,12 @@ msgid "A&utomation"
 msgstr "자동화(&U)"
 
 #: default_menu.json:0
-msgid "Vie&w"
-msgstr "보기(&W)"
+msgid "Window"
+msgstr "창"
 
 #: default_menu.json:0
 msgid "&Help"
 msgstr "도움말(&H)"
-
-#: default_menu.json:0
-msgid "&Insert Lines"
-msgstr "라인 삽입(&I)"
-
-#: default_menu.json:0
-msgid "Join Lines"
-msgstr "라인 합치기"
-
-#: default_menu.json:0
-msgid "Sort All Lines"
-msgstr "모든 라인 정렬"
-
-#: default_menu.json:0
-msgid "Sort Selected Lines"
-msgstr "선택한 라인 정렬"
-
-#: default_menu.json:0
-msgid "Window"
-msgstr "창"
 
 #: default_menu.json:0
 msgid "Open..."
@@ -6924,7 +7324,7 @@ msgstr "다른 이름으로 저장..."
 msgid "Export As..."
 msgstr "다른 이름으로 내보내기..."
 
-#: default_hotkey.json:244:
+#: default_hotkey.json:244
 msgid "Subtitle Edit Box"
 msgstr "자막 편집 상자"
 
@@ -7003,6 +7403,7 @@ msgstr ""
 "다른 문자로 변환하는 방법을 보여 줍니다."
 
 #: ../automation/autoload/macro-2-mkfullwitdh.lua:77
+#: ../automation/autoload/macro-2-mkfullwitdh.lua:80
 msgid "Make fullwidth"
 msgstr "전폭 만들기"
 
@@ -7029,6 +7430,35 @@ msgstr "선택한 라인에서 모든 재정의 태그 제거"
 #: ../automation/autoload/strip-tags.lua:28
 msgid "strip tags"
 msgstr "태그 비우기"
+
+#: packages/win_installer/fragment_strings.iss:1
+msgid "Installing runtime libraries..."
+msgstr "런타임 라이브러리 설치..."
+
+#: packages/win_installer/fragment_strings.iss:1
+msgid "Create a start menu icon"
+msgstr "시작 메뉴 아이콘 만들기"
+
+#: packages/win_installer/fragment_strings.iss:1
+msgid "Automatically check for new versions of Aegisub"
+msgstr "새 버전의 Aegisub 자동 확인"
+
+#: packages/win_installer/fragment_strings.iss:1
+msgid "Update Checker:"
+msgstr "업데이트 확인 :"
+
+#: packages/win_installer/fragment_strings.iss:1
+msgid ""
+"This will install Aegisub {#BUILD_GIT_VERSION_STRING} on your computer."
+"%n%nAegisub is covered by the GNU General Public License version 2. This "
+"means you may use the application for any purpose without charge, but that "
+"no warranties of any kind are given either.%n%nSee the Aegisub website for "
+"information on obtaining the source code."
+msgstr ""
+"그러면 컴퓨터에 Aegisub {#BUILD_GIT_VERSION_STRING}이 설치됩니다.%n%nAegisub"
+"는 GNU 일반 공중 사용 허가서 버전 2의 적용을 받습니다. 즉, 어떤 용도로든 무료"
+"로 앱을 사용할 수 있지만 어떠한 종류의 보증도 제공되지 않습니다.%n%n소스 코"
+"드 입수에 대한 자세한 내용은 Aegisub 웹사이트를 참조하세요."
 
 #: ../packages/desktop/aegisub.desktop.in.in:4
 #: ../packages/desktop/aegisub.metainfo.xml.in.in:6
@@ -7133,134 +7563,3 @@ msgstr "음향 영상"
 #: ../packages/desktop/aegisub.metainfo.xml.in.in:51
 msgid "Audio timing"
 msgstr "음향 타이밍"
-
-#: packages/win_installer/fragment_strings.iss:1
-msgid "Installing runtime libraries..."
-msgstr "런타임 라이브러리 설치..."
-
-#: packages/win_installer/fragment_strings.iss:1
-msgid "Create a start menu icon"
-msgstr "시작 메뉴 아이콘 만들기"
-
-#: packages/win_installer/fragment_strings.iss:1
-msgid "Automatically check for new versions of Aegisub"
-msgstr "새 버전의 Aegisub 자동 확인"
-
-#: packages/win_installer/fragment_strings.iss:1
-msgid "Update Checker:"
-msgstr "업데이트 확인 :"
-
-#: packages/win_installer/fragment_strings.iss:1
-msgid ""
-"This will install Aegisub {#BUILD_GIT_VERSION_STRING} on your computer."
-"%n%nAegisub is covered by the GNU General Public License version 2. This "
-"means you may use the application for any purpose without charge, but that "
-"no warranties of any kind are given either.%n%nSee the Aegisub website for "
-"information on obtaining the source code."
-msgstr ""
-"그러면 컴퓨터에 Aegisub {#BUILD_GIT_VERSION_STRING}이 설치됩니다.%n%nAegisub"
-"는 GNU 일반 공중 사용 허가서 버전 2의 적용을 받습니다. 즉, 어떤 용도로든 무료"
-"로 애플리케이션을 사용할 수 있지만 어떠한 종류의 보증도 제공되지 않습니다."
-"%n%n소스 코드 입수에 대한 자세한 내용은 Aegisub 웹사이트를 참조하세요."
-
-#: ../src/command/tool.cpp:0
-msgid "Auto"
-msgstr "자동"
-
-#: ../src/command/tool.cpp:0
-msgid "Script PlayRes"
-msgstr "스크립트 PlayRes"
-
-#: ../src/command/tool.cpp:0
-msgid "2160p / 4K"
-msgstr "2160p / 4K"
-
-#: ../src/command/tool.cpp:0
-msgid "1080p"
-msgstr "1080p"
-
-#: ../src/command/tool.cpp:0
-msgid "720p"
-msgstr "720p"
-
-#: ../src/command/tool.cpp:0
-msgid "1080x1920 vertical"
-msgstr "1080x1920 세로"
-
-#: ../src/command/tool.cpp:0
-msgid "720x1280 vertical"
-msgstr "720x1280 세로"
-
-#: ../src/command/tool.cpp:0
-msgid "Output width"
-msgstr "출력 너비"
-
-#: ../src/command/tool.cpp:0
-msgid "Output height"
-msgstr "출력 높이"
-
-#: ../src/command/tool.cpp:0
-msgid "Horizontal alignment"
-msgstr "가로 정렬"
-
-#: ../src/command/tool.cpp:0
-msgid "Line gap (0 auto)"
-msgstr "줄 간격 (0=자동)"
-
-#: ../src/command/tool.cpp:0
-msgid "X anchor position (0 auto)"
-msgstr "X 앵커 위치 (0=자동)"
-
-#: ../src/command/tool.cpp:0
-msgid "Left/right margin (0 auto)"
-msgstr "좌우 여백 (0=자동)"
-
-#: ../src/dialog_timing_tools.cpp:0
-msgid "selected rows"
-msgstr "선택된 행"
-
-#: ../src/dialog_timing_tools.cpp:0
-msgid "all rows"
-msgstr "모든 행"
-
-#: ../src/dialog_timing_tools.cpp:0
-msgid "Check"
-msgstr "확인"
-
-#: ../src/dialog_timing_tools.cpp:0
-msgid "No styles are available in the current subtitle file."
-msgstr "현재 자막 파일에 사용 가능한 스타일이 없습니다."
-
-#: ../src/dialog_timing_tools.cpp:0
-msgid "Choose a style to apply furigana annotations to:"
-msgstr "후리가나 주석을 적용할 스타일 선택:"
-
-#: ../src/dialog_timing_tools.cpp:0
-msgid "Style filter"
-msgstr "스타일 필터"
-
-#: ../src/dialog_timing_tools.cpp:0
-msgid "Skipped by style"
-msgstr "스타일별 건너뜀"
-
-#: ../src/dialog_timing_tools.cpp:0
-msgid "fix common errors (remove empty)"
-msgstr "일반 오류 수정 (빈 줄 삭제)"
-
-
-#: ../src/auto4_base.cpp:0
-msgid "Load associated automation scripts?"
-msgstr "연결된 자동화 스크립트를 불러오시겠습니까?"
-
-#: ../src/auto4_base.cpp:0
-msgid "Trust the authors && load scripts"
-msgstr "작성자를 신뢰하고 스크립트 불러오기"
-
-
-#: ../src/preferences.cpp:0
-msgid "Current frame range"
-msgstr "현재 프레임 범위"
-
-#: ../src/preferences.cpp:0
-msgid "Previous frame range"
-msgstr "이전 프레임 범위"

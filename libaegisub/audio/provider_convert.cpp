@@ -43,7 +43,7 @@ int64_t AssembleSample(std::span<uint8_t> data) {
 }
 
 template<class Target>
-class BitdepthConvertAudioProvider final : public AudioProviderWrapper {
+class BitdepthConvertAudioProvider final : public AudioProviderWrapper<> {
 	int src_bytes_per_sample;
 	mutable std::vector<uint8_t> src_buf;
 
@@ -85,7 +85,7 @@ public:
 
 /// Floating point -> 16 bit signed machine-endian audio converter
 template<class Source, class Target>
-class FloatConvertAudioProvider final : public AudioProviderWrapper {
+class FloatConvertAudioProvider final : public AudioProviderWrapper<> {
 	mutable std::vector<Source> src_buf;
 
 public:
@@ -115,17 +115,27 @@ public:
 };
 
 /// Non-mono 16-bit signed machine-endian -> mono 16-bit signed machine endian converter
-class DownmixAudioProvider final : public AudioProviderWrapper {
+///
+/// Unlike the other provider wrappers this wrapper does not take ownership of the inner provider:
+/// The downmix provider is instantiated by consumers (which only get a view of the active provider),
+/// while the other conversion providers are instantiated by the audio provider factory and stored in the Project.
+///
+/// For now we can still keep track of all the ownerships like this; if it gets even more complicated,
+/// we can give up and switch to just using shared_ptrs everywhere.
+class DownmixAudioProvider final : public AudioProviderWrapper<AudioProvider *> {
 	int src_channels;
 	mutable std::vector<int16_t> src_buf;
 
 public:
-	DownmixAudioProvider(std::unique_ptr<AudioProvider> src) : AudioProviderWrapper(std::move(src)) {
+	DownmixAudioProvider(AudioProvider *src) : AudioProviderWrapper(src) {
 		src_channels = channels;
 		channels = 1;
 	}
 
 	void FillBuffer(void *buf, int64_t start, int64_t count) const override {
+		if (src_channels == 1)
+			return source->GetAudio(buf, start, count);
+
 		src_buf.resize(count * src_channels);
 		source->GetAudio(&src_buf[0], start, count);
 
@@ -141,23 +151,25 @@ public:
 };
 
 /// Sample doubler with linear interpolation for the samples provider
-/// Requires 16-bit mono input
-class SampleDoublingAudioProvider final : public AudioProviderWrapper {
+/// Requires 16-bit input
+class SampleDoublingAudioProvider final : public AudioProviderWrapper<> {
 public:
 	SampleDoublingAudioProvider(std::unique_ptr<AudioProvider> src) : AudioProviderWrapper(std::move(src)) {
 		sample_rate *= 2;
-		num_samples *= 2;
-		decoded_samples = decoded_samples * 2;
+		num_sample_frames *= 2;
+		decoded_sample_frames = decoded_sample_frames * 2;
 	}
 
 	void FillBuffer(void *buf, int64_t start, int64_t count) const override {
 		int16_t *src, *dst = static_cast<int16_t *>(buf);
 
 		// We need to always get at least two samples to be able to interpolate
-		int16_t srcbuf[2];
+		std::vector<int16_t> srcbuf;
 		if (count == 1) {
-			source->GetAudio(srcbuf, start / 2, 2);
-			src = srcbuf;
+			srcbuf.resize(2 * channels);
+
+			source->GetAudio(srcbuf.data(), start / 2, 2);
+			src = srcbuf.data();
 		}
 		else {
 			source->GetAudio(buf, start / 2, (start + count) / 2 - start / 2 + 1);
@@ -168,10 +180,13 @@ public:
 		for (; count > 0; --count) {
 			auto src_index = (start + count - 1) / 2 - start / 2;
 			auto i = count - 1;
-			if ((start + i) & 1)
-				dst[i] = (int16_t)(((int32_t)src[src_index] + src[src_index + 1]) / 2);
-			else
-				dst[i] = src[src_index];
+
+			for (int channel = 0; channel < channels; channel++) {
+				if ((start + i) & 1)
+					dst[i * channels + channel] = (int16_t)(((int32_t)src[src_index * channels + channel] + src[(src_index + 1) * channels + channel]) / 2);
+				else
+					dst[i * channels + channel] = src[src_index * channels + channel];
+			}
 		}
 	}
 };
@@ -192,12 +207,6 @@ std::unique_ptr<AudioProvider> CreateConvertAudioProvider(std::unique_ptr<AudioP
 		provider = std::make_unique<BitdepthConvertAudioProvider<int16_t>>(std::move(provider));
 	}
 
-	// We currently only support mono audio
-	if (provider->GetChannels() != 1) {
-		LOG_D("audio_provider") << "Downmixing to mono from " << provider->GetChannels() << " channels";
-		provider = std::make_unique<DownmixAudioProvider>(std::move(provider));
-	}
-
 	// Some players don't like low sample rate audio
 	while (provider->GetSampleRate() < 32000) {
 		LOG_D("audio_provider") << "Doubling sample rate";
@@ -206,4 +215,9 @@ std::unique_ptr<AudioProvider> CreateConvertAudioProvider(std::unique_ptr<AudioP
 
 	return provider;
 }
+
+std::unique_ptr<AudioProvider> CreateMonoDownmixAudioProvider(AudioProvider *provider) {
+	return std::make_unique<DownmixAudioProvider>(provider);
+}
+
 }

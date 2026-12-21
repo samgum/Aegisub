@@ -8,7 +8,7 @@ import re
 ROOT = Path(__file__).resolve().parents[1]
 WRAPS = ROOT / "subprojects"
 CI_WORKFLOW = ROOT / ".github" / "workflows" / "ci.yml"
-IMMUTABLE_REVISION = re.compile(r"(?:[0-9a-f]{40}|v?\d+(?:\.\d+){1,3})$")
+IMMUTABLE_REVISION = re.compile(r"(?:[0-9a-f]{40}|v?\d+(?:\.\d+){1,3}|VER-\d+(?:-\d+)+|meson-\d+(?:\.\d+)+)$")
 
 
 def test_git_wrap_revisions_are_immutable():

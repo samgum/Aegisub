@@ -130,7 +130,7 @@ int64_t find_quietest_split_ms(
 
 	int64_t win_ms = 50;
 	int64_t win_samples = std::max<int64_t>(1, (static_cast<int64_t>(sr) * win_ms) / 1000);
-	int64_t total_samples = provider.GetNumSamples();
+	int64_t total_samples = provider.GetNumSampleFrames();
 
 	std::vector<uint8_t> raw_buf;
 	std::vector<float> mono_buf;
@@ -204,7 +204,7 @@ std::vector<ChunkPlan> PlanSilenceAwareChunks(
 {
 	std::vector<ChunkPlan> plans;
 	int sr = provider.GetSampleRate();
-	int64_t total_ms = (sr > 0) ? (provider.GetNumSamples() * 1000) / sr : 0;
+	int64_t total_ms = (sr > 0) ? (provider.GetNumSampleFrames() * 1000) / sr : 0;
 	if (total_ms <= 0)
 		return plans;
 
@@ -253,7 +253,7 @@ std::vector<uint8_t> ExtractMono16kWav(
 	std::atomic_bool const* cancel_flag)
 {
 	int sr = provider.GetSampleRate();
-	int64_t total_samples = provider.GetNumSamples();
+	int64_t total_samples = provider.GetNumSampleFrames();
 	if (sr <= 0 || total_samples <= 0 || end_ms <= start_ms)
 		return {};
 

@@ -14,6 +14,8 @@
 //
 // Aegisub Project http://www.aegisub.org/
 
+#pragma once
+
 #include <libaegisub/fs.h>
 
 #include <array>
@@ -22,7 +24,7 @@ namespace agi {
 /// Class for handling everything path-related in Aegisub
 class Path {
 	/// Token -> Path map
-	std::array<fs::path, 8> paths;
+	std::array<fs::path, 9> paths;
 
 	/// Platform-specific code to fill in the default paths, called in the constructor
 	void FillPlatformSpecificPaths();
@@ -70,6 +72,11 @@ public:
 	/// @param token_value An absolute path to a directory or file
 	/// @throws InternalError if `token` is not a valid token name
 	void SetToken(std::string_view token_name, fs::path const& token_value);
+
+	/// Put all per-user files (settings, scripts, logs, caches, etc.) in a
+	/// single directory, rather than the platform's default locations
+	/// @param dir An absolute path to a directory
+	void SetUserDir(fs::path const& dir);
 };
 
 } // namespace agi

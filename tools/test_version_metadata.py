@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def test_project_version_is_patch_hotfix():
     meson = (ROOT / "meson.build").read_text(encoding="utf-8")
-    assert "version: '3.4.2.1'" in meson
+    assert re.search(r"version:\s*'3\.5\.1(?:\.\d+)?'", meson)
 
 
 def test_version_scripts_accept_four_part_versions():

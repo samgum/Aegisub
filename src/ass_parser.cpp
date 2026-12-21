@@ -125,7 +125,7 @@ void AssParser::ParseAttachmentLine(std::string const& data) {
 		AddLine(data);
 	}
 	else {
-		curr_attachment.data.append(data).append("\r\n");
+		curr_attachment.data.append(data).append("\n");
 
 		// Done building
 		if (data.size() < 80)
@@ -196,7 +196,7 @@ void AssParser::ParseFontLine(std::string const& data) {
 		curr_attachment = {
 			.active = true,
 			.group = AssEntryGroup::FONT,
-			.data = data + "\r\n",
+			.data = data + "\n",
 		};
 	}
 }
@@ -206,7 +206,7 @@ void AssParser::ParseGraphicsLine(std::string const& data) {
 		curr_attachment = {
 			.active = true,
 			.group = AssEntryGroup::GRAPHIC,
-			.data = data + "\r\n",
+			.data = data + "\n",
 		};
 	}
 }
@@ -227,7 +227,7 @@ void AssParser::ParseExtradataLine(std::string const &rawdata) {
 			value = agi::ass::inline_string_decode(value);
 		} else if (valuetype == "u") {
 			// ass uuencoded
-			auto valuedata = agi::ass::UUDecode(value.c_str(), value.c_str() + value.size());
+			auto valuedata = agi::ass::UUDecode(value);
 			value = std::string(valuedata.begin(), valuedata.end());
 		} else {
 			// unknown, error?

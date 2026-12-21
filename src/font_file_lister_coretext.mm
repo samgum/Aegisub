@@ -17,18 +17,9 @@
 #include <AppKit/AppKit.h>
 #include <CoreText/CoreText.h>
 
-#include <memory>
-
 #include "font_file_lister.h"
 
 namespace {
-struct CFDataDeleter {
-	void operator()(CFDataRef ref) const {
-		if (ref) CFRelease(ref);
-	}
-};
-using ScopedCFData = std::unique_ptr<const __CFData, CFDataDeleter>;
-
 struct FontMatch {
 	NSURL *url = nil;
 	NSCharacterSet *codepoints = nil;
@@ -43,7 +34,7 @@ FontMatch process_descriptor(NSFontDescriptor *desc, NSString *name) {
 	FontMatch ret;
 
 	// For whatever reason there is no NSFontURLAttribute
-	ret.url = [desc objectForKey:(NSString *)kCTFontURLAttribute];
+	ret.url = [desc objectForKey:(__bridge NSString *)kCTFontURLAttribute];
 	if (!ret.url)
 		return ret;
 
@@ -56,13 +47,13 @@ FontMatch process_descriptor(NSFontDescriptor *desc, NSString *name) {
 	// Ask CoreText if the font is italic, but if it says no double-check
 	// by reading the macStyle field of the 'head' table as CT doesn't honor
 	// that
-	auto traits = CTFontGetSymbolicTraits((CTFontRef)font);
+	auto traits = CTFontGetSymbolicTraits((__bridge CTFontRef)font);
 	ret.italic = !!(traits & kCTFontItalicTrait);
 	ret.bold = !!(traits & kCTFontBoldTrait);
 	if (!ret.italic) {
-		ScopedCFData head_data(CTFontCopyTable((CTFontRef)font, kCTFontTableHead, 0));
-		if (head_data && CFDataGetLength(head_data.get()) > 45) {
-			ret.italic = CFDataGetBytePtr(head_data.get())[45] & 2;
+		auto data = (__bridge_transfer NSData *)CTFontCopyTable((__bridge CTFontRef)font, kCTFontTableHead, 0);
+		if (data.length > 45) {
+			ret.italic = static_cast<const char *>(data.bytes)[45] & 2;
 		}
 	}
 
@@ -72,9 +63,9 @@ FontMatch process_descriptor(NSFontDescriptor *desc, NSString *name) {
 
 	// Get the weight from the OS/2 table because the weights reported by CT
 	// are often uncorrelated with the OS/2 weight, which is what GDI uses
-	ScopedCFData os2_data(CTFontCopyTable((CTFontRef)font, kCTFontTableOS2, 0));
-	if (os2_data && CFDataGetLength(os2_data.get()) > 7) {
-		auto bytes = CFDataGetBytePtr(os2_data.get());
+	auto data = (__bridge_transfer NSData *)CTFontCopyTable((__bridge CTFontRef)font, kCTFontTableOS2, 0);
+	if (data.length > 7) {
+		auto bytes = static_cast<const uint8_t *>(data.bytes);
 		ret.weight = get_16(bytes, 4);
 		ret.width = get_16(bytes, 6);
 	}
@@ -91,12 +82,12 @@ FontMatch process_descriptor(NSFontDescriptor *desc, NSString *name) {
 	// the main family with different families for the other variants on Windows.
 	// For VSFilter compatibility we want to match based on the Windows name.
 	if (ret.family_match) {
-		ScopedCFData name_data(CTFontCopyTable((CTFontRef)font, kCTFontTableName, 0));
-		if (!name_data || CFDataGetLength(name_data.get()) < 6)
+		auto data = (__bridge_transfer NSData *)CTFontCopyTable((__bridge CTFontRef)font, kCTFontTableName, 0);
+		if (data.length < 6)
 			return ret;
 
-		auto bytes = CFDataGetBytePtr(name_data.get());
-		auto table_size = static_cast<size_t>(CFDataGetLength(name_data.get()));
+		auto bytes = static_cast<const uint8_t *>(data.bytes);
+		auto table_size = static_cast<size_t>(data.length);
 		uint16_t count = get_16(bytes, 2);
 		size_t strings_offset = get_16(bytes, 4);
 		if (count > (table_size - 6) / 12 || strings_offset > table_size)
@@ -126,13 +117,11 @@ FontMatch process_descriptor(NSFontDescriptor *desc, NSString *name) {
 			if (!msFamily)
 				continue;
 			auto range = [msFamily rangeOfString:font.familyName];
-			auto msFamilyLen = msFamily.length;
-			[msFamily release];
 			// If it's not even a prefix then it's probably for a different language
 			if (range.location != 0)
 				continue;
 
-			ret.family_match = range.length == msFamilyLen;
+			ret.family_match = range.length == msFamily.length;
 			break;
 		}
 	}
@@ -173,7 +162,7 @@ CollectionResult CoreTextFontFileLister::GetFontPaths(std::string const& facenam
 			return weight_penalty(bold, m.weight) < weight_penalty(bold, best.weight);
 		}
 		else if (m.bold != best.bold) {
-			return m.bold == (bold > 550);
+			return m.bold == bold > 550;
 		}
 		if (m.italic != best.italic) {
 			return (m.italic != italic) < (best.italic != italic);
@@ -195,7 +184,7 @@ CollectionResult CoreTextFontFileLister::GetFontPaths(std::string const& facenam
 	};
 
 	@autoreleasepool {
-		NSString *name = @(facename.c_str() + (!facename.empty() && facename[0] == '@'));
+		NSString *name = @(facename.c_str() + (facename[0] == '@'));
 
 		NSArray *attrs = @[
 			[NSFontDescriptor fontDescriptorWithFontAttributes:@{NSFontFamilyAttribute: name}],
@@ -216,8 +205,7 @@ CollectionResult CoreTextFontFileLister::GetFontPaths(std::string const& facenam
 		ret.fake_italic = italic && !best.italic;
 		ret.fake_bold = bold > 400 && best.weight < bold;
 
-		if (const char *fs_rep = best.url.fileSystemRepresentation)
-			ret.paths.push_back(fs_rep);
+		ret.paths.push_back(best.url.fileSystemRepresentation);
 		for (int chr : characters) {
 			if (![best.codepoints longCharacterIsMember:chr]) {
 				ret.missing += chr;

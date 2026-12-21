@@ -4,8 +4,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ca\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-02-16 22:57+0100\n"
-"PO-Revision-Date: 2026-04-06 09:28+0000\n"
+"POT-Creation-Date: 2026-07-26 14:45+0200\n"
+"PO-Revision-Date: 2026-08-09 13:55+0200\n"
 "Last-Translator: Eduard Ereza Martínez <eduard@ereza.cat>\n"
 "Language-Team: \n"
 "Language: ca\n"
@@ -32,6 +32,7 @@ msgid "ANSI"
 msgstr "ANSI"
 
 #: ../src/ass_style.cpp:198 ../src/command/video.cpp:144
+#: default_hotkey.json:109
 msgid "Default"
 msgstr "Per defecte"
 
@@ -115,7 +116,7 @@ msgstr "Ampliació vertical"
 msgid "Audio Volume"
 msgstr "Volum de l’àudio"
 
-#: ../src/audio_display.cpp:718
+#: ../src/audio_display.cpp:719
 #, c-format
 msgid "%d%%, %d pixel/second"
 msgstr "%d%%, %d píxels/segon"
@@ -165,7 +166,7 @@ msgstr "els temps"
 msgid "karaoke timing"
 msgstr "els temps del karaoke"
 
-#: ../src/auto4_base.cpp:344
+#: ../src/auto4_base.cpp:346
 msgid ""
 "A script in the Automation autoload directory failed to load.\n"
 "Please review the errors, fix them and use the Rescan Autoload Dir button in "
@@ -177,7 +178,7 @@ msgstr ""
 "escanejar el directori de càrrega automàtica» al gestor d’automatització per "
 "a tornar a carregar els scripts."
 
-#: ../src/auto4_base.cpp:347
+#: ../src/auto4_base.cpp:349
 msgid ""
 "Multiple scripts in the Automation autoload directory failed to load.\n"
 "Please review the errors, fix them and use the Rescan Autoload Dir button in "
@@ -189,7 +190,7 @@ msgstr ""
 "escanejar el directori de càrrega automàtica» al gestor d’automatització per "
 "a tornar a carregar els scripts."
 
-#: ../src/auto4_base.cpp:350
+#: ../src/auto4_base.cpp:352
 msgid ""
 "A script in the Automation autoload directory loaded with warnings.\n"
 "Please review the warnings, fix them and use the Rescan Autoload Dir button "
@@ -201,7 +202,7 @@ msgstr ""
 "escanejar el directori de càrrega automàtica» al gestor d’automatització per "
 "a tornar a carregar els scripts."
 
-#: ../src/auto4_base.cpp:353
+#: ../src/auto4_base.cpp:355
 msgid ""
 "Multiple scripts in the Automation autoload directory loaded with warnings.\n"
 "Please review the warnings, fix them and use the Rescan Autoload Dir button "
@@ -213,7 +214,7 @@ msgstr ""
 "escanejar el directori de càrrega automàtica» al gestor d’automatització per "
 "a tornar a carregar els scripts."
 
-#: ../src/auto4_base.cpp:393
+#: ../src/auto4_base.cpp:394
 #, c-format
 msgid ""
 "Automation Script referenced with unknown location specifier character.\n"
@@ -225,20 +226,61 @@ msgstr ""
 "Especificador d’ubicació trobat: %c\n"
 "Nom de fitxer especificat: %s"
 
-#: ../src/auto4_base.cpp:401
+#: ../src/auto4_base.cpp:412
+#, c-format
+msgid ""
+"The subtitle file you have opened contains local automation scripts. Do you "
+"want to load the associated automation scripts?\n"
+"\n"
+"List of scripts:\n"
+"\n"
+"%s\n"
+"\n"
+"You should only load associated automation scripts if you trust their "
+"authors! They are not required to view or edit the subtitle file."
+msgstr ""
+"El fitxer de subtítols que heu obert conté scripts d’automatització locals. "
+"Voleu carregar els scripts d’automatització associats?\n"
+"\n"
+"Llista de scripts:\n"
+"\n"
+"%s\n"
+"\n"
+"Només hauríeu de carregar els scripts d’automatització associats si confieu "
+"en els seus autors! No són necessaris per a visualitzar o editar el fitxer "
+"de subtítols."
+
+#: ../src/auto4_base.cpp:418
+#, c-format
+msgid "    %s (%s)"
+msgstr "    %s (%s)"
+
+#: ../src/auto4_base.cpp:419
+msgid "Load associated automation scripts?"
+msgstr "Voleu carregar els scripts d’automatització associats?"
+
+#: ../src/auto4_base.cpp:422
+msgid "No"
+msgstr "No"
+
+#: ../src/auto4_base.cpp:422
+msgid "Trust the authors && load scripts"
+msgstr "Confia en els autors i carrega els scripts"
+
+#: ../src/auto4_base.cpp:437
 #, c-format
 msgid ""
 "Automation Script referenced could not be found.\n"
-"Filename specified: %c%s\n"
+"Filename specified: %s\n"
 "Searched relative to: %s\n"
 "Resolved filename: %s"
 msgstr ""
 "No s’ha pogut trobar l’script d’automatització referenciat.\n"
-"Nom de fitxer especificat: %c%s\n"
+"Nom de fitxer especificat: %s\n"
 "S’ha cercat de manera relativa a: %s\n"
 "Nom de fitxer resolt: %s"
 
-#: ../src/auto4_base.cpp:462
+#: ../src/auto4_base.cpp:498
 #, c-format
 msgid ""
 "Failed to load Automation script '%s':\n"
@@ -247,30 +289,32 @@ msgstr ""
 "No s’ha pogut carregar l’script d’automatització «%s»:\n"
 "%s"
 
-#: ../src/auto4_base.cpp:465
+#: ../src/auto4_base.cpp:501
 #, c-format
 msgid ""
 "Warning when loading Automation script '%s':\n"
 "%s"
-msgstr "Advertència en carregar l’script d’automatització «%s»: %s"
+msgstr ""
+"Advertència en carregar l’script d’automatització «%s»:\n"
+"%s"
 
-#: ../src/auto4_base.cpp:472
+#: ../src/auto4_base.cpp:508
 #, c-format
 msgid "The file was not recognised as an Automation script: %s"
 msgstr "El fitxer no s’ha reconegut com a script d’automatització: %s"
 
-#: ../src/auto4_base.cpp:501 ../src/command/audio.cpp:84
+#: ../src/auto4_base.cpp:537 ../src/command/audio.cpp:84
 #: ../src/command/keyframe.cpp:76 ../src/command/timecode.cpp:73
 #: ../src/command/timecode.cpp:93 ../src/command/video.cpp:592
 msgid "All Files"
 msgstr "Tots els fitxers"
 
-#: ../src/auto4_base.cpp:507 ../src/command/keyframe.cpp:74
+#: ../src/auto4_base.cpp:543 ../src/command/keyframe.cpp:74
 #: ../src/dialog_attachments.cpp:170 ../src/subtitle_format.cpp:318
 msgid "All Supported Formats"
 msgstr "Tots els formats admesos"
 
-#: ../src/auto4_base.cpp:513
+#: ../src/auto4_base.cpp:549
 msgid "File was not recognized as a script"
 msgstr "El fitxer no s’ha reconegut com a script"
 
@@ -279,13 +323,15 @@ msgstr "El fitxer no s’ha reconegut com a script"
 msgid ""
 "Warning in Automation script '%s':\n"
 "%s"
-msgstr "Advertència a l’script d’automatització «%s»: %s"
+msgstr ""
+"Advertència a l’script d’automatització «%s»:\n"
+"%s"
 
-#: ../src/auto4_lua.cpp:460
+#: ../src/auto4_lua.cpp:464
 msgid "Could not initialize Lua state"
 msgstr "No s’ha pogut inicialitzar l’estat del Lua"
 
-#: ../src/auto4_lua.cpp:543
+#: ../src/auto4_lua.cpp:547
 #, c-format
 msgid ""
 "Error initialising Lua script \"%s\":\n"
@@ -296,7 +342,7 @@ msgstr ""
 "\n"
 "%s"
 
-#: ../src/auto4_lua.cpp:553
+#: ../src/auto4_lua.cpp:557
 msgid ""
 "Attempted to load an Automation 3 script as an Automation 4 Lua script. "
 "Automation 3 is no longer supported."
@@ -304,7 +350,7 @@ msgstr ""
 "S’ha provat de carregar un script d’automatització versió 3 com a script "
 "d’automatització Lua de versió 4. L’automatització versió 3 ja no s’admet."
 
-#: ../src/auto4_lua.cpp:827
+#: ../src/auto4_lua.cpp:831
 #, c-format
 msgid ""
 "Runtime error in Lua macro validation function:\n"
@@ -314,22 +360,22 @@ msgstr ""
 "Lua:\n"
 "%s"
 
-#: ../src/auto4_lua.cpp:881
+#: ../src/auto4_lua.cpp:885
 #, c-format
 msgid "Active row %d is out of bounds (must be 1-%u)"
 msgstr "La fila activa %d és fora del rang (ha de ser 1-%u)"
 
-#: ../src/auto4_lua.cpp:897
+#: ../src/auto4_lua.cpp:901
 #, c-format
 msgid "Selected row %d is out of bounds (must be 1-%u)"
 msgstr "La fila seleccionada %d és fora del rang (ha de ser 1-%u)"
 
-#: ../src/auto4_lua.cpp:903
+#: ../src/auto4_lua.cpp:907
 #, c-format
 msgid "Selected row %d is not a dialogue line"
 msgstr "La línia seleccionada %d no és una línia de diàleg"
 
-#: ../src/auto4_lua.cpp:969
+#: ../src/auto4_lua.cpp:973
 #, c-format
 msgid ""
 "Runtime error in Lua macro IsActive function:\n"
@@ -339,7 +385,7 @@ msgstr ""
 "Lua:\n"
 "%s"
 
-#: ../src/auto4_lua.cpp:1075
+#: ../src/auto4_lua.cpp:1079
 #, c-format
 msgid ""
 "Runtime error in Lua config dialog function:\n"
@@ -481,9 +527,9 @@ msgstr "Obre una nova finestra de l’aplicació"
 msgid "&Options..."
 msgstr "&Opcions..."
 
-#: ../src/command/app.cpp:205 ../src/dialog_properties.cpp:151
-#: ../src/dialog_timing_processor.cpp:169 ../src/preferences.cpp:132
-#: ../src/preferences.cpp:172
+#: ../src/command/app.cpp:205 ../src/dialog_properties.cpp:182
+#: ../src/dialog_timing_processor.cpp:169 ../src/preferences.cpp:166
+#: ../src/preferences.cpp:206
 msgid "Options"
 msgstr "Opcions"
 
@@ -873,7 +919,7 @@ msgid "&Automation..."
 msgstr "&Automatització..."
 
 #: ../src/command/automation.cpp:74 ../src/command/automation.cpp:86
-#: ../src/preferences.cpp:342
+#: ../src/preferences.cpp:400
 msgid "Automation"
 msgstr "Automatització"
 
@@ -1231,7 +1277,7 @@ msgid "splitting"
 msgstr "la divisió"
 
 #: ../src/command/edit.cpp:1114 ../src/command/edit.cpp:1115
-#: ../src/subs_edit_ctrl.cpp:398
+#: ../src/subs_edit_ctrl.cpp:417
 msgid "Split at cursor (estimate times)"
 msgstr "Divideix al cursor (estima els temps)"
 
@@ -1244,7 +1290,7 @@ msgstr ""
 "entre les noves"
 
 #: ../src/command/edit.cpp:1130 ../src/command/edit.cpp:1131
-#: ../src/subs_edit_ctrl.cpp:397
+#: ../src/subs_edit_ctrl.cpp:416
 msgid "Split at cursor (preserve times)"
 msgstr "Divideix al cursor (conserva els temps)"
 
@@ -1326,7 +1372,7 @@ msgid "revert line"
 msgstr "la reversió de la línia"
 
 #: ../src/command/edit.cpp:1223 ../src/command/edit.cpp:1224
-#: ../src/preferences.cpp:419
+#: ../src/preferences.cpp:477
 msgid "Clear"
 msgstr "Esborra"
 
@@ -1922,8 +1968,8 @@ msgstr "Desa el fitxer de subtítols"
 #: ../src/dialog_kara_timing_copy.cpp:547 ../src/dialog_search_replace.cpp:143
 #: ../src/dialog_spellchecker.cpp:143 ../src/dialog_spellchecker.cpp:149
 #: ../src/dialog_style_manager.cpp:689 ../src/dialog_style_manager.cpp:695
-#: ../src/dialog_style_manager.cpp:698 ../src/main.cpp:195
-#: ../src/preferences.cpp:275 ../src/preferences.cpp:467
+#: ../src/dialog_style_manager.cpp:698 ../src/main.cpp:202
+#: ../src/preferences.cpp:333 ../src/preferences.cpp:525
 msgid "Error"
 msgstr "Error"
 
@@ -1957,7 +2003,7 @@ msgid "Save subtitles with another name"
 msgstr "Desa els subtítols amb un altre nom"
 
 #: ../src/command/subtitle.cpp:395 ../src/dialog_export.cpp:127
-#: ../src/dialog_selected_choices.cpp:26 ../src/subs_edit_ctrl.cpp:392
+#: ../src/dialog_selected_choices.cpp:26 ../src/subs_edit_ctrl.cpp:411
 msgid "Select &All"
 msgstr "Seleccion&a-ho tot"
 
@@ -2270,7 +2316,7 @@ msgstr "Selecciona línies basant-se en criteris definits"
 msgid "&Resample Resolution..."
 msgstr "&Reajusta la resolució..."
 
-#: ../src/command/tool.cpp:94 ../src/dialog_resample.cpp:90
+#: ../src/command/tool.cpp:94 ../src/dialog_resample.cpp:114
 msgid "Resample Resolution"
 msgstr "Reajusta la resolució"
 
@@ -2287,6 +2333,7 @@ msgid "St&yling Assistant..."
 msgstr "Assis&tent d’estils..."
 
 #: ../src/command/tool.cpp:109 ../src/dialog_styling_assistant.cpp:54
+#: default_hotkey.json:223
 msgid "Styling Assistant"
 msgstr "Assistent d’estils"
 
@@ -2365,7 +2412,7 @@ msgid "&Translation Assistant..."
 msgstr "Assistent de &traducció..."
 
 #: ../src/command/tool.cpp:187 ../src/dialog_translation.cpp:65
-#: ../src/preferences.cpp:238
+#: ../src/preferences.cpp:294 default_hotkey.json:291
 msgid "Translation Assistant"
 msgstr "Assistent de traducció"
 
@@ -3008,7 +3055,7 @@ msgid "E&xtract"
 msgstr "E&xtreu"
 
 #: ../src/dialog_attachments.cpp:79 ../src/dialog_style_manager.cpp:205
-#: ../src/preferences.cpp:615
+#: ../src/preferences.cpp:692
 msgid "&Delete"
 msgstr "&Suprimeix"
 
@@ -3093,7 +3140,7 @@ msgstr "Nom"
 msgid "Filename"
 msgstr "Nom del fitxer"
 
-#: ../src/dialog_automation.cpp:136 ../src/preferences.cpp:635
+#: ../src/dialog_automation.cpp:136 ../src/preferences.cpp:712
 msgid "Description"
 msgstr "Descripció"
 
@@ -3181,7 +3228,7 @@ msgstr "Informació de l’script d’automatització"
 msgid "Open autosave file"
 msgstr "Obre els fitxers desats automàticament"
 
-#: ../src/dialog_autosave.cpp:71 ../src/preferences.cpp:79
+#: ../src/dialog_autosave.cpp:71 ../src/preferences.cpp:113
 msgid "Files"
 msgstr "Fitxers"
 
@@ -3203,79 +3250,79 @@ msgstr "%s [CÒPIA DE SEGURETAT DE L’ORIGINAL]"
 msgid "%s [RECOVERED]"
 msgstr "%s [RECUPERAT]"
 
-#: ../src/dialog_colorpicker.cpp:552
+#: ../src/dialog_colorpicker.cpp:527
 msgid "Select Color"
 msgstr "Seleccioneu un color"
 
-#: ../src/dialog_colorpicker.cpp:566
+#: ../src/dialog_colorpicker.cpp:541
 msgid "Color spectrum"
 msgstr "Espectre de colors"
 
-#: ../src/dialog_colorpicker.cpp:572
+#: ../src/dialog_colorpicker.cpp:547
 msgid "HSL/L"
 msgstr "HSL/L"
 
-#: ../src/dialog_colorpicker.cpp:572
+#: ../src/dialog_colorpicker.cpp:547
 msgid "HSV/H"
 msgstr "HSV/H"
 
-#: ../src/dialog_colorpicker.cpp:572
+#: ../src/dialog_colorpicker.cpp:547
 msgid "RGB/B"
 msgstr "RGB/B"
 
-#: ../src/dialog_colorpicker.cpp:572
+#: ../src/dialog_colorpicker.cpp:547
 msgid "RGB/G"
 msgstr "RGB/G"
 
-#: ../src/dialog_colorpicker.cpp:572
+#: ../src/dialog_colorpicker.cpp:547
 msgid "RGB/R"
 msgstr "RGB/R"
 
-#: ../src/dialog_colorpicker.cpp:575
+#: ../src/dialog_colorpicker.cpp:550
 msgid "RGB color"
 msgstr "Color RGB"
 
-#: ../src/dialog_colorpicker.cpp:576
+#: ../src/dialog_colorpicker.cpp:551
 msgid "HSL color"
 msgstr "Color HSL"
 
-#: ../src/dialog_colorpicker.cpp:577
+#: ../src/dialog_colorpicker.cpp:552
 msgid "HSV color"
 msgstr "Color HSV"
 
-#: ../src/dialog_colorpicker.cpp:614
+#: ../src/dialog_colorpicker.cpp:589
 msgid "Spectrum mode:"
 msgstr "Mode d’espectre:"
 
-#: ../src/dialog_colorpicker.cpp:631
+#: ../src/dialog_colorpicker.cpp:606
 msgid "Blue:"
 msgstr "Blau:"
 
-#: ../src/dialog_colorpicker.cpp:631
+#: ../src/dialog_colorpicker.cpp:606
 msgid "Green:"
 msgstr "Verd:"
 
-#: ../src/dialog_colorpicker.cpp:631
+#: ../src/dialog_colorpicker.cpp:606
 msgid "Red:"
 msgstr "Vermell:"
 
-#: ../src/dialog_colorpicker.cpp:634
+#: ../src/dialog_colorpicker.cpp:609
 msgid "Alpha:"
 msgstr "Alfa:"
 
-#: ../src/dialog_colorpicker.cpp:641 ../src/dialog_colorpicker.cpp:644
+#: ../src/dialog_colorpicker.cpp:616 ../src/dialog_colorpicker.cpp:619
 msgid "Hue:"
 msgstr "To:"
 
-#: ../src/dialog_colorpicker.cpp:641
+#: ../src/dialog_colorpicker.cpp:616
 msgid "Lum.:"
 msgstr "Llum.:"
 
-#: ../src/dialog_colorpicker.cpp:641 ../src/dialog_colorpicker.cpp:644
+#: ../src/dialog_colorpicker.cpp:616 ../src/dialog_colorpicker.cpp:619
 msgid "Sat.:"
 msgstr "Sat.:"
 
-#: ../src/dialog_colorpicker.cpp:644
+#: ../src/dialog_colorpicker.cpp:619
 msgid "Value:"
 msgstr "Valor:"
 
@@ -3336,8 +3383,9 @@ msgstr "1080×1920 (FHD vertical)"
 msgid "Dummy video options"
 msgstr "Opcions de vídeo fictici"
 
-#: ../src/dialog_dummy_video.cpp:110 ../src/dialog_properties.cpp:136
-#: ../src/dialog_resample.cpp:175 ../src/dialog_resample.cpp:188
+#: ../src/dialog_dummy_video.cpp:110 ../src/dialog_properties.cpp:150
+#: ../src/dialog_properties.cpp:162 ../src/dialog_resample.cpp:195
+#: ../src/dialog_resample.cpp:208
 msgid "×"
 msgstr "×"
 
@@ -3847,85 +3895,97 @@ msgstr "Cancel·la"
 msgid "Cancelling..."
 msgstr "S’està cancel·lant..."
 
-#: ../src/dialog_properties.cpp:91
+#: ../src/dialog_properties.cpp:98
 msgid "Script Properties"
 msgstr "Propietats de l’script"
 
-#: ../src/dialog_properties.cpp:105
+#: ../src/dialog_properties.cpp:112
 msgid "Script"
 msgstr "Script"
 
-#: ../src/dialog_properties.cpp:109
+#: ../src/dialog_properties.cpp:116
 msgid "Title:"
 msgstr "Títol:"
 
-#: ../src/dialog_properties.cpp:110
+#: ../src/dialog_properties.cpp:117
 msgid "Original script:"
 msgstr "Script original:"
 
-#: ../src/dialog_properties.cpp:111
+#: ../src/dialog_properties.cpp:118
 msgid "Translation:"
 msgstr "Traducció:"
 
-#: ../src/dialog_properties.cpp:112
+#: ../src/dialog_properties.cpp:119
 msgid "Editing:"
 msgstr "Edició:"
 
-#: ../src/dialog_properties.cpp:113
+#: ../src/dialog_properties.cpp:120
 msgid "Timing:"
 msgstr "Temps:"
 
-#: ../src/dialog_properties.cpp:114
+#: ../src/dialog_properties.cpp:121
 msgid "Synch point:"
 msgstr "Punt de sincronització:"
 
-#: ../src/dialog_properties.cpp:115
+#: ../src/dialog_properties.cpp:122
 msgid "Updated by:"
 msgstr "Actualitzat per:"
 
-#: ../src/dialog_properties.cpp:116
+#: ../src/dialog_properties.cpp:123
 msgid "Update details:"
 msgstr "Detalls de l’actualització:"
 
-#: ../src/dialog_properties.cpp:122
+#: ../src/dialog_properties.cpp:129
 msgid "Resolution"
 msgstr "Resolució"
 
-#: ../src/dialog_properties.cpp:128 ../src/dialog_resample.cpp:150
+#: ../src/dialog_properties.cpp:138 ../src/dialog_resample.cpp:170
 #: ../src/export_framerate.cpp:70
 msgid "From &video"
 msgstr "Del &vídeo"
 
-#: ../src/dialog_properties.cpp:144 ../src/dialog_resample.cpp:180
-#: ../src/dialog_resample.cpp:193
+#: ../src/dialog_properties.cpp:148
+msgid "Script: "
+msgstr "Script: "
+
+#: ../src/dialog_properties.cpp:154 ../src/dialog_properties.cpp:169
+msgid "From video"
+msgstr "Del vídeo"
+
+#: ../src/dialog_properties.cpp:160
+msgid "Layout: "
+msgstr "Maquetació: "
+
+#: ../src/dialog_properties.cpp:175 ../src/dialog_resample.cpp:200
+#: ../src/dialog_resample.cpp:213
 msgid "YCbCr Matrix:"
 msgstr "Matriu YCbCr:"
 
-#: ../src/dialog_properties.cpp:155
+#: ../src/dialog_properties.cpp:186
 msgid "0: Smart wrapping, top line is wider"
 msgstr "0: Ajustament intel·ligent, la línia de dalt és més llarga"
 
-#: ../src/dialog_properties.cpp:156
+#: ../src/dialog_properties.cpp:187
 msgid "1: End-of-line word wrapping, only \\N breaks"
 msgstr "1: Ajustament de paraules a final de línia, només \\N salta de línia"
 
-#: ../src/dialog_properties.cpp:157
+#: ../src/dialog_properties.cpp:188
 msgid "2: No word wrapping, both \\n and \\N break"
 msgstr "2: Sense ajustament de paraules, tant \\n com \\N salten de línia"
 
-#: ../src/dialog_properties.cpp:158
+#: ../src/dialog_properties.cpp:189
 msgid "3: Smart wrapping, bottom line is wider"
 msgstr "3: Ajustament intel·ligent, la línia de sota és més llarga"
 
-#: ../src/dialog_properties.cpp:162
+#: ../src/dialog_properties.cpp:193
 msgid "Wrap Style: "
 msgstr "Estil d’ajustament: "
 
-#: ../src/dialog_properties.cpp:165
+#: ../src/dialog_properties.cpp:196
 msgid "Scale Border and Shadow"
 msgstr "Escala la vora i l’ombra"
 
-#: ../src/dialog_properties.cpp:166
+#: ../src/dialog_properties.cpp:197
 msgid ""
 "Scale border and shadow together with script/render resolution. If this is "
 "unchecked, relative border and shadow size will depend on renderer."
@@ -3933,47 +3993,47 @@ msgstr ""
 "Escala la vora i l’ombra juntament amb la resolució de l’script. Si està "
 "desmarcat, la vora i l’ombra relatives dependran del renderitzador."
 
-#: ../src/dialog_properties.cpp:202
+#: ../src/dialog_properties.cpp:235
 msgid "property changes"
 msgstr "els canvis a les propietats"
 
-#: ../src/dialog_resample.cpp:114
+#: ../src/dialog_resample.cpp:136
 msgid "Source Resolution"
 msgstr "Resolució d’origen"
 
-#: ../src/dialog_resample.cpp:115
+#: ../src/dialog_resample.cpp:137
 msgid "Destination Resolution"
 msgstr "Resolució de destinació"
 
-#: ../src/dialog_resample.cpp:116
+#: ../src/dialog_resample.cpp:138
 msgid "Margin offset"
 msgstr "Compensació del marge"
 
-#: ../src/dialog_resample.cpp:128
+#: ../src/dialog_resample.cpp:150
 msgid "&Symmetrical"
 msgstr "&Simètric"
 
-#: ../src/dialog_resample.cpp:152
+#: ../src/dialog_resample.cpp:172
 msgid "From s&cript"
 msgstr "De l’s&cript"
 
-#: ../src/dialog_resample.cpp:155
+#: ../src/dialog_resample.cpp:175
 msgid "Add borders"
 msgstr "Afegeix vores"
 
-#: ../src/dialog_resample.cpp:155
+#: ../src/dialog_resample.cpp:175
 msgid "Manual"
 msgstr "Manual"
 
-#: ../src/dialog_resample.cpp:155
+#: ../src/dialog_resample.cpp:175
 msgid "Remove borders"
 msgstr "Suprimeix vores"
 
-#: ../src/dialog_resample.cpp:155
+#: ../src/dialog_resample.cpp:175
 msgid "Stretch"
 msgstr "Estira"
 
-#: ../src/dialog_resample.cpp:156
+#: ../src/dialog_resample.cpp:176
 msgid "Aspect Ratio Handling"
 msgstr "Gestió de la relació d’aspecte"
 
@@ -4367,7 +4427,7 @@ msgstr "Caixa d’ombra (només libass)"
 msgid "Font"
 msgstr "Font"
 
-#: ../src/dialog_style_editor.cpp:182 ../src/preferences.cpp:246
+#: ../src/dialog_style_editor.cpp:182 ../src/preferences.cpp:302
 msgid "Colors"
 msgstr "Colors"
 
@@ -4572,7 +4632,7 @@ msgstr ""
 msgid "Update script?"
 msgstr "Voleu actualitzar l’script?"
 
-#: ../src/dialog_style_editor.cpp:471 ../src/subs_edit_box.cpp:604
+#: ../src/dialog_style_editor.cpp:471 ../src/subs_edit_box.cpp:605
 msgid "style change"
 msgstr "el canvi d’estil"
 
@@ -4596,15 +4656,16 @@ msgstr "Mou l’estil a baix de tot"
 msgid "Sort styles alphabetically"
 msgstr "Ordena els estils alfabèticament"
 
-#: ../src/dialog_style_manager.cpp:202 ../src/preferences.cpp:613
+#: ../src/dialog_style_manager.cpp:202 ../src/preferences.cpp:690
 msgid "&New"
 msgstr "&Nou"
 
-#: ../src/dialog_style_manager.cpp:203 ../src/preferences.cpp:614
+#: ../src/dialog_style_manager.cpp:203 ../src/preferences.cpp:691
+#: default_menu.json:0
 msgid "&Edit"
 msgstr "&Edita"
 
-#: ../src/dialog_style_manager.cpp:204 ../src/subs_edit_ctrl.cpp:389
+#: ../src/dialog_style_manager.cpp:204 ../src/subs_edit_ctrl.cpp:408
 #: ../src/timeedit_ctrl.cpp:209
 msgid "&Copy"
 msgstr "&Copia"
@@ -4642,7 +4703,7 @@ msgstr "Magatzem"
 msgid "Current script"
 msgstr "Script actual"
 
-#: ../src/dialog_style_manager.cpp:283
+#: ../src/dialog_style_manager.cpp:283 default_menu.json:0
 msgid "New"
 msgstr "Nou"
 
@@ -5131,8 +5192,8 @@ msgstr ""
 msgid "Video Details"
 msgstr "Detalls del vídeo"
 
-#: ../src/dialog_video_details.cpp:55 ../src/preferences.cpp:170
-#: ../src/preferences.cpp:447
+#: ../src/dialog_video_details.cpp:55 ../src/preferences.cpp:204
+#: ../src/preferences.cpp:505 default_hotkey.json:315
 msgid "Video"
 msgstr "Vídeo"
 
@@ -5160,14 +5221,142 @@ msgid "Length:"
 msgstr "Durada:"
 
 #: ../src/dialog_video_details.cpp:68
+msgid "Actual color matrix:"
+msgstr "Matriu de colors real:"
+
+#: ../src/dialog_video_details.cpp:69
+msgid "Forced color matrix:"
+msgstr "Matriu de colors forçada:"
+
+#: ../src/dialog_video_details.cpp:70
+msgid "Actual color range:"
+msgstr "Rang de colors real:"
+
+#: ../src/dialog_video_details.cpp:71
+msgid "Forced color range:"
+msgstr "Rang de colors forçat:"
+
+#: ../src/dialog_video_details.cpp:72
 msgid "Decoder:"
 msgstr "Descodificador:"
 
-#: ../src/dialog_video_properties.cpp:44
+#: ../src/dialog_video_properties.cpp:135
+#, c-format
+msgid ""
+"The video you have loaded has no specified color matrix. Aegisub will guess "
+"the color matrix to be %s, but there is no guarantee that other programs "
+"will guess the same matrix. This may make the video appear with different "
+"colors in different media players and can prevent subtitle colors from "
+"matching video colors.\n"
+" \n"
+"Consider tagging your video with a color matrix to ensure that your video "
+"displays consistently in all players and that subtitle colors can reliably "
+"match video colors."
+msgstr ""
+"El vídeo que heu carregat no té cap matriu de colors especificada. L’Aegisub "
+"assumirà que la matriu de colors és %s, però no hi ha cap garantia que "
+"altres programes assumeixin la mateixa matriu. Això pot fer que el vídeo es "
+"mostri amb colors diferents en diferents reproductors de mitjans i pot fer "
+"que els colors dels subtítols no coincideixin amb els colors del vídeo.\n"
+"\n"
+"Considereu etiquetar el vídeo amb una matriu de colors per a assegurar que "
+"el vídeo es mostri de manera consistent en tots els reproductors i que els "
+"colors dels subtítols coincideixin de manera fiable amb els colors del vídeo."
+
+#: ../src/dialog_video_properties.cpp:140
+msgid "Untagged video"
+msgstr "Vídeo sense etiquetar"
+
+#: ../src/dialog_video_properties.cpp:145
+msgid ""
+"The video you have loaded has HDR and/or WCG colors. While ordinary dialogue "
+"subtitles will work fine on such videos, matching video colors using "
+"subtitles will not be possible on HDR and/or WCG footage."
+msgstr ""
+"El vídeo que heu carregat té colors HDR i/o WCG. Malgrat que els subtítols "
+"de diàlegs normals funcionaran correctament en aquests vídeos, no serà "
+"possible fer coincidir els colors dels subtítols amb els del vídeo en "
+"metratge HDR i/o WCG."
+
+#: ../src/dialog_video_properties.cpp:148
+msgid "HDR and/or WCG video"
+msgstr "Vídeo HDR i/o WCG"
+
+#: ../src/dialog_video_properties.cpp:161
+#, c-format
+msgid ""
+"The current subtitle file has no YCbCr Matrix set.\n"
+"\n"
+"If you plan to use this subtitle file on this newly loaded video file,\n"
+"you should set the subtitle file's YCbCr Matrix to the video's color space "
+"(\"%s\").\n"
+"\n"
+"If you plan to use a different video file, you may want to\n"
+"leave the YCbCr Matrix unset until you load the correct video file.\n"
+"\n"
+"This prompt can be configured in the preferences."
+msgstr ""
+"El fitxer de subtítols actual no té cap matriu YCbCr definida.\n"
+"\n"
+"Si teniu previst utilitzar aquest fitxer de subtítols amb el fitxer de vídeo "
+"que heu carregat,\n"
+"hauríeu de definir la matriu YCbCr del fitxer de subtítols a l’espai de "
+"colors del vídeo («%s»).\n"
+"\n"
+"Si teniu previst utilitzar un fitxer de vídeo diferent, és possible que "
+"vulgueu deixar\n"
+"sense definir la matriu YCbCr fins que carregueu el fitxer de vídeo "
+"correcte.\n"
+"\n"
+"Podeu configurar aquesta petició d’acció a les preferències."
+
+#: ../src/dialog_video_properties.cpp:166
+msgid "Set script's YCbCr Matrix?"
+msgstr "Voleu definir la matriu YCbCr de l’script?"
+
+#: ../src/dialog_video_properties.cpp:167
+msgid "Leave YCbCr Matrix unset"
+msgstr "Deixa sense definir la matriu YCbCr"
+
+#: ../src/dialog_video_properties.cpp:167
+#: ../src/dialog_video_properties.cpp:226
+#, c-format
+msgid "Set script's YCbCr Matrix to the video's (\"%s\")"
+msgstr "Defineix la matriu YCbCr de l’script a la del vídeo («%s»)"
+
+#: ../src/dialog_video_properties.cpp:221
+#, c-format
+msgid ""
+"This video's recommended YCbCr Matrix (\"%s\") differs from the subtitle "
+"file's YCbCr Matrix (\"%s\").\n"
+"\n"
+"If this new video's colors look identical to the video the subtitle file was "
+"originally authored for,\n"
+"then the subtitle file's YCbCr Matrix should be set to the video's YCbCr "
+"Matrix."
+msgstr ""
+"La matriu YCbCr recomanada d’aquest vídeo («%s») és diferent de la matriu "
+"YCbCr del fitxer de subtítols («%s»).\n"
+"\n"
+"Si els colors d’aquest vídeo es veuen idèntics als del vídeo per al qual es "
+"va crear originalment el fitxer de subtítols,\n"
+"llavors hauríeu de definir la matriu YCbCr del fitxer de subtítols a la "
+"matriu YCbCr del vídeo."
+
+#: ../src/dialog_video_properties.cpp:225
+msgid "YCbCr Matrix mismatch"
+msgstr "Matriu YCbCr no coincident"
+
+#: ../src/dialog_video_properties.cpp:226
+#, c-format
+msgid "Leave script's YCbCr Matrix as it is (\"%s\")"
+msgstr "Deixa la matriu YCbCr de l’script com està («%s»)"
+
+#: ../src/dialog_video_properties.cpp:257
 msgid "Resolution mismatch"
 msgstr "Resolució no coincident"
 
-#: ../src/dialog_video_properties.cpp:47
+#: ../src/dialog_video_properties.cpp:260
 #, c-format
 msgid ""
 "The resolution of the loaded video and the resolution specified for the "
@@ -5187,29 +5376,162 @@ msgstr ""
 "Voleu canviar la resolució dels subtítols perquè coincideixi amb la del "
 "vídeo?"
 
-#: ../src/dialog_video_properties.cpp:58 ../src/dialog_video_properties.cpp:67
-msgid "Set to video resolution"
-msgstr "Defineix a la resolució del vídeo"
+#: ../src/dialog_video_properties.cpp:271
+#: ../src/dialog_video_properties.cpp:280
+msgid "Leave resolution as it is"
+msgstr "Deixa la resolució com està"
 
-#: ../src/dialog_video_properties.cpp:59
+#: ../src/dialog_video_properties.cpp:272
 msgid "Resample script (stretch to new aspect ratio)"
 msgstr "Reajusta l’script (estira a una nova relació d’aspecte)"
 
-#: ../src/dialog_video_properties.cpp:60
+#: ../src/dialog_video_properties.cpp:273
 msgid "Resample script (add borders)"
 msgstr "Reajusta l’script (afegeix vores)"
 
-#: ../src/dialog_video_properties.cpp:61
+#: ../src/dialog_video_properties.cpp:274
 msgid "Resample script (remove borders)"
 msgstr "Reajusta l’script (suprimeix vores)"
 
-#: ../src/dialog_video_properties.cpp:68
+#: ../src/dialog_video_properties.cpp:281
 msgid "Resample script"
 msgstr "Reajusta l’script"
 
-#: ../src/dialog_video_properties.cpp:168
+#: ../src/dialog_video_properties.cpp:389
+#, c-format
+msgid ""
+"The current subtitle file has no layout resolution set.\n"
+"\n"
+"If you plan to use this subtitle file on this newly loaded video file,\n"
+"you should set the subtitle file's layout resolution to the video's display "
+"resolution.\n"
+"\n"
+"If you plan to use a different video file, you may want to leave\n"
+"the layout resolution unset until you load the correct video file.\n"
+"\n"
+"If you are adapting an existing old subtitle file that does not yet have\n"
+"a layout resolution set, you should set its layout resolution to the "
+"resolution\n"
+"of the video the subtitle file was intended to be played back on.\n"
+"Often, this is the same as the file's script resolution. (%d × %d)\n"
+"\n"
+"This prompt can be configured in the preferences."
+msgstr ""
+"El fitxer de subtítols actual no té cap resolució de maquetació definida.\n"
+"\n"
+"Si teniu previst utilitzar aquest fitxer de subtítols amb el fitxer de vídeo "
+"que heu carregat,\n"
+"hauríeu de definir la resolució de maquetació del fitxer de subtítols a la "
+"resolució de visualització del vídeo.\n"
+"\n"
+"Si teniu previst utilitzar un fitxer de vídeo diferent, és possible que "
+"vulgueu deixar\n"
+"sense definir la resolució de maquetació fins que carregueu el fitxer de "
+"vídeo correcte.\n"
+"\n"
+"Si esteu adaptant un fitxer de subtítols antic ja existent que encara no té "
+"definida una\n"
+"resolució de maquetació, hauríeu de definir la resolució de maquetació a la "
+"resolució\n"
+"del vídeo amb el qual es pretenia reproduir el fitxer de subtítols.\n"
+"Sovint, aquest valor és el mateix que la resolució de l’script del fitxer "
+"(%d × %d).\n"
+"\n"
+"Podeu configurar aquesta petició d’acció a les preferències."
+
+#: ../src/dialog_video_properties.cpp:403
+msgid "Set script's layout resolution?"
+msgstr "Voleu definir la resolució de maquetació de l’script?"
+
+#: ../src/dialog_video_properties.cpp:404
+msgid "Leave layout resolution unset"
+msgstr "Deixa sense definir la resolució de maquetació"
+
+#: ../src/dialog_video_properties.cpp:405
+#: ../src/dialog_video_properties.cpp:484
+#, c-format
+msgid "Set script's layout resolution to the video's (%d × %d)"
+msgstr ""
+"Defineix la resolució de maquetació de l’script a la del vídeo (%d × %d)"
+
+#: ../src/dialog_video_properties.cpp:406
+#, c-format
+msgid "Set script's layout resolution to its script resolution (%d × %d)"
+msgstr ""
+"Defineix la resolució de maquetació de l’script a la seva resolució de "
+"l’script (%d × %d)"
+
+#: ../src/dialog_video_properties.cpp:464
+#, c-format
+msgid ""
+"The resolution of the loaded video and the layout resolution specified for "
+"the subtitles don't match.\n"
+"\n"
+"Video resolution:    %d × %d\n"
+"Subtitle layout resolution:    %d × %d\n"
+"\n"
+"Usually, this is not an issue, and you may leave the subtitle file's layout "
+"resolution as it is.\n"
+"If your subtitle file does not contain any significant formatting and you "
+"now intend to perform\n"
+"formatting on the newly loaded video, you may want to set the script's "
+"layout resolution\n"
+"to the video's display resolution."
+msgstr ""
+"La resolució del vídeo carregat i la resolució de maquetació especificada "
+"als subtítols no coincideixen.\n"
+"\n"
+"Resolució del vídeo:    %d × %d\n"
+"Resolució de maquetació dels subtítols:    %d × %d\n"
+"\n"
+"Normalment, això no és un problema, i podeu deixar la resolució de "
+"maquetació del fitxer de subtítols com està.\n"
+"Si el fitxer de subtítols no conté formatació important i teniu previst fer "
+"la formatació amb el vídeo que heu\n"
+"carregat, és possible que vulgueu definir la resolució de maquetació de "
+"l’script a la\n"
+"resolució de visualització del vídeo."
+
+#: ../src/dialog_video_properties.cpp:475
+#, c-format
+msgid ""
+"The resolution of the loaded video and the layout resolution specified for "
+"the subtitles differ in aspect ratios.\n"
+"\n"
+"Video resolution:    %d × %d\n"
+"Subtitle layout resolution:    %d × %d\n"
+"\n"
+"Change layout resolution of subtitles to match video?"
+msgstr ""
+"La resolució del vídeo carregat i la resolució de maquetació especificada "
+"als subtítols tenen relacions d’aspecte diferents.\n"
+"\n"
+"Resolució del vídeo:    %d × %d\n"
+"Resolució de maquetació dels subtítols:    %d × %d\n"
+"\n"
+"Voleu canviar la resolució de maquetació dels subtítols perquè coincideixi "
+"amb la del vídeo?"
+
+#: ../src/dialog_video_properties.cpp:483
+msgid "Layout resolution mismatch"
+msgstr "Resolució de maquetació no coincident"
+
+#: ../src/dialog_video_properties.cpp:484
+#, c-format
+msgid "Leave layout resolution as it is (%d × %d)"
+msgstr "Deixa la resolució de maquetació com està (%d × %d)"
+
+#: ../src/dialog_video_properties.cpp:509
+msgid "change ycbcr matrix"
+msgstr "el canvi de matriu YCbCr"
+
+#: ../src/dialog_video_properties.cpp:512
 msgid "change script resolution"
 msgstr "el canvi de resolució de l’script"
+
+#: ../src/dialog_video_properties.cpp:515
+msgid "change layout resolution"
+msgstr "el canvi de resolució de maquetació"
 
 #: ../src/export_fixstyle.cpp:46
 msgid "Fix Styles"
@@ -5429,7 +5751,7 @@ msgstr "Caràcters per segon"
 msgid "Invalid command name for hotkey"
 msgstr "Nom d’ordre no vàlid per a la drecera de teclat"
 
-#: ../src/main.cpp:195
+#: ../src/main.cpp:202
 #, c-format
 msgid ""
 "Configuration file is invalid. Error reported:\n"
@@ -5438,7 +5760,7 @@ msgstr ""
 "El fitxer de configuració no és vàlid. S’ha informat d’un error:\n"
 "%s"
 
-#: ../src/main.cpp:259
+#: ../src/main.cpp:266
 #, c-format
 msgid ""
 "Oops, Aegisub has crashed!\n"
@@ -5457,11 +5779,11 @@ msgstr ""
 "\n"
 "L’Aegisub es tancarà."
 
-#: ../src/main.cpp:288
+#: ../src/main.cpp:295
 msgid "Check for updates?"
 msgstr "Voleu comprovar si hi ha actualitzacions?"
 
-#: ../src/main.cpp:288
+#: ../src/main.cpp:295
 msgid ""
 "Do you want Aegisub to check for updates whenever it starts? You can still "
 "do it manually via the Help menu."
@@ -5469,23 +5791,23 @@ msgstr ""
 "Voleu que l’Aegisub comprovi si hi ha actualitzacions cada vegada que "
 "s’iniciï? Podeu fer-ho sempre manualment al menú d’Ajuda."
 
-#: ../src/main.cpp:294
+#: ../src/main.cpp:301
 msgid "Error saving config file"
 msgstr "S’ha produït un error en desar el fitxer de configuració"
 
-#: ../src/main.cpp:310 ../src/main.cpp:314 ../src/main.cpp:319
+#: ../src/main.cpp:317 ../src/main.cpp:321 ../src/main.cpp:326
 msgid "Fatal error while initializing"
 msgstr "S’ha produït un error fatal durant la inicialització"
 
-#: ../src/main.cpp:319
+#: ../src/main.cpp:326
 msgid "Unhandled exception"
 msgstr "S’ha produït una excepció no gestionada"
 
-#: ../src/main.cpp:407 ../src/main.cpp:410
+#: ../src/main.cpp:414 ../src/main.cpp:417
 msgid "Program error"
 msgstr "S’ha produït un error al programa"
 
-#: ../src/main.cpp:410
+#: ../src/main.cpp:417
 #, c-format
 msgid ""
 "Aegisub has crashed while starting up!\n"
@@ -5496,7 +5818,7 @@ msgstr ""
 "\n"
 "El darrer pas de la inicialització que s’ha intentat ha estat: %s."
 
-#: ../src/main.cpp:424
+#: ../src/main.cpp:431
 #, c-format
 msgid ""
 "An unexpected error has occurred. Please save your work and restart "
@@ -5509,7 +5831,7 @@ msgstr ""
 "\n"
 "Missatge d’error: %s"
 
-#: ../src/main.cpp:425
+#: ../src/main.cpp:432
 msgid "Exception in event handler"
 msgstr "S’ha produït una excepció al gestor d’esdeveniments"
 
@@ -5521,84 +5843,88 @@ msgstr "Buit"
 msgid "&Recent"
 msgstr "&Recents"
 
-#: ../src/menu.cpp:466
+#: ../src/menu.cpp:467
 msgid "No Automation macros loaded"
 msgstr "No s’han carregat macros d’automatització"
 
-#: ../src/mkv_wrap.cpp:241
+#: ../src/mkv_wrap.cpp:246
 msgid "Choose which track to read:"
 msgstr "Trieu quina pista voleu llegir:"
 
-#: ../src/mkv_wrap.cpp:241
+#: ../src/mkv_wrap.cpp:246
 msgid "Multiple subtitle tracks found"
 msgstr "S’han trobat múltiples pistes de subtítols"
 
-#: ../src/mkv_wrap.cpp:286
+#: ../src/mkv_wrap.cpp:291
 msgid "Parsing Matroska"
 msgstr "S’està analitzant el fitxer Matroska"
 
-#: ../src/mkv_wrap.cpp:286
+#: ../src/mkv_wrap.cpp:291
 msgid "Reading subtitles from Matroska file."
 msgstr "S’estan llegint els subtítols del fitxer Matroska."
 
-#: ../src/preferences.cpp:64 ../src/preferences.cpp:66
-#: ../src/preferences.cpp:344 ../src/preferences.cpp:365
+#: ../src/preferences.cpp:98 ../src/preferences.cpp:100
+#: ../src/preferences.cpp:402 ../src/preferences.cpp:423
 msgid "General"
 msgstr "General"
 
-#: ../src/preferences.cpp:67
+#: ../src/preferences.cpp:101
 msgid "Check for updates on startup"
 msgstr "Comprova si hi ha actualitzacions en iniciar"
 
-#: ../src/preferences.cpp:68
+#: ../src/preferences.cpp:102
 msgid "Show main toolbar"
 msgstr "Mostra la barra d’eines principal"
 
-#: ../src/preferences.cpp:69
+#: ../src/preferences.cpp:103
 msgid "Save UI state in subtitles files"
 msgstr "Desa l’estat de la interfície d’usuari als fitxers de subtítols"
 
-#: ../src/preferences.cpp:72
+#: ../src/preferences.cpp:106
 msgid "Toolbar Icon Size"
 msgstr "Mida de les icones de la barra d’eines"
 
-#: ../src/preferences.cpp:73
+#: ../src/preferences.cpp:107 ../src/preferences.cpp:250 default_hotkey.json:2
 msgid "Always"
 msgstr "Sempre"
 
-#: ../src/preferences.cpp:73 ../src/preferences.cpp:206
+#: ../src/preferences.cpp:107 ../src/preferences.cpp:240
+#: ../src/preferences.cpp:246 ../src/preferences.cpp:258
+#: ../src/preferences.cpp:262
 msgid "Ask"
 msgstr "Demana"
 
-#: ../src/preferences.cpp:73 ../src/preferences.cpp:206
+#: ../src/preferences.cpp:107 ../src/preferences.cpp:240
+#: ../src/preferences.cpp:246 ../src/preferences.cpp:250
+#: ../src/preferences.cpp:258 ../src/preferences.cpp:262
 msgid "Never"
 msgstr "Mai"
 
-#: ../src/preferences.cpp:75
+#: ../src/preferences.cpp:109
 msgid "Automatically load linked files"
 msgstr "Carrega automàticament els fitxers enllaçats"
 
-#: ../src/preferences.cpp:76
+#: ../src/preferences.cpp:110
 msgid "Undo Levels"
 msgstr "Nivells per a desfer"
 
-#: ../src/preferences.cpp:78
+#: ../src/preferences.cpp:112
 msgid "Recently Used Lists"
 msgstr "Llistes d’utilitzats recentment"
 
-#: ../src/preferences.cpp:80
+#: ../src/preferences.cpp:114
 msgid "Find/Replace"
 msgstr "Cerca/substitueix"
 
-#: ../src/preferences.cpp:86
+#: ../src/preferences.cpp:120
 msgid "Default styles"
 msgstr "Estils per defecte"
 
-#: ../src/preferences.cpp:88
+#: ../src/preferences.cpp:122
 msgid "Default style catalogs"
 msgstr "Catàlegs d’estils per defecte"
 
-#: ../src/preferences.cpp:92
+#: ../src/preferences.cpp:126
 msgid ""
 "The chosen style catalogs will be loaded when you start a new file or import "
 "files in the various formats.\n"
@@ -5610,580 +5936,631 @@ msgstr ""
 "\n"
 "Podeu definir catàlegs d’estils al Gestor d’estils."
 
-#: ../src/preferences.cpp:119
+#: ../src/preferences.cpp:153
 msgid "New files"
 msgstr "Fitxers nous"
 
-#: ../src/preferences.cpp:120
+#: ../src/preferences.cpp:154
 msgid "MicroDVD import"
 msgstr "Importació de MicroDVD"
 
-#: ../src/preferences.cpp:121
+#: ../src/preferences.cpp:155
 msgid "SRT import"
 msgstr "Importació d’SRT"
 
-#: ../src/preferences.cpp:122
+#: ../src/preferences.cpp:156
 msgid "TTXT import"
 msgstr "Importació de TTXT"
 
-#: ../src/preferences.cpp:123
+#: ../src/preferences.cpp:157
 msgid "Plain text import"
 msgstr "Importació de text pla"
 
-#: ../src/preferences.cpp:130 ../src/preferences.cpp:380
+#: ../src/preferences.cpp:164 ../src/preferences.cpp:438 default_hotkey.json:37
 msgid "Audio"
 msgstr "Àudio"
 
-#: ../src/preferences.cpp:133
+#: ../src/preferences.cpp:167
 msgid "Default mouse wheel to zoom"
 msgstr "Roda del ratolí per defecte per a ampliar"
 
-#: ../src/preferences.cpp:134
+#: ../src/preferences.cpp:168
 msgid "Lock scroll on cursor"
 msgstr "Bloca el desplaçament si hi ha el cursor"
 
-#: ../src/preferences.cpp:135
+#: ../src/preferences.cpp:169
 msgid "Snap markers by default"
 msgstr "Ajusta als marcadors per defecte"
 
-#: ../src/preferences.cpp:136
+#: ../src/preferences.cpp:170
 msgid "Auto-focus on mouse over"
 msgstr "Focus automàtic en posar el ratolí a damunt"
 
-#: ../src/preferences.cpp:137
+#: ../src/preferences.cpp:171
 msgid "Play audio when stepping in video"
 msgstr "Reprodueix l’àudio en moure el vídeo"
 
-#: ../src/preferences.cpp:138
+#: ../src/preferences.cpp:172
 msgid "Left-click-drag moves end marker"
 msgstr "Mou el marcador de final en fer clic esquerre i arrossegar"
 
-#: ../src/preferences.cpp:139
+#: ../src/preferences.cpp:173
 msgid "Default timing length (ms)"
 msgstr "Llargada per defecte del temps (ms)"
 
-#: ../src/preferences.cpp:140
+#: ../src/preferences.cpp:174
 msgid "Default lead-in length (ms)"
 msgstr "Llargada per defecte del temps d’entrada (ms)"
 
-#: ../src/preferences.cpp:141
+#: ../src/preferences.cpp:175
 msgid "Default lead-out length (ms)"
 msgstr "Llargada per defecte del temps de sortida (ms)"
 
-#: ../src/preferences.cpp:143
+#: ../src/preferences.cpp:177
 msgid "Marker drag-start sensitivity (px)"
 msgstr "Sensibilitat de l’inici d’arrossegament als marcadors (px)"
 
-#: ../src/preferences.cpp:144
+#: ../src/preferences.cpp:178
 msgid "Line boundary thickness (px)"
 msgstr "Gruix de la línia de límit (px)"
 
-#: ../src/preferences.cpp:145
+#: ../src/preferences.cpp:179
 msgid "Maximum snap distance (px)"
 msgstr "Distància màxima d’ajustament (px)"
 
-#: ../src/preferences.cpp:147
+#: ../src/preferences.cpp:181
 msgid "Don't show"
 msgstr "No les mostris"
 
-#: ../src/preferences.cpp:147
+#: ../src/preferences.cpp:181
 msgid "Show all"
 msgstr "Mostra-ho tot"
 
-#: ../src/preferences.cpp:147
+#: ../src/preferences.cpp:181
 msgid "Show previous"
 msgstr "Mostra l’anterior"
 
-#: ../src/preferences.cpp:147
+#: ../src/preferences.cpp:181
 msgid "Show previous and next"
 msgstr "Mostra l’anterior i la següent"
 
-#: ../src/preferences.cpp:149
+#: ../src/preferences.cpp:183
 msgid "Show inactive lines"
 msgstr "Mostra les línies inactives"
 
-#: ../src/preferences.cpp:151
+#: ../src/preferences.cpp:185
 msgid "Include commented inactive lines"
 msgstr "Inclou les línies inactives comentades"
 
-#: ../src/preferences.cpp:153
+#: ../src/preferences.cpp:187
 msgid "Display Visual Options"
 msgstr "Opcions visuals"
 
-#: ../src/preferences.cpp:154
+#: ../src/preferences.cpp:188
 msgid "Keyframes in dialogue mode"
 msgstr "Fotogrames clau en mode diàleg"
 
-#: ../src/preferences.cpp:155
+#: ../src/preferences.cpp:189
 msgid "Keyframes in karaoke mode"
 msgstr "Fotogrames clau en mode karaoke"
 
-#: ../src/preferences.cpp:156
+#: ../src/preferences.cpp:190
 msgid "Cursor time"
 msgstr "Temps del cursor"
 
-#: ../src/preferences.cpp:157
+#: ../src/preferences.cpp:191
 msgid "Video position"
 msgstr "Posició del vídeo"
 
-#: ../src/preferences.cpp:158 ../src/preferences.cpp:260
+#: ../src/preferences.cpp:192 ../src/preferences.cpp:318
 msgid "Seconds boundaries"
 msgstr "Límits dels segons"
 
-#: ../src/preferences.cpp:160
+#: ../src/preferences.cpp:194
 msgid "Waveform Style"
 msgstr "Estil en forma d’ona"
 
-#: ../src/preferences.cpp:162
+#: ../src/preferences.cpp:196
 msgid "Audio labels"
 msgstr "Etiquetes de l’àudio"
 
-#: ../src/preferences.cpp:173
+#: ../src/preferences.cpp:207
 msgid "Show keyframes in slider"
 msgstr "Mostra els fotogrames clau a la barra de desplaçament"
 
-#: ../src/preferences.cpp:175
+#: ../src/preferences.cpp:209
 msgid "Only show visual tools when mouse is over video"
 msgstr "Mostra les eines visuals només quan el ratolí sigui sobre el vídeo"
 
-#: ../src/preferences.cpp:177
+#: ../src/preferences.cpp:211
 msgid "Seek video to line start on selection change"
 msgstr "Mou el vídeo al temps d’inici de la línia en canviar la selecció"
 
-#: ../src/preferences.cpp:179
+#: ../src/preferences.cpp:213
 msgid "Automatically open audio when opening video"
 msgstr "Obre l’àudio automàticament en obrir el vídeo"
 
-#: ../src/preferences.cpp:182
+#: ../src/preferences.cpp:216
 msgid "Does nothing"
 msgstr "No fa res"
 
-#: ../src/preferences.cpp:182
+#: ../src/preferences.cpp:216
 msgid "Pans the video"
 msgstr "Desplaça el vídeo"
 
-#: ../src/preferences.cpp:182
+#: ../src/preferences.cpp:216
 msgid "Pans the video (X/Y swapped)"
 msgstr "Desplaça el vídeo (inverteix X/Y)"
 
-#: ../src/preferences.cpp:182
+#: ../src/preferences.cpp:216
 msgid "Resizes the video box"
 msgstr "Redimensiona la caixa del vídeo"
 
-#: ../src/preferences.cpp:182
+#: ../src/preferences.cpp:216
 msgid "Resizes the video box (reversed)"
 msgstr "Redimensiona la caixa del vídeo (invertit)"
 
-#: ../src/preferences.cpp:182
+#: ../src/preferences.cpp:216
 msgid "Zooms the video"
 msgstr "Amplia el vídeo"
 
-#: ../src/preferences.cpp:182
+#: ../src/preferences.cpp:216
 msgid "Zooms the video (reversed)"
 msgstr "Amplia el vídeo (invertit)"
 
-#: ../src/preferences.cpp:184
+#: ../src/preferences.cpp:218
 msgid "Scrolling on the video display"
 msgstr "Roda del ratolí a la visualització del vídeo"
 
-#: ../src/preferences.cpp:185
+#: ../src/preferences.cpp:219
 msgid "Ctrl+Scrolling on the video display"
 msgstr "Ctrl+Roda del ratolí a la visualització del vídeo"
 
-#: ../src/preferences.cpp:186
+#: ../src/preferences.cpp:220
 msgid "Shift+Scrolling on the video display"
 msgstr "Maj+Roda del ratolí a la visualització del vídeo"
 
-#: ../src/preferences.cpp:190
+#: ../src/preferences.cpp:224
 msgid "Default Zoom"
 msgstr "Ampliació per defecte"
 
-#: ../src/preferences.cpp:192
+#: ../src/preferences.cpp:226
 msgid "Fast jump step in frames"
 msgstr "Pas del salt ràpid en fotogrames"
 
-#: ../src/preferences.cpp:196
+#: ../src/preferences.cpp:230
 msgid "Screenshot save path"
 msgstr "Camí on desar les captures de pantalla"
 
-#: ../src/preferences.cpp:198
+#: ../src/preferences.cpp:232
 msgid "Script Resolution"
 msgstr "Resolució de l’script"
 
-#: ../src/preferences.cpp:199
+#: ../src/preferences.cpp:233
 msgid "Use resolution of first video opened"
 msgstr "Utilitza la resolució del primer vídeo obert"
 
-#: ../src/preferences.cpp:202
+#: ../src/preferences.cpp:236
 msgid "Default width"
 msgstr "Amplada per defecte"
 
-#: ../src/preferences.cpp:204
+#: ../src/preferences.cpp:238
 msgid "Default height"
 msgstr "Alçada per defecte"
 
-#: ../src/preferences.cpp:206
+#: ../src/preferences.cpp:240
 msgid "Always resample"
 msgstr "Reajusta sempre"
 
-#: ../src/preferences.cpp:206
-msgid "Always set"
-msgstr "Defineix sempre"
-
-#: ../src/preferences.cpp:208
+#: ../src/preferences.cpp:242
 msgid "Match video resolution on open"
 msgstr "Compara la resolució del vídeo en obrir"
 
-#: ../src/preferences.cpp:215
+#: ../src/preferences.cpp:244
+msgid "Layout Resolution"
+msgstr "Resolució de maquetació"
+
+#: ../src/preferences.cpp:246 ../src/preferences.cpp:258
+#: ../src/preferences.cpp:262
+msgid "Always set"
+msgstr "Defineix sempre"
+
+#: ../src/preferences.cpp:246
+msgid "Always set from script resolution"
+msgstr "Defineix sempre a partir de la resolució de l’script"
+
+#: ../src/preferences.cpp:248
+msgid "Set layout resolution from video on open"
+msgstr "Defineix la resolució de maquetació a partir del vídeo en obrir"
+
+#: ../src/preferences.cpp:250
+msgid "When aspect ratio changes"
+msgstr "Quan canviï la relació d’aspecte"
+
+#: ../src/preferences.cpp:252
+msgid "Prompt on layout resolution mismatch"
+msgstr "Demana quan la resolució de maquetació no coincideixi"
+
+#: ../src/preferences.cpp:254
+msgid "YCbCr Matrix"
+msgstr "Matriu YCbCr"
+
+#: ../src/preferences.cpp:255
+msgid "Warn on untagged video color matrix"
+msgstr "Avisa si la matriu de color del vídeo no està etiquetada"
+
+#: ../src/preferences.cpp:256
+msgid "Warn on HDR/WCG video"
+msgstr "Avisa si el vídeo és HDR/WCG"
+
+#: ../src/preferences.cpp:260
+msgid "Use video's YCbCr Matrix when script has no matrix set"
+msgstr ""
+"Utilitza la matriu YCbCr del vídeo quan l’script no tingui cap matriu "
+"definida"
+
+#: ../src/preferences.cpp:264
+msgid "Match video's YCbCr Matrix on open"
+msgstr "Fes coincidir la matriu YCbCr del vídeo en obrir"
+
+#: ../src/preferences.cpp:271
 msgid "Interface"
 msgstr "Interfície"
 
-#: ../src/preferences.cpp:217
+#: ../src/preferences.cpp:273
 msgid "Edit Box"
 msgstr "Caixa d’edició"
 
-#: ../src/preferences.cpp:218
+#: ../src/preferences.cpp:274
 msgid "Enable call tips"
 msgstr "Activa els consells de crida"
 
-#: ../src/preferences.cpp:219
+#: ../src/preferences.cpp:275
 msgid "Overwrite in time boxes"
 msgstr "Sobreescriptura a les capses de temps"
 
-#: ../src/preferences.cpp:220
+#: ../src/preferences.cpp:276
 msgid "Shift+Enter adds \\n"
 msgstr "Maj+Retorn afegeix \\n"
 
-#: ../src/preferences.cpp:221
+#: ../src/preferences.cpp:277
 msgid "Enable syntax highlighting"
 msgstr "Activa el ressaltat de sintaxi"
 
-#: ../src/preferences.cpp:222
+#: ../src/preferences.cpp:278
 msgid "Dictionaries path"
 msgstr "Camí dels diccionaris"
 
-#: ../src/preferences.cpp:225
+#: ../src/preferences.cpp:281
 msgid "Character Counter"
 msgstr "Comptador de caràcters"
 
-#: ../src/preferences.cpp:226
+#: ../src/preferences.cpp:282
 msgid "Maximum characters per line"
 msgstr "Màxim de caràcters per línia"
 
-#: ../src/preferences.cpp:227
+#: ../src/preferences.cpp:283
 msgid "Characters Per Second Warning Threshold"
 msgstr "Límit d’advertència de caràcters per segon"
 
-#: ../src/preferences.cpp:228
+#: ../src/preferences.cpp:284
 msgid "Characters Per Second Error Threshold"
 msgstr "Límit d’error de caràcters per segon"
 
-#: ../src/preferences.cpp:229
+#: ../src/preferences.cpp:285
 msgid "Ignore whitespace"
 msgstr "Ignora els espais en blanc"
 
-#: ../src/preferences.cpp:230
+#: ../src/preferences.cpp:286
 msgid "Ignore punctuation"
 msgstr "Ignora la puntuació"
 
-#: ../src/preferences.cpp:232
+#: ../src/preferences.cpp:288
 msgid "Grid"
 msgstr "Graella"
 
-#: ../src/preferences.cpp:233
+#: ../src/preferences.cpp:289
 msgid "Focus grid on click"
 msgstr "Posa el focus a la graella en fer-hi clic"
 
-#: ../src/preferences.cpp:234
+#: ../src/preferences.cpp:290
 msgid "Highlight visible subtitles"
 msgstr "Ressalta els subtítols visibles"
 
-#: ../src/preferences.cpp:235
+#: ../src/preferences.cpp:291
 msgid "Hide overrides symbol"
 msgstr "Símbol per a amagar les etiquetes d’estil"
 
-#: ../src/preferences.cpp:239
+#: ../src/preferences.cpp:295
 msgid "Skip over whitespace"
 msgstr "Omet les línies en blanc"
 
-#: ../src/preferences.cpp:254
+#: ../src/preferences.cpp:310
 msgid "Audio Display"
 msgstr "Visualització d’àudio"
 
-#: ../src/preferences.cpp:255
+#: ../src/preferences.cpp:311
 msgid "Play cursor"
 msgstr "Cursor de reproducció"
 
-#: ../src/preferences.cpp:256
+#: ../src/preferences.cpp:312
+msgid "Current frame range"
+msgstr "Rang del fotograma actual"
+
+#: ../src/preferences.cpp:313
+msgid "Previous frame range"
+msgstr "Rang del fotograma anterior"
+
+#: ../src/preferences.cpp:314
 msgid "Line boundary start"
 msgstr "Línia del límit d’inici"
 
-#: ../src/preferences.cpp:257
+#: ../src/preferences.cpp:315
 msgid "Line boundary end"
 msgstr "Línia del límit de final"
 
-#: ../src/preferences.cpp:258
+#: ../src/preferences.cpp:316
 msgid "Line boundary inactive line"
 msgstr "Línia del límit de línia inactiva"
 
-#: ../src/preferences.cpp:259
+#: ../src/preferences.cpp:317
 msgid "Syllable boundaries"
 msgstr "Límits de síl·laba"
 
-#: ../src/preferences.cpp:262
+#: ../src/preferences.cpp:320
 msgid "Syntax Highlighting"
 msgstr "Ressaltat de sintaxi"
 
-#: ../src/preferences.cpp:263
+#: ../src/preferences.cpp:321
 msgid "Background"
 msgstr "Fons"
 
-#: ../src/preferences.cpp:264
+#: ../src/preferences.cpp:322
 msgid "Normal"
 msgstr "Normal"
 
-#: ../src/preferences.cpp:265
+#: ../src/preferences.cpp:323
 msgid "Comments"
 msgstr "Comentaris"
 
-#: ../src/preferences.cpp:266
+#: ../src/preferences.cpp:324
 msgid "Drawing Commands"
 msgstr "Ordres de dibuix"
 
-#: ../src/preferences.cpp:267
+#: ../src/preferences.cpp:325
 msgid "Drawing X Coords"
 msgstr "Coordenades X del dibuix"
 
-#: ../src/preferences.cpp:268
+#: ../src/preferences.cpp:326
 msgid "Drawing Y Coords"
 msgstr "Coordenades Y del dibuix"
 
-#: ../src/preferences.cpp:269
+#: ../src/preferences.cpp:327
 msgid "Underline Spline Endpoints"
 msgstr "Subratlla els extrems dels splines"
 
-#: ../src/preferences.cpp:271
+#: ../src/preferences.cpp:329
 msgid "Brackets"
 msgstr "Claudàtors"
 
-#: ../src/preferences.cpp:272
+#: ../src/preferences.cpp:330
 msgid "Slashes and Parentheses"
 msgstr "Barres i parèntesis"
 
-#: ../src/preferences.cpp:273
+#: ../src/preferences.cpp:331
 msgid "Tags"
 msgstr "Etiquetes"
 
-#: ../src/preferences.cpp:274
+#: ../src/preferences.cpp:332
 msgid "Parameters"
 msgstr "Paràmetres"
 
-#: ../src/preferences.cpp:276
+#: ../src/preferences.cpp:334
 msgid "Error Background"
 msgstr "Fons d’error"
 
-#: ../src/preferences.cpp:277
+#: ../src/preferences.cpp:335
 msgid "Line Break"
 msgstr "Salt de línia"
 
-#: ../src/preferences.cpp:278
+#: ../src/preferences.cpp:336
 msgid "Karaoke templates"
 msgstr "Plantilles de karaoke"
 
-#: ../src/preferences.cpp:279
+#: ../src/preferences.cpp:337
 msgid "Karaoke variables"
 msgstr "Variables de karaoke"
 
-#: ../src/preferences.cpp:285
+#: ../src/preferences.cpp:343
 msgid "Audio Color Schemes"
 msgstr "Esquemes de color d’àudio"
 
-#: ../src/preferences.cpp:287 ../src/preferences.cpp:396
+#: ../src/preferences.cpp:345 ../src/preferences.cpp:454
 msgid "Spectrum"
 msgstr "Espectre"
 
-#: ../src/preferences.cpp:288
+#: ../src/preferences.cpp:346
 msgid "Waveform"
 msgstr "Forma d’ona"
 
-#: ../src/preferences.cpp:290
+#: ../src/preferences.cpp:348 default_hotkey.json:262
 msgid "Subtitle Grid"
 msgstr "Graella dels subtítols"
 
-#: ../src/preferences.cpp:291
+#: ../src/preferences.cpp:349
 msgid "Standard foreground"
 msgstr "Primer pla estàndard"
 
-#: ../src/preferences.cpp:292
+#: ../src/preferences.cpp:350
 msgid "Standard background"
 msgstr "Fons estàndard"
 
-#: ../src/preferences.cpp:293
+#: ../src/preferences.cpp:351
 msgid "Selection foreground"
 msgstr "Primer pla seleccionat"
 
-#: ../src/preferences.cpp:294
+#: ../src/preferences.cpp:352
 msgid "Selection background"
 msgstr "Fons seleccionat"
 
-#: ../src/preferences.cpp:295
+#: ../src/preferences.cpp:353
 msgid "Collision foreground"
 msgstr "Primer pla de col·lisió"
 
-#: ../src/preferences.cpp:296
+#: ../src/preferences.cpp:354
 msgid "In frame background"
 msgstr "Fons dins del fotograma"
 
-#: ../src/preferences.cpp:297
+#: ../src/preferences.cpp:355
 msgid "Comment background"
 msgstr "Fons de comentari"
 
-#: ../src/preferences.cpp:298
+#: ../src/preferences.cpp:356
 msgid "Selected comment background"
 msgstr "Fons de comentari seleccionat"
 
-#: ../src/preferences.cpp:299
+#: ../src/preferences.cpp:357
 msgid "Header background"
 msgstr "Fons de capçalera"
 
-#: ../src/preferences.cpp:300
+#: ../src/preferences.cpp:358
 msgid "Left Column"
 msgstr "Columna esquerra"
 
-#: ../src/preferences.cpp:301
+#: ../src/preferences.cpp:359
 msgid "Active Line Border"
 msgstr "Vora de la línia activa"
 
-#: ../src/preferences.cpp:302
+#: ../src/preferences.cpp:360
 msgid "Lines"
 msgstr "Línies"
 
-#: ../src/preferences.cpp:303
+#: ../src/preferences.cpp:361
 msgid "CPS Error"
 msgstr "Error de CPS"
 
-#: ../src/preferences.cpp:305
+#: ../src/preferences.cpp:363
 msgid "Visual Typesetting Tools"
 msgstr "Eines de definició d’estils visuals"
 
-#: ../src/preferences.cpp:306
+#: ../src/preferences.cpp:364
 msgid "Primary Lines"
 msgstr "Línies principals"
 
-#: ../src/preferences.cpp:307
+#: ../src/preferences.cpp:365
 msgid "Secondary Lines"
 msgstr "Línies secundàries"
 
-#: ../src/preferences.cpp:308
+#: ../src/preferences.cpp:366
 msgid "Primary Highlight"
 msgstr "Destacat principal"
 
-#: ../src/preferences.cpp:309
+#: ../src/preferences.cpp:367
 msgid "Secondary Highlight"
 msgstr "Destacat secundari"
 
-#: ../src/preferences.cpp:312
+#: ../src/preferences.cpp:370
 msgid "Visual Typesetting Tools Alpha"
 msgstr "Alfa de les eines de definició d’estils visuals"
 
-#: ../src/preferences.cpp:313
+#: ../src/preferences.cpp:371
 msgid "Shaded Area"
 msgstr "Àrea d’ombreig"
 
-#: ../src/preferences.cpp:322
+#: ../src/preferences.cpp:380
 msgid "Backup"
 msgstr "Còpia de seguretat"
 
-#: ../src/preferences.cpp:324
+#: ../src/preferences.cpp:382
 msgid "Automatic Save"
 msgstr "Desament automàtic"
 
-#: ../src/preferences.cpp:325 ../src/preferences.cpp:333
+#: ../src/preferences.cpp:383 ../src/preferences.cpp:391
 msgid "Enable"
 msgstr "Activa"
 
-#: ../src/preferences.cpp:328
+#: ../src/preferences.cpp:386
 msgid "Interval in seconds"
 msgstr "Interval en segons"
 
-#: ../src/preferences.cpp:329 ../src/preferences.cpp:335
-#: ../src/preferences.cpp:394
+#: ../src/preferences.cpp:387 ../src/preferences.cpp:393
+#: ../src/preferences.cpp:452
 msgid "Path"
 msgstr "Camí"
 
-#: ../src/preferences.cpp:330
+#: ../src/preferences.cpp:388
 msgid "Autosave after every change"
 msgstr "Desa automàticament després de cada canvi"
 
-#: ../src/preferences.cpp:332
+#: ../src/preferences.cpp:390
 msgid "Automatic Backup"
 msgstr "Còpia de seguretat automàtica"
 
-#: ../src/preferences.cpp:346
+#: ../src/preferences.cpp:404
 msgid "Base path"
 msgstr "Camí base"
 
-#: ../src/preferences.cpp:347
+#: ../src/preferences.cpp:405
 msgid "Include path"
 msgstr "Camí d’inclusió"
 
-#: ../src/preferences.cpp:348
+#: ../src/preferences.cpp:406
 msgid "Auto-load path"
 msgstr "Camí de càrrega automàtica"
 
-#: ../src/preferences.cpp:350
+#: ../src/preferences.cpp:408
 msgid "0: Fatal"
 msgstr "0: Fatal"
 
-#: ../src/preferences.cpp:350
+#: ../src/preferences.cpp:408
 msgid "1: Error"
 msgstr "1: Error"
 
-#: ../src/preferences.cpp:350
+#: ../src/preferences.cpp:408
 msgid "2: Warning"
 msgstr "2: Advertència"
 
-#: ../src/preferences.cpp:350
+#: ../src/preferences.cpp:408
 msgid "3: Hint"
 msgstr "3: Pista"
 
-#: ../src/preferences.cpp:350
+#: ../src/preferences.cpp:408
 msgid "4: Debug"
 msgstr "4: Depuració"
 
-#: ../src/preferences.cpp:350
+#: ../src/preferences.cpp:408
 msgid "5: Trace"
 msgstr "5: Traça"
 
-#: ../src/preferences.cpp:352
+#: ../src/preferences.cpp:410
 msgid "Trace level"
 msgstr "Nivell de traça"
 
-#: ../src/preferences.cpp:354
+#: ../src/preferences.cpp:412
 msgid "All scripts"
 msgstr "Tots els scripts"
 
-#: ../src/preferences.cpp:354
+#: ../src/preferences.cpp:412
 msgid "Global autoload scripts"
 msgstr "Scripts globals de càrrega automàtica"
 
-#: ../src/preferences.cpp:354
+#: ../src/preferences.cpp:412
 msgid "No scripts"
 msgstr "Cap script"
 
-#: ../src/preferences.cpp:354
+#: ../src/preferences.cpp:412
 msgid "Subtitle-local scripts"
 msgstr "Scripts del subtítol local"
 
-#: ../src/preferences.cpp:356
+#: ../src/preferences.cpp:414
 msgid "Autoreload on Export"
 msgstr "Recarrega automàticament en exportar"
 
-#: ../src/preferences.cpp:363
+#: ../src/preferences.cpp:421
 msgid "Advanced"
 msgstr "Avançades"
 
-#: ../src/preferences.cpp:367
+#: ../src/preferences.cpp:425
 msgid ""
 "Changing these settings might result in bugs and/or crashes. Do not touch "
 "these unless you know what you're doing."
@@ -6191,203 +6568,203 @@ msgstr ""
 "Si canvieu aquesta configuració, podeu provocar errades i/o bloquejos. No la "
 "modifiqueu si no sabeu què feu."
 
-#: ../src/preferences.cpp:382 ../src/preferences.cpp:449
+#: ../src/preferences.cpp:440 ../src/preferences.cpp:507
 msgid "Expert"
 msgstr "Per a usuaris experts"
 
-#: ../src/preferences.cpp:385
+#: ../src/preferences.cpp:443
 msgid "Audio provider"
 msgstr "Proveïdor d’àudio"
 
-#: ../src/preferences.cpp:388
+#: ../src/preferences.cpp:446
 msgid "Audio player"
 msgstr "Reproductor d’àudio"
 
-#: ../src/preferences.cpp:390
+#: ../src/preferences.cpp:448
 msgid "Cache"
 msgstr "Memòria cau"
 
-#: ../src/preferences.cpp:391
+#: ../src/preferences.cpp:449
 msgid "Hard Disk"
 msgstr "Disc dur"
 
-#: ../src/preferences.cpp:391
+#: ../src/preferences.cpp:449
 msgid "None (NOT RECOMMENDED)"
 msgstr "Cap (NO RECOMANAT)"
 
-#: ../src/preferences.cpp:391
+#: ../src/preferences.cpp:449
 msgid "RAM"
 msgstr "RAM"
 
-#: ../src/preferences.cpp:393
+#: ../src/preferences.cpp:451
 msgid "Cache type"
 msgstr "Tipus de memòria cau"
 
-#: ../src/preferences.cpp:398
+#: ../src/preferences.cpp:456
 msgid "Better quality"
 msgstr "Millor qualitat"
 
-#: ../src/preferences.cpp:398
+#: ../src/preferences.cpp:456
 msgid "High quality"
 msgstr "Alta qualitat"
 
-#: ../src/preferences.cpp:398
+#: ../src/preferences.cpp:456
 msgid "Insane quality"
 msgstr "Qualitat exagerada"
 
-#: ../src/preferences.cpp:398
+#: ../src/preferences.cpp:456
 msgid "Regular quality"
 msgstr "Qualitat regular"
 
-#: ../src/preferences.cpp:400
+#: ../src/preferences.cpp:458
 msgid "Quality"
 msgstr "Qualitat"
 
-#: ../src/preferences.cpp:402
+#: ../src/preferences.cpp:460
 msgid "Compressed"
 msgstr "Comprimit"
 
-#: ../src/preferences.cpp:402
+#: ../src/preferences.cpp:460
 msgid "Extended"
 msgstr "Estès"
 
-#: ../src/preferences.cpp:402
+#: ../src/preferences.cpp:460
 msgid "Linear"
 msgstr "Linear"
 
-#: ../src/preferences.cpp:402
+#: ../src/preferences.cpp:460
 msgid "Logarithmic"
 msgstr "Logarítmic"
 
-#: ../src/preferences.cpp:402
+#: ../src/preferences.cpp:460
 msgid "Medium"
 msgstr "Mitjà"
 
-#: ../src/preferences.cpp:404
+#: ../src/preferences.cpp:462
 msgid "Frequency mapping"
 msgstr "Mapatge de la freqüència"
 
-#: ../src/preferences.cpp:406
+#: ../src/preferences.cpp:464
 msgid "Cache memory max (MB)"
 msgstr "Màxim de memòria cau (MB)"
 
-#: ../src/preferences.cpp:412
+#: ../src/preferences.cpp:470
 msgid "Avisynth down-mixer"
 msgstr "Mesclador a la baixa de l’Avisynth"
 
-#: ../src/preferences.cpp:413
+#: ../src/preferences.cpp:471
 msgid "Force sample rate"
 msgstr "Força la taxa de mostreig"
 
-#: ../src/preferences.cpp:419
+#: ../src/preferences.cpp:477
 msgid "Abort"
 msgstr "Avorta"
 
-#: ../src/preferences.cpp:419
+#: ../src/preferences.cpp:477
 msgid "Ignore"
 msgstr "Ignora"
 
-#: ../src/preferences.cpp:419
+#: ../src/preferences.cpp:477
 msgid "Stop"
 msgstr "Atura"
 
-#: ../src/preferences.cpp:421
+#: ../src/preferences.cpp:479
 msgid "Audio indexing error handling mode"
 msgstr "Mode de gestió d’errors en la indexació d’àudio"
 
-#: ../src/preferences.cpp:423
+#: ../src/preferences.cpp:481
 msgid "Always index all audio tracks"
 msgstr "Indexa sempre totes les pistes d’àudio"
 
-#: ../src/preferences.cpp:428
+#: ../src/preferences.cpp:486
 msgid "Portaudio device"
 msgstr "Dispositiu Portaudio"
 
-#: ../src/preferences.cpp:433
+#: ../src/preferences.cpp:491
 msgid "OSS Device"
 msgstr "Dispositiu OSS"
 
-#: ../src/preferences.cpp:438
+#: ../src/preferences.cpp:496
 msgid "Buffer latency"
 msgstr "Latència de la memòria intermèdia"
 
-#: ../src/preferences.cpp:439
+#: ../src/preferences.cpp:497
 msgid "Buffer length"
 msgstr "Llargada de la memòria intermèdia"
 
-#: ../src/preferences.cpp:452
+#: ../src/preferences.cpp:510
 msgid "Video provider"
 msgstr "Proveïdor de vídeo"
 
-#: ../src/preferences.cpp:455
+#: ../src/preferences.cpp:513
 msgid "Subtitles provider"
 msgstr "Proveïdor de subtítols"
 
-#: ../src/preferences.cpp:459
+#: ../src/preferences.cpp:517
 msgid "Allow pre-2.56a Avisynth"
 msgstr "Permet l’Avisynth anterior a 2.56a"
 
-#: ../src/preferences.cpp:461
+#: ../src/preferences.cpp:519
 msgid "Avisynth memory limit"
 msgstr "Límit de memòria de l’Avisynth"
 
-#: ../src/preferences.cpp:467
+#: ../src/preferences.cpp:525
 msgid "Debug"
 msgstr "Depuració"
 
-#: ../src/preferences.cpp:467
+#: ../src/preferences.cpp:525
 msgid "Fatal"
 msgstr "Fatal"
 
-#: ../src/preferences.cpp:467
+#: ../src/preferences.cpp:525
 msgid "Info"
 msgstr "Informació"
 
-#: ../src/preferences.cpp:467
+#: ../src/preferences.cpp:525
 msgid "Panic"
 msgstr "Pànic"
 
-#: ../src/preferences.cpp:467
+#: ../src/preferences.cpp:525
 msgid "Quiet"
 msgstr "Silenciós"
 
-#: ../src/preferences.cpp:467
+#: ../src/preferences.cpp:525
 msgid "Verbose"
 msgstr "Detallat"
 
-#: ../src/preferences.cpp:467 ../src/project.cpp:318
+#: ../src/preferences.cpp:525 ../src/project.cpp:330
 msgid "Warning"
 msgstr "Advertència"
 
-#: ../src/preferences.cpp:469
+#: ../src/preferences.cpp:527
 msgid "Debug log verbosity"
 msgstr "Nivell de detall del registre de depuració"
 
-#: ../src/preferences.cpp:471
+#: ../src/preferences.cpp:529
 msgid "Decoding threads"
 msgstr "Fils de descodificació"
 
-#: ../src/preferences.cpp:472
+#: ../src/preferences.cpp:530
 msgid "Enable unsafe seeking"
 msgstr "Activa la visualització insegura"
 
-#: ../src/preferences.cpp:607
+#: ../src/preferences.cpp:684
 msgid "Hotkeys"
 msgstr "Dreceres del teclat"
 
-#: ../src/preferences.cpp:611
+#: ../src/preferences.cpp:688
 msgid "Search"
 msgstr "Cerca"
 
-#: ../src/preferences.cpp:627 ../src/preferences.cpp:630
+#: ../src/preferences.cpp:704 ../src/preferences.cpp:707
 msgid "Hotkey"
 msgstr "Drecera del teclat"
 
-#: ../src/preferences.cpp:628 ../src/preferences.cpp:633
+#: ../src/preferences.cpp:705 ../src/preferences.cpp:710
 msgid "Command"
 msgstr "Ordre"
 
-#: ../src/preferences.cpp:707
+#: ../src/preferences.cpp:784
 msgid ""
 "Are you sure that you want to restore the defaults? All your settings will "
 "be overridden."
@@ -6395,15 +6772,15 @@ msgstr ""
 "Segur que voleu restaurar els valors per defecte? Tota la vostra "
 "configuració se sobreescriurà."
 
-#: ../src/preferences.cpp:707
+#: ../src/preferences.cpp:784
 msgid "Restore defaults?"
 msgstr "Voleu restaurar els valors per defecte?"
 
-#: ../src/preferences.cpp:725
+#: ../src/preferences.cpp:802
 msgid "Preferences"
 msgstr "Preferències"
 
-#: ../src/preferences.cpp:753
+#: ../src/preferences.cpp:830
 msgid "&Restore Defaults"
 msgstr "&Restaura els valors per defecte"
 
@@ -6432,55 +6809,55 @@ msgstr "S’ha produït un error en carregar el fitxer"
 msgid "%s not found."
 msgstr "No s’ha trobat %s."
 
-#: ../src/project.cpp:186
+#: ../src/project.cpp:199
 msgid "Do you want to load/unload the associated files?"
 msgstr "Voleu carregar o descarregar els fitxers associats?"
 
-#: ../src/project.cpp:197
+#: ../src/project.cpp:210
 #, c-format
 msgid "Load audio file: %s"
 msgstr "Carrega el fitxer d’àudio: %s"
 
-#: ../src/project.cpp:197
+#: ../src/project.cpp:210
 msgid "Unload audio"
 msgstr "Descarrega l’àudio"
 
-#: ../src/project.cpp:199
+#: ../src/project.cpp:212
 #, c-format
 msgid "Load video file: %s"
 msgstr "Carrega el fitxer de vídeo: %s"
 
-#: ../src/project.cpp:199
+#: ../src/project.cpp:212
 msgid "Unload video"
 msgstr "Descarrega el vídeo"
 
-#: ../src/project.cpp:201
+#: ../src/project.cpp:214
 #, c-format
 msgid "Load timecodes file: %s"
 msgstr "Carrega el fitxer de codis de temps: %s"
 
-#: ../src/project.cpp:201
+#: ../src/project.cpp:214
 msgid "Unload timecodes"
 msgstr "Descarrega els codis de temps"
 
-#: ../src/project.cpp:203
+#: ../src/project.cpp:216
 #, c-format
 msgid "Load keyframes file: %s"
 msgstr "Carrega el fitxer de fotogrames clau: %s"
 
-#: ../src/project.cpp:203
+#: ../src/project.cpp:216
 msgid "Unload keyframes"
 msgstr "Descarrega els fotogrames clau"
 
-#: ../src/project.cpp:205
+#: ../src/project.cpp:218
 msgid "(Un)Load files?"
 msgstr "Voleu carregar/descarregar els fitxers?"
 
-#: ../src/project.cpp:254
+#: ../src/project.cpp:267
 msgid "The audio file was not found: "
 msgstr "No s’ha trobat el fitxer d’àudio: "
 
-#: ../src/project.cpp:262
+#: ../src/project.cpp:275
 msgid ""
 "None of the available audio providers recognised the selected file as "
 "containing audio data.\n"
@@ -6492,7 +6869,7 @@ msgstr ""
 "\n"
 "S’han provat els següents proveïdors:\n"
 
-#: ../src/project.cpp:265
+#: ../src/project.cpp:278
 msgid ""
 "None of the available audio providers have a codec available to handle the "
 "selected file.\n"
@@ -6504,19 +6881,19 @@ msgstr ""
 "\n"
 "S’han provat els següents proveïdors:\n"
 
-#: ../src/project.cpp:368
+#: ../src/project.cpp:380
 msgid "Failed to parse timecodes file: "
 msgstr "No s’ha pogut analitzar el fitxer de codis de temps: "
 
-#: ../src/project.cpp:394
+#: ../src/project.cpp:406
 msgid "Failed to parse keyframes file: "
 msgstr "No s’ha pogut analitzar el fitxer de fotogrames clau: "
 
-#: ../src/project.cpp:398
+#: ../src/project.cpp:410
 msgid "Keyframes file in unknown format: "
 msgstr "El fitxer de fotogrames clau té un format desconegut: "
 
-#: ../src/resolution_resampler.cpp:301
+#: ../src/resolution_resampler.cpp:241
 msgid "resolution resampling"
 msgstr "el reajustament de resolució"
 
@@ -6676,79 +7053,79 @@ msgstr ""
 "de la caixa d’edició. De vegades és útil quan s’editen els subtítols o es "
 "tradueixen a una altra llengua."
 
-#: ../src/subs_edit_box.cpp:445
+#: ../src/subs_edit_box.cpp:446
 msgid "modify text"
 msgstr "la modificació del text"
 
-#: ../src/subs_edit_box.cpp:523
+#: ../src/subs_edit_box.cpp:524
 msgid "modify times"
 msgstr "la modificació dels temps"
 
-#: ../src/subs_edit_box.cpp:610
+#: ../src/subs_edit_box.cpp:611
 msgid "actor change"
 msgstr "el canvi d’actor"
 
-#: ../src/subs_edit_box.cpp:615
+#: ../src/subs_edit_box.cpp:616
 msgid "layer change"
 msgstr "el canvi de capa"
 
-#: ../src/subs_edit_box.cpp:620
+#: ../src/subs_edit_box.cpp:621
 msgid "effect change"
 msgstr "el canvi d’efecte"
 
-#: ../src/subs_edit_box.cpp:625
+#: ../src/subs_edit_box.cpp:626
 msgid "comment change"
 msgstr "el canvi de comentari"
 
-#: ../src/subs_edit_ctrl.cpp:378
+#: ../src/subs_edit_ctrl.cpp:397
 msgid "Spell checker language"
 msgstr "Llengua del corrector ortogràfic"
 
-#: ../src/subs_edit_ctrl.cpp:388
+#: ../src/subs_edit_ctrl.cpp:407
 msgid "Cu&t"
 msgstr "Re&talla"
 
-#: ../src/subs_edit_ctrl.cpp:390 ../src/timeedit_ctrl.cpp:210
+#: ../src/subs_edit_ctrl.cpp:409 ../src/timeedit_ctrl.cpp:210
 msgid "&Paste"
 msgstr "Engan&xa"
 
-#: ../src/subs_edit_ctrl.cpp:425
+#: ../src/subs_edit_ctrl.cpp:444
 #, c-format
 msgid "Remove \"%s\" from dictionary"
 msgstr "Suprimeix «%s» del diccionari"
 
-#: ../src/subs_edit_ctrl.cpp:430
+#: ../src/subs_edit_ctrl.cpp:449
 msgid "No spell checker suggestions"
 msgstr "No hi ha suggeriments del corrector ortogràfic"
 
-#: ../src/subs_edit_ctrl.cpp:436
+#: ../src/subs_edit_ctrl.cpp:455
 #, c-format
 msgid "Spell checker suggestions for \"%s\""
 msgstr "Suggeriments del corrector ortogràfic per a «%s»"
 
-#: ../src/subs_edit_ctrl.cpp:441
+#: ../src/subs_edit_ctrl.cpp:460
 msgid "No correction suggestions"
 msgstr "No hi ha suggeriments de correcció"
 
-#: ../src/subs_edit_ctrl.cpp:447
+#: ../src/subs_edit_ctrl.cpp:466
 #, c-format
 msgid "Add \"%s\" to dictionary"
 msgstr "Afegeix «%s» al diccionari"
 
-#: ../src/subs_edit_ctrl.cpp:482
+#: ../src/subs_edit_ctrl.cpp:501
 #, c-format
 msgid "Thesaurus suggestions for \"%s\""
 msgstr "Suggeriments del tesaurus per a «%s»"
 
-#: ../src/subs_edit_ctrl.cpp:485
+#: ../src/subs_edit_ctrl.cpp:504
 msgid "No thesaurus suggestions"
 msgstr "No hi ha suggeriments del tesaurus"
 
-#: ../src/subs_edit_ctrl.cpp:488
+#: ../src/subs_edit_ctrl.cpp:507
 msgid "Thesaurus language"
 msgstr "Llengua del tesaurus"
 
-#: ../src/subs_edit_ctrl.cpp:497
+#: ../src/subs_edit_ctrl.cpp:516
 msgid "Disable"
 msgstr "Desactiva"
 
@@ -6874,7 +7251,7 @@ msgstr ""
 "No s’han pogut renderitzar els subtítols.\n"
 "Missatge d’error informat: %s"
 
-#: ../src/video_display.cpp:201
+#: ../src/video_display.cpp:203
 #, c-format
 msgid ""
 "Failed to initialize video display. Closing other running programs and "
@@ -6886,7 +7263,7 @@ msgstr ""
 "controladors de la vostra targeta de vídeo.\n"
 "Missatge d’error informat: %s"
 
-#: ../src/video_display.cpp:208
+#: ../src/video_display.cpp:210
 #, c-format
 msgid ""
 "Could not upload video frame to graphics card.\n"
@@ -6895,7 +7272,7 @@ msgstr ""
 "No s’ha pogut enviar el fotograma del vídeo a la targeta gràfica.\n"
 "Missatge d’error informat: %s"
 
-#: ../src/video_display.cpp:253
+#: ../src/video_display.cpp:252
 #, c-format
 msgid ""
 "An error occurred trying to render the video frame on the screen.\n"
@@ -6917,7 +7294,7 @@ msgstr "el vídeo no té un format admès."
 msgid "Could not open "
 msgstr "No s’ha pogut obrir "
 
-#: ../src/visual_tool.cpp:119
+#: ../src/visual_tool.cpp:123
 msgid "visual typesetting"
 msgstr "la definició d’estils visual"
 
@@ -6982,8 +7359,73 @@ msgid "Override &AR"
 msgstr "Imposa la relació d’as&pecte"
 
 #: default_menu.json:0
+msgctxt "Menu bar"
 msgid "&File"
 msgstr "&Fitxer"
+
+#: default_menu.json:0
+msgctxt "Menu bar"
+msgid "&Edit"
+msgstr "&Edita"
+
+#: default_menu.json:0
+msgctxt "Menu bar"
+msgid "&Subtitle"
+msgstr "&Subtítol"
+
+#: default_menu.json:0
+msgctxt "Menu bar"
+msgid "&Timing"
+msgstr "&Temps"
+
+#: default_menu.json:0
+msgctxt "Menu bar"
+msgid "&Video"
+msgstr "&Vídeo"
+
+#: default_menu.json:0
+msgctxt "Menu bar"
+msgid "&Audio"
+msgstr "À&udio"
+
+#: default_menu.json:0
+msgctxt "Menu bar"
+msgid "A&utomation"
+msgstr "&Automatització"
+
+#: default_menu.json:0
+msgctxt "Menu bar"
+msgid "Vie&w"
+msgstr "V&isualitza"
+
+#: default_menu.json:0
+msgctxt "Menu bar"
+msgid "&Help"
+msgstr "A&juda"
+
+#: default_menu.json:0
+msgid "&Insert Lines"
+msgstr "&Insereix línies"
+
+#: default_menu.json:0
+msgid "Join Lines"
+msgstr "Uneix les línies"
+
+#: default_menu.json:0
+msgid "Sort All Lines"
+msgstr "Ordena totes les línies"
+
+#: default_menu.json:0
+msgid "Sort Selected Lines"
+msgstr "Ordena les línies seleccionades"
+
+#: default_menu.json:0
+msgid "&File"
+msgstr "&Fitxer"
+
+#: default_menu.json:0
+msgid "Vie&w"
+msgstr "V&isualitza"
 
 #: default_menu.json:0
 msgid "&Subtitle"
@@ -7006,32 +7448,12 @@ msgid "A&utomation"
 msgstr "&Automatització"
 
 #: default_menu.json:0
-msgid "Vie&w"
-msgstr "V&isualitza"
+msgid "Window"
+msgstr "Finestra"
 
 #: default_menu.json:0
 msgid "&Help"
 msgstr "A&juda"
-
-#: default_menu.json:0
-msgid "&Insert Lines"
-msgstr "&Insereix línies"
-
-#: default_menu.json:0
-msgid "Join Lines"
-msgstr "Uneix les línies"
-
-#: default_menu.json:0
-msgid "Sort All Lines"
-msgstr "Ordena totes les línies"
-
-#: default_menu.json:0
-msgid "Sort Selected Lines"
-msgstr "Ordena les línies seleccionades"
-
-#: default_menu.json:0
-msgid "Window"
-msgstr "Finestra"
 
 #: default_menu.json:0
 msgid "Open..."
@@ -7053,7 +7475,7 @@ msgstr "Anomena i desa..."
 msgid "Export As..."
 msgstr "Exporta com a..."
 
-#: default_hotkey.json:244:
+#: default_hotkey.json:244
 msgid "Subtitle Edit Box"
 msgstr "Caixa d’edició dels subtítols"
 
@@ -7139,6 +7561,7 @@ msgstr ""
 "taula de cerca per a convertir aquells caràcters en uns altres."
 
 #: ../automation/autoload/macro-2-mkfullwitdh.lua:77
+#: ../automation/autoload/macro-2-mkfullwitdh.lua:80
 msgid "Make fullwidth"
 msgstr "Fes d’amplada completa"
 
@@ -7167,6 +7590,37 @@ msgstr "Elimina totes les etiquetes d’estils de les línies seleccionades"
 #: ../automation/autoload/strip-tags.lua:28
 msgid "strip tags"
 msgstr "l’eliminació d’etiquetes"
+
+#: packages/win_installer/fragment_strings.iss:1
+msgid "Installing runtime libraries..."
+msgstr "S’estan instal·lant les biblioteques de temps d’execució..."
+
+#: packages/win_installer/fragment_strings.iss:1
+msgid "Create a start menu icon"
+msgstr "Crea una icona al menú Inicia"
+
+#: packages/win_installer/fragment_strings.iss:1
+msgid "Automatically check for new versions of Aegisub"
+msgstr "Comprova si hi ha noves versions de l’Aegisub automàticament"
+
+#: packages/win_installer/fragment_strings.iss:1
+msgid "Update Checker:"
+msgstr "Comprovador d’actualitzacions:"
+
+#: packages/win_installer/fragment_strings.iss:1
+msgid ""
+"This will install Aegisub {#BUILD_GIT_VERSION_STRING} on your computer."
+"%n%nAegisub is covered by the GNU General Public License version 2. This "
+"means you may use the application for any purpose without charge, but that "
+"no warranties of any kind are given either.%n%nSee the Aegisub website for "
+"information on obtaining the source code."
+msgstr ""
+"S’instal·larà l’Aegisub {#BUILD_GIT_VERSION_STRING} al vostre ordinador."
+"%n%nL’Aegisub està cobert per la Llicència Pública General de GNU versió 2. "
+"Això vol dir que podeu utilitzar l’aplicació per a qualsevol propòsit sense "
+"càrrecs, però també que no es proporciona cap mena de garantia.%n%nVegeu el "
+"lloc web de l’Aegisub per a obtenir informació sobre com obtenir-ne el codi "
+"font."
 
 #: ../packages/desktop/aegisub.desktop.in.in:4
 #: ../packages/desktop/aegisub.metainfo.xml.in.in:6
@@ -7277,136 +7731,3 @@ msgstr "Àudio i vídeo"
 #: ../packages/desktop/aegisub.metainfo.xml.in.in:51
 msgid "Audio timing"
 msgstr "Definició de temps mitjançant l’àudio"
-
-#: packages/win_installer/fragment_strings.iss:1
-msgid "Installing runtime libraries..."
-msgstr "S’estan instal·lant les biblioteques de temps d’execució..."
-
-#: packages/win_installer/fragment_strings.iss:1
-msgid "Create a start menu icon"
-msgstr "Crea una icona al menú Inicia"
-
-#: packages/win_installer/fragment_strings.iss:1
-msgid "Automatically check for new versions of Aegisub"
-msgstr "Comprova si hi ha noves versions de l’Aegisub automàticament"
-
-#: packages/win_installer/fragment_strings.iss:1
-msgid "Update Checker:"
-msgstr "Comprovador d’actualitzacions:"
-
-#: packages/win_installer/fragment_strings.iss:1
-msgid ""
-"This will install Aegisub {#BUILD_GIT_VERSION_STRING} on your computer."
-"%n%nAegisub is covered by the GNU General Public License version 2. This "
-"means you may use the application for any purpose without charge, but that "
-"no warranties of any kind are given either.%n%nSee the Aegisub website for "
-"information on obtaining the source code."
-msgstr ""
-"S’instal·larà l’Aegisub {#BUILD_GIT_VERSION_STRING} al vostre ordinador."
-"%n%nL’Aegisub està cobert per la Llicència Pública General de GNU versió 2. "
-"Això vol dir que podeu utilitzar l’aplicació per a qualsevol propòsit sense "
-"càrrecs, però també que no es proporciona cap mena de garantia.%n%nVegeu el "
-"lloc web de l’Aegisub per a obtenir informació sobre com obtenir-ne el codi "
-"font."
-
-#: ../src/command/tool.cpp:0
-msgid "Auto"
-msgstr "Automàtic"
-
-#: ../src/command/tool.cpp:0
-msgid "Script PlayRes"
-msgstr "PlayRes de l'script"
-
-#: ../src/command/tool.cpp:0
-msgid "2160p / 4K"
-msgstr "2160p / 4K"
-
-#: ../src/command/tool.cpp:0
-msgid "1080p"
-msgstr "1080p"
-
-#: ../src/command/tool.cpp:0
-msgid "720p"
-msgstr "720p"
-
-#: ../src/command/tool.cpp:0
-msgid "1080x1920 vertical"
-msgstr "1080x1920 vertical"
-
-#: ../src/command/tool.cpp:0
-msgid "720x1280 vertical"
-msgstr "720x1280 vertical"
-
-#: ../src/command/tool.cpp:0
-msgid "Output width"
-msgstr "Amplada de sortida"
-
-#: ../src/command/tool.cpp:0
-msgid "Output height"
-msgstr "Alçada de sortida"
-
-#: ../src/command/tool.cpp:0
-msgid "Horizontal alignment"
-msgstr "Alineació horitzontal"
-
-#: ../src/command/tool.cpp:0
-msgid "Line gap (0 auto)"
-msgstr "Espaiat de línia (0 = auto)"
-
-#: ../src/command/tool.cpp:0
-msgid "X anchor position (0 auto)"
-msgstr "Posició d'ancoratge X (0 = auto)"
-
-#: ../src/command/tool.cpp:0
-msgid "Left/right margin (0 auto)"
-msgstr "Marge esquerre/dret (0 = auto)"
-
-#: ../src/dialog_timing_tools.cpp:0
-msgid "selected rows"
-msgstr "Files seleccionades"
-
-#: ../src/dialog_timing_tools.cpp:0
-msgid "all rows"
-msgstr "Totes les files"
-
-#: ../src/dialog_timing_tools.cpp:0
-msgid "Check"
-msgstr "Comprova"
-
-#: ../src/dialog_timing_tools.cpp:0
-msgid "No styles are available in the current subtitle file."
-msgstr "No hi ha estils disponibles al fitxer de subtítols actual."
-
-#: ../src/dialog_timing_tools.cpp:0
-msgid "Choose a style to apply furigana annotations to:"
-msgstr "Trieu un estil per a les anotacions furigana:"
-
-#: ../src/dialog_timing_tools.cpp:0
-msgid "Style filter"
-msgstr "Filtre d'estil"
-
-#: ../src/dialog_timing_tools.cpp:0
-msgid "Skipped by style"
-msgstr "Omès per estil"
-
-#: ../src/dialog_timing_tools.cpp:0
-msgid "fix common errors (remove empty)"
-msgstr "Corregeix errors comuns (suprimeix buides)"
-
-
-#: ../src/auto4_base.cpp:0
-msgid "Load associated automation scripts?"
-msgstr "Load associated automation scripts?"
-
-#: ../src/auto4_base.cpp:0
-msgid "Trust the authors && load scripts"
-msgstr "Trust the authors && load scripts"
-
-
-#: ../src/preferences.cpp:0
-msgid "Current frame range"
-msgstr "Current frame range"
-
-#: ../src/preferences.cpp:0
-msgid "Previous frame range"
-msgstr "Previous frame range"

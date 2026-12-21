@@ -548,7 +548,7 @@ class DialogAITiming final : public wxDialog {
 	int64_t GetAudioDurationMs() const {
 		auto *prov = c->project->AudioProvider();
 		if (!prov || prov->GetSampleRate() <= 0) return 0;
-		return (prov->GetNumSamples() * 1000) / prov->GetSampleRate();
+		return (prov->GetNumSampleFrames() * 1000) / prov->GetSampleRate();
 	}
 
 	bool ComputeSelectedRangeMs(int64_t& start_ms, int64_t& end_ms) const {
@@ -586,7 +586,7 @@ class DialogAITiming final : public wxDialog {
 
 	void UpdateAudioAndChunkPreview() {
 		auto *prov = c->project->AudioProvider();
-		if (!prov || prov->GetSampleRate() <= 0 || prov->GetNumSamples() <= 0) {
+		if (!prov || prov->GetSampleRate() <= 0 || prov->GetNumSampleFrames() <= 0) {
 			audio_info_label->SetLabel(_("No audio loaded. Please open a video or audio file in Aegisub first."));
 			chunk_estimate_label->SetLabel(_("Audio required for AI Auto-Timing / Forced Alignment."));
 			start_btn->Enable(false);

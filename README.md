@@ -4,7 +4,7 @@
 
 [![Meson CI](https://github.com/samgum/Aegisub/actions/workflows/ci.yml/badge.svg)](https://github.com/samgum/Aegisub/actions/workflows/ci.yml)
 
-**Aegisub (SGMY Fork)** (`version 3.4.2.1`) is an enhanced cross-platform fork of [Aegisub](https://github.com/TypesettingTools/Aegisub) tailored for CJK subtitle production, Japanese karaoke & furigana workflows, HDR10/HLG video previewing, LRC/TTML lyric importing, subtitle overflow checking, AI-assisted grammar inspection, and macOS/Windows/Linux stability fixes.
+**Aegisub (SGMY Fork)** (`version 3.5.1`) is an enhanced cross-platform fork of [Aegisub](https://github.com/TypesettingTools/Aegisub) tailored for CJK subtitle production, Japanese karaoke & furigana workflows, real-time collaboration, HDR10/HLG video previewing, LRC/TTML lyric editing & importing, subtitle overflow checking, AI-assisted translation/timing/review, and macOS/Windows/Linux stability fixes.
 
 ---
 
@@ -75,20 +75,22 @@ Prebuilt installers and macOS `.dmg` bundles for tagged releases are available o
 Install build dependencies with Homebrew (matches `.github/workflows/ci.yml`):
 
 ```bash
-brew install ninja libass zlib ffms2 fftw hunspell pulseaudio sound-touch portaudio
+brew install ninja pkg-config libass boost zlib ffms2 fftw hunspell uchardet icu4c wxwidgets
 ```
 
 Configure, build, test, and package `Aegisub.app` / `.dmg`:
 
 ```bash
+deployment_target="$(sw_vers -productVersion)"
 meson setup build \
   -Dbuildtype=release \
   -Ddefault_library=static \
   -Dbuild_osx_bundle=true \
-  -Dlocal_boost=true \
-  --force-fallback-for=ffms2
+  -Dmacos_deployment_target="${deployment_target}" \
+  --force-fallback-for=boost,ffms2
 meson compile -C build
 meson test -C build --verbose --suite Aegisub
+export AEGISUB_BUNDLE_SIGNATURE=-
 meson compile osx-bundle -C build
 meson compile osx-build-dmg -C build
 ```
@@ -118,13 +120,13 @@ sudo meson install -C build
 > **Note for Linux packagers**: Aegisub requires LuaJIT compiled in Lua 5.2 compatibility mode (`-DLUAJIT_ENABLE_LUA52COMPAT`). By default, Meson automatically falls back to the built-in `luajit` subproject if the system LuaJIT lacks 5.2 mode; passing `-Dsystem_luajit=true` enforces strict checking against the system library.
 
 ### Windows (MSVC)
-Run inside an **x64 Native Tools Command Prompt for VS** with Chocolatey dependencies (`choco install ninja innosetup`), `gettext`, and `moonscript` on `PATH`:
+Aegisub requires Windows 10 version 1809 (build 17763) or newer. Run inside an **x64 Native Tools Command Prompt for VS** with Chocolatey dependencies (`choco install ninja innosetup`), `msgfmt` (`gettext`), `7z`, and `moonscript` on `PATH`:
 
 ```powershell
 meson setup build `
   -Dbuildtype=release `
   -Ddefault_library=static `
-  --force-fallback-for=zlib,harfbuzz,freetype2,fribidi,libpng `
+  --force-fallback-for=zlib,harfbuzz,freetype2,fribidi `
   -Dfallback_nasm=true `
   -Dfreetype2:harfbuzz=disabled `
   -Dharfbuzz:freetype=disabled `
@@ -153,6 +155,10 @@ python3 tools/run_source_regressions.py
 
 ---
 
+## Developer Documentation
+Some documentation for developers is available in [docs/developer_docs.md](docs/developer_docs.md).
+
 ## License
 
-Aegisub is licensed under the **BSD 3-Clause License**. See [LICENCE](LICENCE) for details.
+All files in this repository are licensed under various GPL-compatible BSD-style licenses; see [LICENCE](LICENCE) and the individual source files for more information.
+The official Windows and macOS builds are GPLv2 due to statically linking LGPL libraries.

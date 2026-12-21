@@ -106,7 +106,7 @@ bool PortAudioPlayer::ReadSoundTouchPosition(int64_t& frame, PaTime& dac_time, d
 }
 #endif
 
-PortAudioPlayer::PortAudioPlayer(agi::AudioProvider *provider) : AudioPlayer(provider) {
+PortAudioPlayer::PortAudioPlayer(agi::AudioProvider *provider) : provider(provider) {
 	PaError err = Pa_Initialize();
 
 	if (err != paNoError)

@@ -1,7 +1,7 @@
 [wrap-git]
 directory = ffmpeg
 url = https://gitlab.freedesktop.org/gstreamer/meson-ports/ffmpeg.git
-revision = 82f9983361925fa1aa7e3b90d404326c00713986
+revision = meson-8.1
 
 [provide]
 libavformat = libavformat_dep

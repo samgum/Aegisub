@@ -149,9 +149,9 @@ void FFmpegSourceAudioProvider::LoadAudio(agi::fs::path const& filename) {
 
 	channels	= AudioInfo.Channels;
 	sample_rate	= AudioInfo.SampleRate;
-	num_samples = AudioInfo.NumSamples;
-	decoded_samples = AudioInfo.NumSamples;
-	if (channels <= 0 || sample_rate <= 0 || num_samples <= 0)
+	num_sample_frames = AudioInfo.NumSamples;
+	decoded_sample_frames = AudioInfo.NumSamples;
+	if (channels <= 0 || sample_rate <= 0 || num_sample_frames <= 0)
 		throw agi::AudioProviderError("sanity check failed, consult your local psychiatrist");
 
 	switch (AudioInfo.SampleFormat) {
@@ -164,15 +164,15 @@ void FFmpegSourceAudioProvider::LoadAudio(agi::fs::path const& filename) {
 			throw agi::AudioProviderError("unknown or unsupported sample format");
 	}
 
-	if (channels > 1 || bytes_per_sample != 2) {
+	if (channels > 2) {
 		std::unique_ptr<FFMS_ResampleOptions, decltype(&FFMS_DestroyResampleOptions)>
 			opt(FFMS_CreateResampleOptions(AudioSource), FFMS_DestroyResampleOptions);
-		opt->ChannelLayout = FFMS_CH_FRONT_CENTER;
+		opt->ChannelLayout = FFMS_CH_FRONT_LEFT | FFMS_CH_FRONT_RIGHT;
 		opt->SampleFormat = FFMS_FMT_S16;
 
 		// Might fail if FFMS2 wasn't built with libavresample
 		if (!FFMS_SetOutputFormatA(AudioSource, opt.get(), nullptr)) {
-			channels = 1;
+			channels = 2;
 			bytes_per_sample = 2;
 			float_samples = false;
 		}

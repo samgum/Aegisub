@@ -48,6 +48,10 @@
 #include <cstring>
 #include <string_view>
 
+using agi::ycbcr_matrix;
+using agi::ycbcr_range;
+namespace ycbcr = agi::ycbcr;
+
 namespace {
 int normalize_rotation(int rotation) {
 	rotation %= 360;
@@ -71,6 +75,31 @@ typedef enum AGI_ColorSpaces {
 	AGI_CS_ICTCP = 14,
 	AGI_CS_IPT_C2 = 15
 } AGI_ColorSpaces;
+
+bool IsHDRFrame(const FFMS_Frame *frame) {
+	switch (frame->TransferCharateristics) {
+		case 16:	// SMPTE ST 2084 (PQ)
+		case 18:	// ARIB_STD_B67 (HLG)
+			return true;
+		default:
+			break;
+	}
+
+	switch (frame->ColorPrimaries) {
+		case 9:		// BT.2020
+		case 11:	// SMPTE ST 431-2 (2011) (DCI P3)
+		case 12:	// SMPTE ST 432-1 (2010) (Display P3)
+			return true;
+		default:
+			break;
+	}
+
+	if (frame->DolbyVisionRPUSize) {
+		return true;
+	}
+
+	return false;
+}
 
 bool swscale_has_input_matrix(int color_space) {
 	switch (color_space) {
@@ -111,7 +140,7 @@ class FFmpegSourceVideoProvider final : public VideoProvider, FFmpegSourceProvid
 
 	int Width = -1;                 ///< width in pixels
 	int Height = -1;                ///< height in pixels
-	int CS = -1;                    ///< Reported colorspace of first frame
+	int CS = -1;                    ///< Resolved colorspace id of first frame
 	int CR = -1;                    ///< Reported colorrange of first frame
 	// HDR metadata, captured from the first frame so the provider can decide
 	// whether to tone-map. NOTE: FFMS2 spells TransferCharateristics without
@@ -124,40 +153,40 @@ class FFmpegSourceVideoProvider final : public VideoProvider, FFmpegSourceProvid
 	bool UseCpuToneMap = false;     ///< Standard PQ/HLG base layer can use the preview mapper
 	bool UseYuvDecodePath = false;  ///< FFMS hands back raw YUV444 planes for NCL decode
 	std::unique_ptr<HDRTonemap::ToneMapper> CpuToneMapper;
+	ycbcr::header_colorspace VideoColorSpace = ycbcr::header_colorspace::unspecified();
 	double DAR;                     ///< display aspect ratio
 	std::vector<int> KeyFramesList; ///< list of keyframes
 	agi::vfr::Framerate Timecodes;  ///< vfr object
-	std::string ColorSpace;         ///< Colorspace name
-	std::string RealColorSpace;     ///< Colorspace name
+	ycbcr::header_colorspace ColorSpace;   ///< color space currently used to convert the video to RGB
+
+	bool HDR = false;
 
 	char FFMSErrMsg[1024];          ///< FFMS error message
 	FFMS_ErrorInfo ErrInfo;         ///< FFMS error codes/messages
 	bool has_audio = false;
 
-	void LoadVideo(agi::fs::path const& filename, std::string_view colormatrix);
+	void LoadVideo(agi::fs::path const& filename, ycbcr::Header colormatrix);
 
 public:
-	FFmpegSourceVideoProvider(agi::fs::path const& filename, std::string_view colormatrix, agi::BackgroundRunner *br);
+	FFmpegSourceVideoProvider(agi::fs::path const& filename, ycbcr::Header colormatrix, agi::BackgroundRunner *br);
 
 	void GetFrame(int n, VideoFrame &out) override;
 
-	void SetColorSpace(std::string const& matrix) override {
-		if (matrix == ColorSpace) return;
+	void SetColorSpace(ycbcr::Header matrix) override {
 		// The HDR mapper is constructed for the source matrix. Applying a saved
-		// SDR TV.601 override would make swscale feed it unrelated RGB values.
+		// SDR override would make swscale feed it unrelated RGB values.
 		if (UseCpuToneMap) {
 			LOG_W("video/provider/ffmpegsource")
-				<< "Ignoring manual colour-matrix override '" << matrix
-				<< "' while HDR CPU tone mapping is active";
+				<< "Ignoring manual colour-matrix override while HDR CPU tone mapping is active";
 			return;
 		}
-		if (matrix == RealColorSpace)
-			FFMS_SetInputFormatV(VideoSource, CS, CR, FFMS_GetPixFmt(""), nullptr);
-		else if (matrix == "TV.601")
-			FFMS_SetInputFormatV(VideoSource, AGI_CS_BT470BG, CR, FFMS_GetPixFmt(""), nullptr);
-		else
-			return;
-		ColorSpace = matrix;
+		auto [CM, CR_val] = VideoColorSpace;
+		matrix.override_colorspace(CM, CR_val, Width, Height);
+
+		if (FFMS_SetInputFormatV(VideoSource, static_cast<int>(CM), static_cast<int>(CR_val), FFMS_GetPixFmt(""), &ErrInfo))
+			throw VideoOpenError(std::string("Failed to set input format: ") + ErrInfo.Buffer);
+
+		ColorSpace = {CM, CR_val};
 	}
 
 	int GetFrameCount() const override             { return VideoInfo->NumFrames; }
@@ -167,53 +196,16 @@ public:
 	double GetDAR() const override { auto rotation = normalize_rotation(VideoInfo->Rotation); return (rotation == 90 || rotation == 270) ? 1 / DAR : DAR; }
 
 	agi::vfr::Framerate GetFPS() const override    { return Timecodes; }
-	std::string GetColorSpace() const override     { return ColorSpace; }
-	std::string GetRealColorSpace() const override { return RealColorSpace; }
+	ycbcr::header_colorspace GetColorSpace() const override     { return ColorSpace; }
+	ycbcr::header_colorspace GetRealColorSpace() const override { return VideoColorSpace; }
+	bool IsHDRorWCG() const override { return HDR; }
 	std::vector<int> GetKeyFrames() const override { return KeyFramesList; };
 	std::string GetDecoderName() const override    { return "FFmpegSource"; }
 	bool WantsCaching() const override             { return true; }
 	bool HasAudio() const override                 { return has_audio; }
 };
 
-std::string colormatrix_description(int cs, int cr) {
-	// Assuming TV for unspecified
-	std::string str = cr == FFMS_CR_JPEG ? "PC" : "TV";
-
-	switch (cs) {
-		case AGI_CS_RGB:
-			return "None";
-		case AGI_CS_BT709:
-			return str + ".709";
-		case AGI_CS_FCC:
-			return str + ".FCC";
-		case AGI_CS_BT470BG:
-		case AGI_CS_SMPTE170M:
-			return str + ".601";
-		case AGI_CS_SMPTE240M:
-			return str + ".240M";
-		case AGI_CS_BT2020_NCL:
-		case AGI_CS_BT2020_CL:
-			// BT.2020 is used by UHD/4K HDR content. Aegisub's resolution
-			// resampler has no native BT.2020 matrix, so downstream it is
-			// treated the same as BT.709, but it must still produce a name
-			// here so the video can be opened instead of being rejected as
-			// an "unknown color space".
-			return str + ".2020";
-		case AGI_CS_UNSPECIFIED:
-			// Handled by the caller (defaulted before we get here), but keep
-			// an explicit branch so future colorspaces are caught explicitly.
-			return str + ".709";
-		default:
-			// YCOCG, SMPTE2085, chromaticity-derived, ICTcp and anything else
-			// libavutil may report. Rather than refusing to open the video,
-			// expose a usable UI label, but do not hide that this is approximate.
-			LOG_W("video/provider/ffmpegsource") << "Video reports unsupported colour-space id "
-				<< cs << "; preview conversion and the .709 label may be approximate";
-			return str + ".709";
-	}
-}
-
-FFmpegSourceVideoProvider::FFmpegSourceVideoProvider(agi::fs::path const& filename, std::string_view colormatrix, agi::BackgroundRunner *br) try
+FFmpegSourceVideoProvider::FFmpegSourceVideoProvider(agi::fs::path const& filename, ycbcr::Header colormatrix, agi::BackgroundRunner *br) try
 : FFmpegSourceProvider(br)
 , VideoSource(nullptr, FFMS_DestroyVideoSource)
 {
@@ -230,7 +222,7 @@ catch (agi::EnvironmentError const& err) {
 	throw VideoOpenError(err.GetMessage());
 }
 
-void FFmpegSourceVideoProvider::LoadVideo(agi::fs::path const& filename, std::string_view colormatrix) {
+void FFmpegSourceVideoProvider::LoadVideo(agi::fs::path const& filename, ycbcr::Header colormatrix) {
 	FFMS_Indexer *Indexer = FFMS_CreateIndexer(filename.string().c_str(), &ErrInfo);
 	if (!Indexer) {
 		if (ErrInfo.SubType == FFMS_ERROR_FILE_READ)
@@ -327,8 +319,11 @@ void FFmpegSourceVideoProvider::LoadVideo(agi::fs::path const& filename, std::st
 	else
 		DAR = double(Width) / Height;
 
-	int VideoCS = CS = TempFrame->ColorSpace;
+	int VideoCS = TempFrame->ColorSpace;
+	CS = VideoCS;
 	CR = TempFrame->ColorRange;
+	VideoColorSpace = {static_cast<ycbcr_matrix>(VideoCS), static_cast<ycbcr_range>(CR)};
+	HDR = IsHDRFrame(TempFrame);
 
 	// Capture HDR metadata so the standard HDR10/HLG base layer can be converted
 	// by the preview-grade CPU mapper. Dolby Vision IPT/ICtCp profiles are kept
@@ -342,6 +337,7 @@ void FFmpegSourceVideoProvider::LoadVideo(agi::fs::path const& filename, std::st
 	MaxCLL = TempFrame->HasContentLightLevel ? static_cast<int>(TempFrame->ContentLightLevelMax) : 0;
 	HasDolbyVision = TempFrame->DolbyVisionRPUSize > 0;
 	IsHDR = HDRTonemap::IsHDRSource(Transfer, Primaries) || HasDolbyVision;
+	HDR = HDR || IsHDR;
 
 	// Resolve missing matrix metadata before deciding whether rgb48le is safe.
 	// The CPU mapper may only consume output from matrices libswscale actually
@@ -383,20 +379,18 @@ void FFmpegSourceVideoProvider::LoadVideo(agi::fs::path const& filename, std::st
 			<< "; disabling CPU tone mapping because libswscale cannot safely "
 				"convert this matrix to RGB.";
 
-	RealColorSpace = ColorSpace = colormatrix_description(CS, CR);
-
-	if (!UseCpuToneMap && CS != AGI_CS_RGB && CS != AGI_CS_BT470BG
-	&& ColorSpace != colormatrix && colormatrix == "TV.601") {
-		CS = AGI_CS_BT470BG;
-		ColorSpace = colormatrix_description(AGI_CS_BT470BG, CR);
+	if (UseCpuToneMap) {
+		ColorSpace = {static_cast<ycbcr_matrix>(CS), static_cast<ycbcr_range>(CR)};
+		if (colormatrix.to_string() == "TV.601")
+			LOG_W("video/provider/ffmpegsource")
+				<< "Ignoring saved TV.601 override while HDR CPU tone mapping is active";
+		if (CS != VideoCS) {
+			if (FFMS_SetInputFormatV(VideoSource, CS, CR, FFMS_GetPixFmt(""), &ErrInfo))
+				throw VideoOpenError(std::string("Failed to set input format: ") + ErrInfo.Buffer);
+		}
 	}
-	else if (UseCpuToneMap && colormatrix == "TV.601" && ColorSpace != colormatrix)
-		LOG_W("video/provider/ffmpegsource")
-			<< "Ignoring saved TV.601 override while HDR CPU tone mapping is active";
-
-	if (CS != VideoCS) {
-		if (FFMS_SetInputFormatV(VideoSource, CS, CR, FFMS_GetPixFmt(""), &ErrInfo))
-			throw VideoOpenError(std::string("Failed to set input format: ") + ErrInfo.Buffer);
+	else {
+		SetColorSpace(colormatrix);
 	}
 
 	// Performance: convert large HDR sources to a 1920-wide preview after codec
@@ -571,7 +565,7 @@ void FFmpegSourceVideoProvider::GetFrame(int n, VideoFrame &out) {
 }
 }
 
-std::unique_ptr<VideoProvider> CreateFFmpegSourceVideoProvider(agi::fs::path const& path, std::string_view colormatrix, agi::BackgroundRunner *br) {
+std::unique_ptr<VideoProvider> CreateFFmpegSourceVideoProvider(agi::fs::path const& path, ycbcr::Header colormatrix, agi::BackgroundRunner *br) {
 	return std::make_unique<FFmpegSourceVideoProvider>(path, colormatrix, br);
 }
 

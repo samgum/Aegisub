@@ -3,19 +3,17 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Aegisub 3.2\n"
+"Project-Id-Version: Aegisub 3.5.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-02-16 22:57+0100\n"
-"PO-Revision-Date: 2026-02-19 19:47+0800\n"
-"Last-Translator: Oborozuki <oborozuk1@qq.com>\n"
-"Language-Team: Vmoe Fansub <vmoe@vmoe.info>\n"
+"POT-Creation-Date: 2026-07-26 14:45+0200\n"
+"PO-Revision-Date: 2026-08-31 07:30+0800\n"
+"Last-Translator: op200 <op200_reek@qq.com>\n"
+"Language-Team: \n"
 "Language: zh_CN\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
-"X-Generator: Poedit 3.8\n"
-"X-Poedit-SourceCharset: UTF-8\n"
 
 #: ../src/aegisublocale.cpp:113 ../src/command/app.cpp:156
 msgid "Language"
@@ -117,18 +115,6 @@ msgstr "垂直缩放"
 msgid "Audio Volume"
 msgstr "音量"
 
-#: ../src/audio_box.cpp:91
-msgid "Playback speed"
-msgstr "播放速度"
-
-#: ../src/command/audio.cpp:470
-msgid "Increase playback speed"
-msgstr "提高播放速度"
-
-#: ../src/command/audio.cpp:483
-msgid "Decrease playback speed"
-msgstr "降低播放速度"
-
 #: ../src/audio_display.cpp:718
 #, c-format
 msgid "%d%%, %d pixel/second"
@@ -218,18 +204,57 @@ msgstr ""
 "发现的位置标识符： %c\n"
 "指定文件名： %s"
 
-#: ../src/auto4_base.cpp:401
+#: ../src/auto4_base.cpp:412
+#, c-format
+msgid ""
+"The subtitle file you have opened contains local automation scripts. Do you "
+"want to load the associated automation scripts?\n"
+"\n"
+"List of scripts:\n"
+"\n"
+"%s\n"
+"\n"
+"You should only load associated automation scripts if you trust their "
+"authors! They are not required to view or edit the subtitle file."
+msgstr ""
+"您打开的字幕文件包含本地自动化脚本。是否载入关联的自动化脚本?\n"
+"\n"
+"脚本列表:\n"
+"\n"
+"%s\n"
+"\n"
+"请仅在信任脚本作者的情况下载入关联的自动化脚本! 查看或编辑字幕文件并不需要载"
+"入这些脚本。"
+
+#: ../src/auto4_base.cpp:418
+#, c-format
+msgid "    %s (%s)"
+msgstr "    %s (%s)"
+
+#: ../src/auto4_base.cpp:0
+msgid "Load associated automation scripts?"
+msgstr "加载关联的自动化脚本？"
+
+#: ../src/auto4_base.cpp:422
+msgid "No"
+msgstr "否"
+
+#: ../src/auto4_base.cpp:0
+msgid "Trust the authors && load scripts"
+msgstr "信任作者并加载脚本"
+
+#: ../src/auto4_base.cpp:437
 #, c-format
 msgid ""
 "Automation Script referenced could not be found.\n"
-"Filename specified: %c%s\n"
+"Filename specified: %s\n"
 "Searched relative to: %s\n"
 "Resolved filename: %s"
 msgstr ""
-"无法找到引用的 Automation 脚本。\n"
-"指定文件名：%c%s\n"
-"搜索相对路径：%s\n"
-"解析后文件名：%s"
+"找不到引用的自动化脚本。\n"
+"指定的文件名: %s\n"
+"搜索基准路径: %s\n"
+"解析后的路径: %s"
 
 #: ../src/auto4_base.cpp:462
 #, c-format
@@ -3763,6 +3788,18 @@ msgstr "分辨率"
 msgid "From &video"
 msgstr "从视频获得(&V)"
 
+#: ../src/dialog_properties.cpp:0
+msgid "Script: "
+msgstr "脚本："
+
+#: ../src/dialog_properties.cpp:0
+msgid "From video"
+msgstr "来自视频"
+
+#: ../src/dialog_properties.cpp:0
+msgid "Layout: "
+msgstr "布局："
+
 #: ../src/dialog_properties.cpp:144 ../src/dialog_resample.cpp:180
 #: ../src/dialog_resample.cpp:193
 msgid "YCbCr Matrix:"
@@ -4984,8 +5021,117 @@ msgid "Length:"
 msgstr "长度："
 
 #: ../src/dialog_video_details.cpp:68
+msgid "Actual color matrix:"
+msgstr "实际颜色矩阵:"
+
+#: ../src/dialog_video_details.cpp:69
+msgid "Forced color matrix:"
+msgstr "强制颜色矩阵:"
+
+#: ../src/dialog_video_details.cpp:70
+msgid "Actual color range:"
+msgstr "实际颜色范围:"
+
+#: ../src/dialog_video_details.cpp:71
+msgid "Forced color range:"
+msgstr "强制颜色范围:"
+
+#: ../src/dialog_video_details.cpp:68
 msgid "Decoder:"
 msgstr "解码器："
+
+#: ../src/dialog_video_properties.cpp:135
+#, c-format
+msgid ""
+"The video you have loaded has no specified color matrix. Aegisub will guess "
+"the color matrix to be %s, but there is no guarantee that other programs "
+"will guess the same matrix. This may make the video appear with different "
+"colors in different media players and can prevent subtitle colors from "
+"matching video colors.\n"
+" \n"
+"Consider tagging your video with a color matrix to ensure that your video "
+"displays consistently in all players and that subtitle colors can reliably "
+"match video colors."
+msgstr ""
+"载入的视频未指定颜色矩阵。Aegisub 将猜测颜色矩阵为 %s，但无法保证其他程序也会猜测出相同的矩阵。这可能导致视频在不同媒体播放器中显示出不同的颜色，并可能使字幕颜色无法与视频颜色匹配。\n"
+" \n"
+"建议为视频添加颜色矩阵标签，以确保视频在所有播放器中显示一致，并确保字幕颜色能够可靠地与视频颜色匹配。"
+
+#: ../src/dialog_video_properties.cpp:140
+msgid "Untagged video"
+msgstr "无颜色矩阵标签的视频"
+
+#: ../src/dialog_video_properties.cpp:145
+msgid ""
+"The video you have loaded has HDR and/or WCG colors. While ordinary dialogue "
+"subtitles will work fine on such videos, matching video colors using "
+"subtitles will not be possible on HDR and/or WCG footage."
+msgstr "载入的视频包含 HDR 和/或 WCG 颜色。普通对白字幕在此类视频上可以正常显示，但无法使用字幕匹配 HDR 和/或 WCG 视频素材的颜色。"
+
+#: ../src/dialog_video_properties.cpp:148
+msgid "HDR and/or WCG video"
+msgstr "HDR 和/或 WCG 视频"
+
+#: ../src/dialog_video_properties.cpp:161
+#, c-format
+msgid ""
+"The current subtitle file has no YCbCr Matrix set.\n"
+"\n"
+"If you plan to use this subtitle file on this newly loaded video file,\n"
+"you should set the subtitle file's YCbCr Matrix to the video's color space "
+"(\"%s\").\n"
+"\n"
+"If you plan to use a different video file, you may want to\n"
+"leave the YCbCr Matrix unset until you load the correct video file.\n"
+"\n"
+"This prompt can be configured in the preferences."
+msgstr "当前字幕文件未设置 YCbCr 矩阵。\n"
+"\n"
+"如果你打算将此字幕文件用于刚刚载入的视频文件，\n"
+"应将字幕文件的 YCbCr 矩阵设置为视频的颜色空间 (\"%s\")。\n"
+"\n"
+"如果你打算使用其他视频文件，可能需要\n"
+"暂不设置 YCbCr 矩阵，直到载入正确的视频文件。\n"
+"\n"
+"可以在设置中设置此提示。"
+
+#: ../src/dialog_video_properties.cpp:166
+msgid "Set script's YCbCr Matrix?"
+msgstr "设置脚本的 YCbCr 矩阵?"
+
+#: ../src/dialog_video_properties.cpp:167
+msgid "Leave YCbCr Matrix unset"
+msgstr "不设置 YCbCr 矩阵"
+
+#: ../src/dialog_video_properties.cpp:167
+#: ../src/dialog_video_properties.cpp:226
+#, c-format
+msgid "Set script's YCbCr Matrix to the video's (\"%s\")"
+msgstr "将字幕脚本的 YCbCr 矩阵设置为视频的 (\"%s\")"
+
+#: ../src/dialog_video_properties.cpp:221
+#, c-format
+msgid ""
+"This video's recommended YCbCr Matrix (\"%s\") differs from the subtitle "
+"file's YCbCr Matrix (\"%s\").\n"
+"\n"
+"If this new video's colors look identical to the video the subtitle file was "
+"originally authored for,\n"
+"then the subtitle file's YCbCr Matrix should be set to the video's YCbCr "
+"Matrix."
+msgstr "此视频推荐的 YCbCr 矩阵 (\"%s\") 与字幕文件的 YCbCr 矩阵 (\"%s\") 不同。\n"
+"\n"
+"如果这个新视频的颜色看起来与字幕文件最初制作所使用的视频完全相同，\n"
+"则应将字幕文件的 YCbCr 矩阵设置为此视频的 YCbCr 矩阵。"
+
+#: ../src/dialog_video_properties.cpp:225
+msgid "YCbCr Matrix mismatch"
+msgstr "YCbCr 矩阵不匹配"
+
+#: ../src/dialog_video_properties.cpp:226
+#, c-format
+msgid "Leave script's YCbCr Matrix as it is (\"%s\")"
+msgstr "保留字幕脚本的 YCbCr 矩阵 (\"%s\")"
 
 #: ../src/dialog_video_properties.cpp:44
 msgid "Resolution mismatch"
@@ -5009,9 +5155,10 @@ msgstr ""
 "\n"
 "是否将字幕脚本分辨率更改为与视频匹配？"
 
-#: ../src/dialog_video_properties.cpp:58 ../src/dialog_video_properties.cpp:67
-msgid "Set to video resolution"
-msgstr "直接设为视频分辨率"
+#: ../src/dialog_video_properties.cpp:271
+#: ../src/dialog_video_properties.cpp:280
+msgid "Leave resolution as it is"
+msgstr "保持分辨率不变"
 
 #: ../src/dialog_video_properties.cpp:59
 msgid "Resample script (stretch to new aspect ratio)"
@@ -5029,9 +5176,124 @@ msgstr "重设脚本分辨率（等比缩放铺满视频）"
 msgid "Resample script"
 msgstr "重设脚本分辨率"
 
+#: ../src/dialog_video_properties.cpp:389
+#, c-format
+msgid ""
+"The current subtitle file has no layout resolution set.\n"
+"\n"
+"If you plan to use this subtitle file on this newly loaded video file,\n"
+"you should set the subtitle file's layout resolution to the video's display "
+"resolution.\n"
+"\n"
+"If you plan to use a different video file, you may want to leave\n"
+"the layout resolution unset until you load the correct video file.\n"
+"\n"
+"If you are adapting an existing old subtitle file that does not yet have\n"
+"a layout resolution set, you should set its layout resolution to the "
+"resolution\n"
+"of the video the subtitle file was intended to be played back on.\n"
+"Often, this is the same as the file's script resolution. (%d × %d)\n"
+"\n"
+"This prompt can be configured in the preferences."
+msgstr ""
+"当前字幕文件未设置布局分辨率。\n"
+"\n"
+"如果你打算将此字幕文件用于刚刚载入的视频文件，\n"
+"应将字幕文件的布局分辨率设置为该视频的显示分辨率。\n"
+"\n"
+"如果你打算使用其他视频文件，可能需要暂不设置\n"
+"布局分辨率，直到载入正确的视频文件。\n"
+"\n"
+"如果你正在编辑一个未设置布局分辨率的旧字幕文件，\n"
+"应将其布局分辨率设为该字幕文件原本要播放在其上的视频分辨率。\n"
+"通常这与该文件的脚本分辨率相同。 (%d × %d)\n"
+"\n"
+"可以在设置中设置此提示。"
+
+#: ../src/dialog_video_properties.cpp:403
+msgid "Set script's layout resolution?"
+msgstr "设置脚本的布局分辨率?"
+
+#: ../src/dialog_video_properties.cpp:404
+msgid "Leave layout resolution unset"
+msgstr "不设置布局分辨率"
+
+#: ../src/dialog_video_properties.cpp:405
+#: ../src/dialog_video_properties.cpp:484
+#, c-format
+msgid "Set script's layout resolution to the video's (%d × %d)"
+msgstr "将字幕脚本的布局分辨率设置为视频的 (%d × %d)"
+
+#: ../src/dialog_video_properties.cpp:406
+#, c-format
+msgid "Set script's layout resolution to its script resolution (%d × %d)"
+msgstr "将字幕脚本的布局分辨率设置为其脚本分辨率 (%d × %d)"
+
+#: ../src/dialog_video_properties.cpp:464
+#, c-format
+msgid ""
+"The resolution of the loaded video and the layout resolution specified for "
+"the subtitles don't match.\n"
+"\n"
+"Video resolution:    %d × %d\n"
+"Subtitle layout resolution:    %d × %d\n"
+"\n"
+"Usually, this is not an issue, and you may leave the subtitle file's layout "
+"resolution as it is.\n"
+"If your subtitle file does not contain any significant formatting and you "
+"now intend to perform\n"
+"formatting on the newly loaded video, you may want to set the script's "
+"layout resolution\n"
+"to the video's display resolution."
+msgstr ""
+"载入视频的分辨率与字幕指定的布局分辨率不匹配。\n"
+"\n"
+"视频分辨率:    %d × %d\n"
+"布局分辨率:    %d × %d\n"
+"\n"
+"通常这不是问题，可以保持字幕文件的布局分辨率不变。\n"
+"如果字幕文件不含重要的格式设置，而你现在打算在刚刚载入的视频上进行\n"
+"格式设置，可能需要将字幕脚本的布局分辨率\n"
+"设置为视频的显示分辨率。"
+
+#: ../src/dialog_video_properties.cpp:475
+#, c-format
+msgid ""
+"The resolution of the loaded video and the layout resolution specified for "
+"the subtitles differ in aspect ratios.\n"
+"\n"
+"Video resolution:    %d × %d\n"
+"Subtitle layout resolution:    %d × %d\n"
+"\n"
+"Change layout resolution of subtitles to match video?"
+msgstr ""
+"载入视频的分辨率与布局分辨率不匹配\n"
+"\n"
+"视频分辨率:    %d × %d\n"
+"布局分辨率:    %d × %d\n"
+"\n"
+"是否更改布局分辨率以匹配视频?"
+
+#: ../src/dialog_video_properties.cpp:483
+msgid "Layout resolution mismatch"
+msgstr "布局分辨率不匹配"
+
+#: ../src/dialog_video_properties.cpp:484
+#, c-format
+msgid "Leave layout resolution as it is (%d × %d)"
+msgstr "保持布局分辨率不变 (%d × %d)"
+
+#: ../src/dialog_video_properties.cpp:509
+msgid "change ycbcr matrix"
+msgstr "更改 YCbCr 矩阵"
+
 #: ../src/dialog_video_properties.cpp:168
 msgid "change script resolution"
 msgstr "更改脚本分辨率"
+
+#: ../src/dialog_video_properties.cpp:515
+msgid "change layout resolution"
+msgstr "更改布局分辨率"
 
 #: ../src/export_fixstyle.cpp:46
 msgid "Fix Styles"
@@ -5615,13 +5877,53 @@ msgstr "默认高度"
 msgid "Always resample"
 msgstr "重设分辨率"
 
+#: ../src/preferences.cpp:208
+msgid "Match video resolution on open"
+msgstr "在打开视频时匹配分辨率"
+
+#: ../src/preferences.cpp:244
+msgid "Layout Resolution"
+msgstr "布局分辨率"
+
 #: ../src/preferences.cpp:206
 msgid "Always set"
 msgstr "使用视频分辨率"
 
-#: ../src/preferences.cpp:208
-msgid "Match video resolution on open"
-msgstr "在打开视频时匹配分辨率"
+#: ../src/preferences.cpp:246
+msgid "Always set from script resolution"
+msgstr "始终根据脚本分辨率设置"
+
+#: ../src/preferences.cpp:248
+msgid "Set layout resolution from video on open"
+msgstr "根据打开的视频设置布局分辨率"
+
+#: ../src/preferences.cpp:250
+msgid "When aspect ratio changes"
+msgstr "宽高比变化时"
+
+#: ../src/preferences.cpp:252
+msgid "Prompt on layout resolution mismatch"
+msgstr "布局分辨率不匹配提示"
+
+#: ../src/preferences.cpp:254
+msgid "YCbCr Matrix"
+msgstr "YCbCr 矩阵"
+
+#: ../src/preferences.cpp:255
+msgid "Warn on untagged video color matrix"
+msgstr "视频无颜色矩阵标签时发出警告"
+
+#: ../src/preferences.cpp:256
+msgid "Warn on HDR/WCG video"
+msgstr "视频为 HDR/WCG 时发出警告"
+
+#: ../src/preferences.cpp:260
+msgid "Use video's YCbCr Matrix when script has no matrix set"
+msgstr "脚本未设置 YCbCr 矩阵时使用视频的 YCbCr 矩阵"
+
+#: ../src/preferences.cpp:264
+msgid "Match video's YCbCr Matrix on open"
+msgstr "在打开视频时匹配 YCbCr 矩阵"
 
 #: ../src/preferences.cpp:215
 msgid "Interface"
@@ -5676,11 +5978,6 @@ msgid "Ignore punctuation"
 msgstr "忽略标点符号"
 
 #: ../src/preferences.cpp:232
-#: ../src/preferences.cpp:231
-msgid "Highlight lines wider than the video"
-msgstr "高亮超出画面宽度的行"
-
-#: ../src/preferences.cpp:232
 msgid "Grid"
 msgstr "字幕栏"
 
@@ -5707,6 +6004,14 @@ msgstr "音频显示"
 #: ../src/preferences.cpp:255
 msgid "Play cursor"
 msgstr "播放游标"
+
+#: ../src/preferences.cpp:0
+msgid "Current frame range"
+msgstr "当前帧范围"
+
+#: ../src/preferences.cpp:0
+msgid "Previous frame range"
+msgstr "上一帧范围"
 
 #: ../src/preferences.cpp:256
 msgid "Line boundary start"
@@ -5789,11 +6094,6 @@ msgid "Karaoke variables"
 msgstr "卡拉OK变量"
 
 #: ../src/preferences.cpp:285
-#: ../src/preferences.cpp:280
-msgid "Overlong line highlight"
-msgstr "超宽行高亮"
-
-#: ../src/preferences.cpp:285
 msgid "Audio Color Schemes"
 msgstr "音频配色方案"
 
@@ -5832,11 +6132,6 @@ msgstr "冲突行前景色"
 #: ../src/preferences.cpp:296
 msgid "In frame background"
 msgstr "在当前帧显示的行背景色"
-
-#: ../src/preferences.cpp:297
-#: ../src/preferences.cpp:297
-msgid "Overlong line background"
-msgstr "超宽行背景"
 
 #: ../src/preferences.cpp:297
 msgid "Comment background"
@@ -6744,8 +7039,73 @@ msgid "Override &AR"
 msgstr "更改宽高比(&A)"
 
 #: default_menu.json:0
+msgctxt "Menu bar"
 msgid "&File"
 msgstr "文件(&F)"
+
+#: default_menu.json:0
+msgctxt "Menu bar"
+msgid "&Edit"
+msgstr "编辑(&E)"
+
+#: default_menu.json:0
+msgctxt "Menu bar"
+msgid "&Subtitle"
+msgstr "字幕(&S)"
+
+#: default_menu.json:0
+msgctxt "Menu bar"
+msgid "&Timing"
+msgstr "时轴(&T)"
+
+#: default_menu.json:0
+msgctxt "Menu bar"
+msgid "&Video"
+msgstr "视频(&V)"
+
+#: default_menu.json:0
+msgctxt "Menu bar"
+msgid "&Audio"
+msgstr "音频(&A)"
+
+#: default_menu.json:0
+msgctxt "Menu bar"
+msgid "A&utomation"
+msgstr "自动化(&U)"
+
+#: default_menu.json:0
+msgctxt "Menu bar"
+msgid "Vie&w"
+msgstr "视图(&W)"
+
+#: default_menu.json:0
+msgctxt "Menu bar"
+msgid "&Help"
+msgstr "帮助(&H)"
+
+#: default_menu.json:0
+msgid "&Insert Lines"
+msgstr "插入行(&I)"
+
+#: default_menu.json:0
+msgid "Join Lines"
+msgstr "合并行"
+
+#: default_menu.json:0
+msgid "Sort All Lines"
+msgstr "排序所有行"
+
+#: default_menu.json:0
+msgid "Sort Selected Lines"
+msgstr "排序选择行"
+
+#: default_menu.json:0
+msgid "&File"
+msgstr "文件(&F)"
+
+#: default_menu.json:0
+msgid "Vie&w"
+msgstr "查看(&W)"
 
 #: default_menu.json:0
 msgid "&Subtitle"
@@ -6768,32 +7128,12 @@ msgid "A&utomation"
 msgstr "自动化(&U)"
 
 #: default_menu.json:0
-msgid "Vie&w"
-msgstr "查看(&W)"
+msgid "Window"
+msgstr "窗口"
 
 #: default_menu.json:0
 msgid "&Help"
 msgstr "帮助(&H)"
-
-#: default_menu.json:0
-msgid "&Insert Lines"
-msgstr "插入行(&I)"
-
-#: default_menu.json:0
-msgid "Join Lines"
-msgstr "合并行"
-
-#: default_menu.json:0
-msgid "Sort All Lines"
-msgstr "排序所有行"
-
-#: default_menu.json:0
-msgid "Sort Selected Lines"
-msgstr "排序选择行"
-
-#: default_menu.json:0
-msgid "Window"
-msgstr "窗口"
 
 #: default_menu.json:0
 msgid "Open..."
@@ -6920,6 +7260,31 @@ msgstr "从所选行中移除所有特效标签"
 msgid "strip tags"
 msgstr "删除特效标签"
 
+#: packages/win_installer/fragment_strings.iss:1
+msgid "Installing runtime libraries..."
+msgstr "正在安装运行库……"
+
+#: packages/win_installer/fragment_strings.iss:1
+msgid "Create a start menu icon"
+msgstr "创建开始菜单图标"
+
+#: packages/win_installer/fragment_strings.iss:1
+msgid "Automatically check for new versions of Aegisub"
+msgstr "自动检查Aegisub的新版本"
+
+#: packages/win_installer/fragment_strings.iss:1
+msgid "Update Checker:"
+msgstr "自动更新："
+
+#: packages/win_installer/fragment_strings.iss:1
+msgid ""
+"This will install Aegisub {#BUILD_GIT_VERSION_STRING} on your computer."
+"%n%nAegisub is covered by the GNU General Public License version 2. This "
+"means you may use the application for any purpose without charge, but that "
+"no warranties of any kind are given either.%n%nSee the Aegisub website for "
+"information on obtaining the source code."
+msgstr "这将在您的电脑上安装 Aegisub {#BUILD_GIT_VERSION_STRING}。%n%nAegisub 基于 GNU 通用公共许可证第二版发布。这意味着您可以免费将此应用程序用于任何目的，但不提供任何形式的保证。%n%n请访问 Aegisub 网站获取源代码信息。"
+
 #: ../packages/desktop/aegisub.desktop.in.in:4
 #: ../packages/desktop/aegisub.metainfo.xml.in.in:6
 msgid "Aegisub"
@@ -7010,44 +7375,49 @@ msgstr "音视频"
 msgid "Audio timing"
 msgstr "音频计时"
 
-#: packages/win_installer/fragment_strings.iss:1
-msgid "Installing runtime libraries..."
-msgstr "正在安装运行库……"
+#: ../src/audio_box.cpp:91
+msgid "Playback speed"
+msgstr "播放速度"
 
-#: packages/win_installer/fragment_strings.iss:1
-msgid "Create a start menu icon"
-msgstr "创建开始菜单图标"
+#: ../src/command/audio.cpp:470
+msgid "Increase playback speed"
+msgstr "提高播放速度"
 
-#: packages/win_installer/fragment_strings.iss:1
-msgid "Automatically check for new versions of Aegisub"
-msgstr "自动检查Aegisub的新版本"
+#: ../src/command/audio.cpp:483
+msgid "Decrease playback speed"
+msgstr "降低播放速度"
 
-#: packages/win_installer/fragment_strings.iss:1
-msgid "Update Checker:"
-msgstr "自动更新："
-
-#: packages/win_installer/fragment_strings.iss:1
+#: ../src/auto4_base.cpp:401
+#, c-format
 msgid ""
-"This will install Aegisub {#BUILD_GIT_VERSION_STRING} on your computer."
-"%n%nAegisub is covered by the GNU General Public License version 2. This "
-"means you may use the application for any purpose without charge, but that "
-"no warranties of any kind are given either.%n%nSee the Aegisub website for "
-"information on obtaining the source code."
-msgstr "这将在您的电脑上安装 Aegisub {#BUILD_GIT_VERSION_STRING}。%n%nAegisub 基于 GNU 通用公共许可证第二版发布。这意味着您可以免费将此应用程序用于任何目的，但不提供任何形式的保证。%n%n请访问 Aegisub 网站获取源代码信息。"
+"Automation Script referenced could not be found.\n"
+"Filename specified: %c%s\n"
+"Searched relative to: %s\n"
+"Resolved filename: %s"
+msgstr ""
+"无法找到引用的 Automation 脚本。\n"
+"指定文件名：%c%s\n"
+"搜索相对路径：%s\n"
+"解析后文件名：%s"
 
-#~ msgid "Kanji timing"
-#~ msgstr "汉字K值配对"
+#: ../src/dialog_video_properties.cpp:58 ../src/dialog_video_properties.cpp:67
+msgid "Set to video resolution"
+msgstr "直接设为视频分辨率"
 
-#~ msgid "&Opaque box"
-#~ msgstr "不透明背景(&O)"
+#: ../src/preferences.cpp:232
+#: ../src/preferences.cpp:231
+msgid "Highlight lines wider than the video"
+msgstr "高亮超出画面宽度的行"
 
-#~ msgid ""
-#~ "When selected, display an opaque box behind the subtitles instead of an "
-#~ "outline around the text"
-#~ msgstr "选中时，则使用不透明背景取代字幕的边框"
+#: ../src/preferences.cpp:285
+#: ../src/preferences.cpp:280
+msgid "Overlong line highlight"
+msgstr "超宽行高亮"
 
-#~ msgid "Drawings"
-#~ msgstr "绘图代码"
+#: ../src/preferences.cpp:297
+#: ../src/preferences.cpp:297
+msgid "Overlong line background"
+msgstr "超宽行背景"
 
 #: default_menu.json:0
 msgid "&Tools"
@@ -7693,7 +8063,6 @@ msgstr "超宽高亮模式"
 msgid "Overflow character limit"
 msgstr "超宽字符数限制"
 
-
 #: ../src/command/tool.cpp:0
 msgid "Music Lyrics Scroll Generator"
 msgstr "滚动歌词生成器"
@@ -7990,23 +8359,6 @@ msgstr "按样式跳过"
 msgid "fix common errors (remove empty)"
 msgstr "修复常见错误（删除空行）"
 
-#: ../src/auto4_base.cpp:0
-msgid "Load associated automation scripts?"
-msgstr "加载关联的自动化脚本？"
-
-#: ../src/auto4_base.cpp:0
-msgid "Trust the authors && load scripts"
-msgstr "信任作者并加载脚本"
-
-
-#: ../src/preferences.cpp:0
-msgid "Current frame range"
-msgstr "当前帧范围"
-
-#: ../src/preferences.cpp:0
-msgid "Previous frame range"
-msgstr "上一帧范围"
-
 #: ../src/dialog_timing_tools.cpp:0
 msgid "Failed to initialize ICU Chinese transliterator."
 msgstr "初始化 ICU 中文转写器失败。"
@@ -8018,18 +8370,6 @@ msgstr "设置"
 #: ../src/command/audio.cpp:0
 msgid "Audio and Video Formats"
 msgstr "音频和视频格式"
-
-#: ../src/dialog_properties.cpp:0
-msgid "From video"
-msgstr "来自视频"
-
-#: ../src/dialog_properties.cpp:0
-msgid "Layout: "
-msgstr "布局："
-
-#: ../src/dialog_properties.cpp:0
-msgid "Script: "
-msgstr "脚本："
 
 #: ../src/project.cpp:0
 msgid "Load linked AviSynth script?"
@@ -8467,7 +8807,6 @@ msgstr "发起房间..."
 msgid "Join Room..."
 msgstr "加入房间..."
 
-
 # Real-time Collaboration (multi-language)
 msgid "&Collaboration"
 msgstr "协作(&C)"
@@ -8558,7 +8897,6 @@ msgstr "与协作房间的连接中断，且多次自动重连失败。\n\n原�
 
 msgid "\n\nYour local subtitles are intact. You can re-host or re-join at any time."
 msgstr "\n\n你本地的字幕内容完好无损，可以随时重新发起或重新加入房间。"
-
 
 msgid "AI Subtitle &Translation..."
 msgstr "AI 字幕翻译(&T)..."
@@ -8670,11 +9008,6 @@ msgstr "复制 MCP 配置"
 
 msgid "MCP & CLI quick setup:"
 msgstr "MCP 与 CLI 快速配置："
-
-
-# ==============================================================================
-# LRC / TTML Lyrics Workbench, AI Translation/Review/Timing & Control Bridge
-# ==============================================================================
 
 msgid "TTML XML mode active (timestamp scan runs in LRC mode)."
 msgstr "当前为 TTML XML 模式（时间戳异常扫描仅在 LRC 模式下运行）。"
@@ -9288,7 +9621,6 @@ msgstr "德语"
 msgid "Spanish"
 msgstr "西班牙语"
 
-
 msgid "AI partial-range timing"
 msgstr "AI 局部区间打轴"
 
@@ -9315,7 +9647,6 @@ msgstr "仅使用当前选中的字幕行（局部对轴）"
 
 msgid "Replaced %d line(s) in range [%s - %s] with %d new timed line(s) (outside lines untouched, Ctrl+Z to undo)."
 msgstr "已替换 %d 行旧字幕（区间 [%s - %s]），写入 %d 行新时间轴（区间外字幕完好保留，按 Ctrl+Z 可撤销）。"
-
 
 msgid "Concurrent edit auto-merged across different fields."
 msgstr "多人并发编辑的不同字段已自动无损合并。"

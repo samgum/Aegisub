@@ -29,22 +29,21 @@ def test_no_unknown_color_space_throw():
 
 
 def test_bt2020_colorspaces_are_recognized():
-    """Both BT.2020 constant- and non-constant-luminance must map to a name."""
+    """Both BT.2020 constant- and non-constant-luminance must be handled in FFMS2 and libaegisub ycbcr."""
     source = FFMPEGSOURCE.read_text(encoding="utf-8")
+    ycbcr = (ROOT / "libaegisub" / "include" / "libaegisub" / "ycbcr.h").read_text(encoding="utf-8")
     assert "case AGI_CS_BT2020_NCL:" in source
     assert "case AGI_CS_BT2020_CL:" in source
-    assert '"2020"' in source or '+ ".2020"' in source
+    assert "BT2020_NCL = 9" in ycbcr
+    assert "BT2020_CL = 10" in ycbcr
 
 
 def test_unknown_colorspace_falls_back_gracefully():
-    """Anything else (YCOCG, ICTCp, future spaces) must fall back to a usable
-    matrix rather than aborting open."""
+    """Unsupported HDR matrices disable CPU tone mapping cleanly instead of aborting open."""
     source = FFMPEGSOURCE.read_text(encoding="utf-8")
-    # The default branch must return a string, not throw.
-    assert "default:" in source
-    assert "throw VideoOpenError" not in source.split("default:")[1].split("}")[0]
+    assert "AGI_CS_UNSPECIFIED" in source
     assert "unsupported colour-space id" in source
-    assert "preview conversion and the .709 label may be approximate" in source
+    assert "disabling CPU tone mapping" in source
 
 
 def test_standard_colorspaces_still_mapped():
@@ -87,8 +86,7 @@ def test_hdr_tonemap_rejects_tv601_overrides():
     assert "Ignoring manual colour-matrix override" in setter
 
     load = source[source.index("void FFmpegSourceVideoProvider::LoadVideo("):]
-    override = load[load.index("RealColorSpace = ColorSpace"):load.index("if (CS != VideoCS)")]
-    assert "if (!UseCpuToneMap" in override
+    override = load[load.index("if (UseCpuToneMap)"):load.index("if (CS != VideoCS)")]
     assert "Ignoring saved TV.601 override" in override
 
 

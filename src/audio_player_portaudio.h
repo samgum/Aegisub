@@ -32,6 +32,8 @@
 /// @ingroup audio_output
 ///
 
+#pragma once
+
 #ifdef WITH_PORTAUDIO
 
 #include "include/aegisub/audio_player.h"
@@ -57,6 +59,8 @@ class wxArrayString;
 /// @brief PortAudio Player
 ///
 class PortAudioPlayer final : public AudioPlayer {
+	agi::AudioProvider *provider;
+
 	typedef std::vector<PaDeviceIndex> DeviceVec;
 	/// Map of supported output devices from name -> device index
 	std::map<std::string, DeviceVec> devices;

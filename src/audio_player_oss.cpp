@@ -58,6 +58,8 @@ class OSSPlayerThread;
 class OSSPlayer final : public AudioPlayer {
     friend class OSSPlayerThread;
 
+	agi::AudioProvider *provider;
+
     /// sample rate of audio
     unsigned int rate = 0;
 
@@ -89,7 +91,7 @@ class OSSPlayer final : public AudioPlayer {
 
 public:
     OSSPlayer(agi::AudioProvider *provider)
-    : AudioPlayer(provider)
+    : provider(provider)
     {
         OpenStream();
     }
@@ -162,7 +164,7 @@ void OSSPlayer::OpenStream()
 
     // Set number of channels
     int channels = provider->GetChannels();
-    if (ioctl(dspdev, SNDCTL_DSP_CHANNELS, &channels) < 0) {
+    if (ioctl(dspdev, SNDCTL_DSP_CHANNELS, &channels) < 0 || channels != provider->GetChannels()) {
         throw AudioPlayerOpenError("OSS player: setting channels failed");
     }
 

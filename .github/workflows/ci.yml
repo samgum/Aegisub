@@ -41,6 +41,13 @@ on:
           - macos-26
           - macos-15
         default: macos-26
+      sccache:
+        description: "Use the sccache compilation cache"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
 
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
@@ -75,7 +82,7 @@ jobs:
 
           win_args = (
               "-Ddefault_library=static "
-              "--force-fallback-for=zlib,harfbuzz,freetype2,fribidi,libpng "
+              "--force-fallback-for=zlib,harfbuzz,freetype2,fribidi "
               "-Dfallback_nasm=true "
               "-Dfreetype2:harfbuzz=disabled "
               "-Dharfbuzz:freetype=disabled "
@@ -89,37 +96,87 @@ jobs:
               "-Dlibass:fontconfig=disabled"
           )
 
+          macos_source_args = (
+              "-Db_pch=false "
+              "-Ddefault_library=static "
+              "-Dbuild_osx_bundle=true "
+              "-Dfftw3=disabled "
+              "-Dlibpulse=disabled "
+              "-Dopenal=enabled "
+              "-Dlibass:fontconfig=disabled "
+              "-Dlibass:libunibreak=disabled "
+              "-Dfreetype2:bzip2=disabled "
+              "-Dfreetype2:brotli=disabled "
+              "-Dfribidi:bin=false "
+              "-Dfribidi:docs=false "
+              "-Dfribidi:tests=false "
+              "-Dharfbuzz:gpu=disabled "
+              "-Dharfbuzz:raster=disabled "
+              "-Dharfbuzz:subset=disabled "
+              "-Dharfbuzz:tests=disabled "
+              "-Dharfbuzz:utilities=disabled "
+              "-Dharfbuzz:vector=disabled "
+              "-Dffmpeg:bzlib=disabled "
+              "-Dffmpeg:lzma=disabled "
+              "-Dffmpeg:programs=disabled "
+              "-Dffmpeg:tests=disabled "
+              "-Ddav1d:enable_tests=false "
+              "-Ddav1d:enable_tools=false "
+              "-Dzlib:tests=disabled "
+              "--force-fallback-for=boost,wxWidgets,libass,zlib,freetype2,fribidi,harfbuzz,ffms2,libavformat,libavcodec,libswscale,libavutil,libswresample,dav1d,hunspell,uchardet,icu-uc,icu-i18n,libcurl"
+          )
+
+          macos_debug_args = (
+              "-Db_pch=false "
+              "-Dbuild_osx_bundle=false "
+              "-Dfftw3=enabled "
+              "-Dlibpulse=disabled "
+              "-Dopenal=enabled"
+          )
+
+          win_devenv = (
+              'Import-Module "$env:VS\\Common7\\Tools\\Microsoft.VisualStudio.DevShell.dll"\n'
+              'Enter-VsDevShell -VsInstallPath $env:VS -SkipAutomaticLocation -DevCmdArguments "-arch=x64 -host_arch=x64"'
+          )
+
           main_candidates = [
               ("IN_WIN_REL", {
                   "name": "Windows MSVC Release",
-                  "os": "windows-2022",
+                  "os": "windows-latest",
+                  "sccache-key": "windows-x86_64-msvc",
                   "msvc": True,
+                  "devenv": win_devenv,
                   "buildtype": "release",
                   "args": win_args,
               }),
               ("IN_DEBUG", {
                   "name": "Ubuntu Debug",
                   "os": "ubuntu-latest",
+                  "sccache-key": "linux-x86_64-gcc",
                   "buildtype": "debugoptimized",
                   "args": "-Db_pch=false",
               }),
               ("IN_UBUNTU_REL", {
                   "name": "Ubuntu Release",
                   "os": "ubuntu-latest",
+                  "sccache-key": "linux-x86_64-gcc",
                   "buildtype": "release",
                   "args": "-Db_pch=false",
               }),
               ("IN_DEBUG", {
                   "name": "macOS x86_64 Debug",
                   "os": "macos-15-intel",
+                  "sccache-key": "macos-x86_64-clang",
                   "buildtype": "debugoptimized",
-                  "args": "-Ddefault_library=static -Dbuild_osx_bundle=false -Dlocal_boost=true -Dfallback_nasm=true --force-fallback-for=ffms2",
+                  "args": macos_debug_args,
               }),
               ("IN_MAC_X64_REL", {
                   "name": "macOS x86_64 Release",
                   "os": "macos-15-intel",
+                  "sccache-key": "macos-x86_64-clang",
+                  "native_args": "--native-file tools/macos-release.ini",
                   "buildtype": "release",
-                  "args": "-Ddefault_library=static -Dbuild_osx_bundle=true -Dlocal_boost=true -Dfallback_nasm=true --force-fallback-for=ffms2",
+                  "args": macos_source_args,
               }),
           ]
 
@@ -127,14 +184,17 @@ jobs:
               ("IN_MAC_ARM_REL", {
                   "name": "macOS arm64 Release",
                   "os": arm_runner,
+                  "sccache-key": "macos-arm64-clang",
+                  "native_args": "--native-file tools/macos-release.ini",
                   "buildtype": "release",
-                  "args": "-Ddefault_library=static -Dbuild_osx_bundle=true -Dlocal_boost=true -Dfallback_nasm=true --force-fallback-for=ffms2",
+                  "args": macos_source_args,
               }),
               ("IN_DEBUG", {
                   "name": "macOS arm64 Debug",
                   "os": arm_runner,
+                  "sccache-key": "macos-arm64-clang",
                   "buildtype": "debugoptimized",
-                  "args": "-Ddefault_library=static -Dbuild_osx_bundle=false -Dlocal_boost=true -Dfallback_nasm=true --force-fallback-for=ffms2",
+                  "args": macos_debug_args,
               }),
           ]
 
@@ -155,6 +215,12 @@ jobs:
     if: ${{ needs.plan.outputs.has_main == 'true' }}
     name: ${{ matrix.config.name }}
     runs-on: ${{ matrix.config.os }}
+    env:
+      # Pull request checkouts use a detached merge commit. Preserve the source
+      # branch in generated non-release version and artifact names.
+      AEGISUB_BUILD_BRANCH: ${{ github.head_ref || github.ref_name }}
+      SCCACHE_GHA_ENABLED: "true"
+      SCCACHE_C_CUSTOM_CACHE_BUSTER: ${{ matrix.config['sccache-key'] }}
 
     strategy:
       fail-fast: false
@@ -162,147 +228,124 @@ jobs:
         config: ${{ fromJson(needs.plan.outputs.main_matrix) }}
 
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           fetch-depth: '0'
 
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.x'
 
       - name: Run targeted source regression checks
         run: python tools/run_source_regressions.py
 
+      # Release builds compile from scratch; manual runs can opt out too
+      - name: Set up sccache
+        if: github.ref_type != 'tag' && (github.event_name != 'workflow_dispatch' || inputs.sccache)
+        uses: mozilla-actions/sccache-action@v0.0.11
+
       - name: Setup Meson
         run: |
           python -m pip install --upgrade pip setuptools
           pip install meson ninja
 
-      - name: Setup MSVC
-        if: startsWith(matrix.config.os, 'windows-') && matrix.config.msvc == true
-        shell: pwsh
+      # Taken from https://github.com/libass/libass/blob/0.17.5/.github/workflows/meson.yml#L118-L125
+      - name: Find Visual Studio
+        if: matrix.config.msvc
         run: |
           $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
           $vsPath = & $vswhere -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
-          if (-not $vsPath) {
-            throw "Visual Studio with MSVC tools was not found"
-          }
-
-          $vsDevCmd = Join-Path $vsPath "Common7\Tools\VsDevCmd.bat"
-          $lines = cmd /s /c "`"$vsDevCmd`" -arch=x64 -host_arch=x64 && set"
-
-          $exportNames = @(
-            'DevEnvDir',
-            'ExtensionSdkDir',
-            'FrameworkDir',
-            'FrameworkDir64',
-            'FrameworkVersion',
-            'FrameworkVersion64',
-            'INCLUDE',
-            'LIB',
-            'LIBPATH',
-            'Path',
-            'UniversalCRTSdkDir',
-            'UCRTVersion',
-            'VCINSTALLDIR',
-            'VCToolsInstallDir',
-            'VCToolsRedistDir',
-            'VCToolsVersion',
-            'VisualStudioVersion',
-            'VSINSTALLDIR',
-            'WindowsLibPath',
-            'WindowsSdkBinPath',
-            'WindowsSdkDir',
-            'WindowsSdkVerBinPath',
-            'WindowsSDKLibVersion',
-            'WindowsSDKVersion'
-          )
-          $exportPrefixes = @('VSCMD_')
-
-          foreach ($line in $lines) {
-            if ($line -notmatch '^([^=]+)=(.*)$') {
-              continue
-            }
-
-            $name = $matches[1]
-            $value = $matches[2]
-            if ($exportNames -contains $name -or ($exportPrefixes | Where-Object { $name.StartsWith($_) })) {
-              "$name=$value" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
-            }
-          }
-
-      - name: Check MSVC tools
-        if: startsWith(matrix.config.os, 'windows-') && matrix.config.msvc == true
-        shell: pwsh
-        run: |
-          where.exe cl
-          where.exe link
-          link.exe /? | Select-Object -First 1
+          if (-not $vsPath) { throw "Could not find a Visual Studio installation" }
+          "VS=$vsPath"
+          "VS=$vsPath" >> $env:GITHUB_ENV
 
       - name: Install dependencies (Windows)
         if: startsWith(matrix.config.os, 'windows-')
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           choco install ninja innosetup
 
-          $moonscripturl = "https://github.com/leafo/moonscript/releases/download/v0.6.0/moonscript-v0.6.0-windows-x86_64.zip"
-          mkdir moonscript
-          Invoke-WebRequest -Uri $moonscripturl -OutFile ".\moonscript\moonscript.zip"
-          pushd moonscript
-          7z e moonscript.zip
-          Get-Location | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
-          popd
+          # msgfmt, to compile the translations
+          gh release download --repo mlocati/gettext-iconv-windows --pattern 'gettext*-static-64.zip' --output gettext.zip
+          Expand-Archive gettext.zip -DestinationPath gettext
+          "$PWD\gettext\bin" >> $env:GITHUB_PATH
 
-          $gettexturl = "https://github.com/mlocati/gettext-iconv-windows/releases/download/v1.0-v1.18-r3/gettext1.0-iconv1.18-static-64.zip"
-          Invoke-WebRequest -Uri $gettexturl -OutFile ".\gettext.zip"
-          Expand-Archive ".\gettext.zip" -DestinationPath gettext
-          pushd gettext/bin
-          Get-Location | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
-          popd
+      - name: Install dependencies (macOS Debug)
+        if: startsWith(matrix.config.os, 'macos-') && matrix.config.buildtype == 'debugoptimized'
+        run: |
+          brew install ninja pkg-config libass boost zlib ffms2 fftw hunspell uchardet icu4c wxwidgets
+          echo "PKG_CONFIG_PATH=$(brew --prefix icu4c)/lib/pkgconfig:$(brew --prefix zlib)/lib/pkgconfig" >> "${GITHUB_ENV}"
 
-      - name: Install dependencies (MacOS)
+      - name: Install build tools (macOS source dependencies)
+        if: startsWith(matrix.config.os, 'macos-') && matrix.config.buildtype == 'release'
+        run: |
+          brew install ninja nasm
+
+      - name: Install test dependencies (macOS)
         if: startsWith(matrix.config.os, 'macos-')
         run: |
-          export HOMEBREW_NO_INSTALL_CLEANUP=1
-          export HOMEBREW_NO_AUTO_UPDATE=1
-          export HOMEBREW_NO_INSTALLED_DEPENDENTS_CHECK=1
-          # Only install small formulae with fast prebuilt bottles; let Meson subprojects handle static libs cleanly.
-          for formula in nasm pkg-config gettext portaudio fftw; do
-            if ! brew list --formula "$formula" >/dev/null 2>&1; then
-              brew install --force-bottle "$formula" || echo "Skipping $formula (using Meson fallback)"
-            fi
-          done
+          # LuaJIT is Lua 5.1 to luarocks.
+          brew install luajit luarocks
+          luarocks --lua-dir="$(brew --prefix luajit)" --lua-version=5.1 install busted
 
       - name: Install dependencies (Linux)
         if: startsWith(matrix.config.os, 'ubuntu-')
         run: |
           sudo apt-get update
-          sudo apt-get install ninja-build build-essential libx11-dev libfreetype6-dev pkg-config libfontconfig1-dev libass-dev libasound2-dev libffms2-dev intltool libboost-all-dev libhunspell-dev libcurl4-openssl-dev libuchardet-dev libgtest-dev libgmock-dev libwxgtk3.2-dev libportal-gtk3-dev libsoundtouch-dev
+          sudo apt-get install -y ninja-build build-essential libx11-dev libfreetype6-dev pkg-config libfontconfig1-dev libass-dev libasound2-dev libffms2-dev intltool libboost-all-dev libhunspell-dev libcurl4-openssl-dev libuchardet-dev libgtest-dev libgmock-dev libwxgtk3.2-dev libportal-gtk3-dev libsoundtouch-dev
+
+          # busted for the automation test suite (LuaJIT is Lua 5.1 to luarocks)
+          sudo apt-get install -y lua5.1 liblua5.1-0-dev luarocks
+          sudo luarocks --lua-version=5.1 install busted
 
       - name: Configure
-        run: meson setup build ${{ matrix.config.args }} -Dbuildtype=${{ matrix.config.buildtype }} ${{ github.ref_type == 'tag' && '-Dofficial_release=true' || '' }}
+        run: |
+          ${{ matrix.config.devenv }}
+          meson setup build ${{ matrix.config.native_args }} ${{ matrix.config.args }} -Dbuildtype=${{ matrix.config.buildtype }} ${{ startsWith(matrix.config.os, 'macos-') && matrix.config.buildtype == 'debugoptimized' && '-Dmacos_deployment_target=$(sw_vers -productVersion)' || '' }} ${{ github.ref_type == 'tag' && '-Dofficial_release=true' || '' }}
+
+      - name: Build FFTW (macOS)
+        if: startsWith(matrix.config.os, 'macos-') && matrix.config.buildtype == 'release'
+        run: |
+          tools/macos-build-fftw.sh build
+          meson setup --reconfigure --clearcache build \
+            -Dpkg_config_path="$PWD/build/fftw-prefix/lib/pkgconfig" \
+            -Dfftw3=enabled
 
       - name: Build
-        run: meson compile -C build
+        run: |
+          ${{ matrix.config.devenv }}
+          meson compile -C build
 
+      # The automation suite is registered at configure time only if the
+      # busted probe succeeds, so make sure it can't silently drop out of CI
+      - name: Check automation tests are registered
+        if: ${{ !startsWith(matrix.config.os, 'windows-') }}
+        run: meson test -C build --list | grep automation
+
+      # --suite limits this to our own tests, excluding those of subproject deps
       - name: Run test
-        # Run this project's tests without inheriting every fallback
-        # dependency's optional test suite.
-        run: meson test -C build --verbose --suite Aegisub
+        run: |
+          ${{ matrix.config.devenv }}
+          meson test -C build --verbose --suite Aegisub
 
       # Windows artifacts
       - name: Generate Windows installer
         if: startsWith(matrix.config.os, 'windows-')
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run:
+        run: |
+          ${{ matrix.config.devenv }}
           meson compile win-installer -C build
 
       - name: Generate Windows portable installer
         if: startsWith(matrix.config.os, 'windows-')
-        run: cd build && ninja win-portable
+        run: |
+          ${{ matrix.config.devenv }}
+          cd build && ninja win-portable
 
       - name: Upload artifacts - win_installer
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         if: startsWith(matrix.config.os, 'windows-')
         with:
           name: ${{ matrix.config.name }} - installer
@@ -310,37 +353,36 @@ jobs:
           if-no-files-found: error
 
       - name: Upload artifacts - portable.zip
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         if: startsWith(matrix.config.os, 'windows-')
         with:
           name: ${{ matrix.config.name }} - portable
-          path: build/aegisub-portable-64.zip
+          path: build/Aegisub-*-portable.zip
+          if-no-files-found: error
 
       # macOS artifacts
-      # osx-bundle downloads spelling dictionaries over the network, which
-      # fails intermittently on runners (transient DNS resolution errors).
-      # Retry the whole bundle+dmg task like upstream does.
       - name: Generate macOS installer
         if: startsWith(matrix.config.os, 'macos-') && matrix.config.buildtype == 'release'
+        env:
+          AEGISUB_BUNDLE_SIGNATURE: '-'
         run: |
-          set -e
-          max_attempts=10
-          attempt=1
-          while true; do
-            echo "Attempt $attempt of $max_attempts"
-            if meson compile osx-bundle -C build && meson compile osx-build-dmg -C build; then
-              break
-            fi
-            if [ "$attempt" -ge "$max_attempts" ]; then
-              echo "osx bundle/dmg failed after $max_attempts attempts"
+          meson compile osx-bundle -C build
+
+          # Run osx-build-dmg but retry up to 10 times if it fails since hdiutil can be unreliable
+          # See: https://github.com/actions/runner-images/issues/7522
+          max_tries=10
+          i=0
+          until meson compile osx-build-dmg -C build ; do
+            if [ $i -eq $max_tries ]; then
+              echo "Error: osx-build-dmg failed after ${max_tries} tries."
               exit 1
             fi
-            attempt=$((attempt + 1))
-            sleep 15
+            i=$((i+1))
+            sleep 5
           done
 
       - name: Upload artifacts - macOS dmg
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         if: startsWith(matrix.config.os, 'macos-') && matrix.config.buildtype == 'release'
         with:
           name: ${{ matrix.config.name }} - installer
@@ -362,7 +404,7 @@ jobs:
           test -e distcheck/*/subprojects/LuaJIT*/meson.build
 
       - name: Upload artifacts - tarball
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         if: matrix.config.os == 'ubuntu-latest' && matrix.config.buildtype == 'release'
         with:
           name: Source Tarball
@@ -374,6 +416,10 @@ jobs:
     if: ${{ needs.plan.outputs.has_arm64 == 'true' }}
     name: ${{ matrix.config.name }}
     runs-on: ${{ matrix.config.os }}
+    env:
+      AEGISUB_BUILD_BRANCH: ${{ github.head_ref || github.ref_name }}
+      SCCACHE_GHA_ENABLED: "true"
+      SCCACHE_C_CUSTOM_CACHE_BUSTER: ${{ matrix.config['sccache-key'] }}
 
     strategy:
       fail-fast: false
@@ -382,63 +428,82 @@ jobs:
         config: ${{ fromJson(needs.plan.outputs.arm64_matrix) }}
 
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           fetch-depth: '0'
 
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.x'
 
       - name: Run targeted source regression checks
         run: python tools/run_source_regressions.py
 
+      - name: Set up sccache
+        if: github.ref_type != 'tag' && (github.event_name != 'workflow_dispatch' || inputs.sccache)
+        uses: mozilla-actions/sccache-action@v0.0.11
+
       - name: Setup Meson
         run: |
           python -m pip install --upgrade pip setuptools
           pip install meson ninja
 
-      - name: Install dependencies (MacOS)
+      - name: Install dependencies (macOS Debug)
+        if: matrix.config.buildtype == 'debugoptimized'
         run: |
-          export HOMEBREW_NO_INSTALL_CLEANUP=1
-          export HOMEBREW_NO_AUTO_UPDATE=1
-          export HOMEBREW_NO_INSTALLED_DEPENDENTS_CHECK=1
-          for formula in nasm pkg-config gettext portaudio fftw; do
-            if ! brew list --formula "$formula" >/dev/null 2>&1; then
-              brew install --force-bottle "$formula" || echo "Skipping $formula (using Meson fallback)"
-            fi
-          done
+          brew install ninja pkg-config libass boost zlib ffms2 fftw hunspell uchardet icu4c wxwidgets
+          echo "PKG_CONFIG_PATH=$(brew --prefix icu4c)/lib/pkgconfig:$(brew --prefix zlib)/lib/pkgconfig" >> "${GITHUB_ENV}"
+
+      - name: Install build tools (macOS source dependencies)
+        if: matrix.config.buildtype == 'release'
+        run: |
+          brew install ninja nasm
+
+      - name: Install test dependencies (macOS)
+        run: |
+          brew install luajit luarocks
+          luarocks --lua-dir="$(brew --prefix luajit)" --lua-version=5.1 install busted
 
       - name: Configure
-        run: meson setup build ${{ matrix.config.args }} -Dbuildtype=${{ matrix.config.buildtype }} ${{ github.ref_type == 'tag' && '-Dofficial_release=true' || '' }}
+        run: meson setup build ${{ matrix.config.native_args }} ${{ matrix.config.args }} -Dbuildtype=${{ matrix.config.buildtype }} ${{ matrix.config.buildtype == 'debugoptimized' && '-Dmacos_deployment_target=$(sw_vers -productVersion)' || '' }} ${{ github.ref_type == 'tag' && '-Dofficial_release=true' || '' }}
+
+      - name: Build FFTW (macOS)
+        if: matrix.config.buildtype == 'release'
+        run: |
+          tools/macos-build-fftw.sh build
+          meson setup --reconfigure --clearcache build \
+            -Dpkg_config_path="$PWD/build/fftw-prefix/lib/pkgconfig" \
+            -Dfftw3=enabled
 
       - name: Build
         run: meson compile -C build
+
+      - name: Check automation tests are registered
+        run: meson test -C build --list | grep automation
 
       - name: Run test
         run: meson test -C build --verbose --suite Aegisub
 
       - name: Generate macOS installer
         if: matrix.config.buildtype == 'release'
+        env:
+          AEGISUB_BUNDLE_SIGNATURE: '-'
         run: |
-          set -e
-          max_attempts=10
-          attempt=1
-          while true; do
-            echo "Attempt $attempt of $max_attempts"
-            if meson compile osx-bundle -C build && meson compile osx-build-dmg -C build; then
-              break
-            fi
-            if [ "$attempt" -ge "$max_attempts" ]; then
-              echo "osx bundle/dmg failed after $max_attempts attempts"
+          meson compile osx-bundle -C build
+
+          max_tries=10
+          i=0
+          until meson compile osx-build-dmg -C build ; do
+            if [ $i -eq $max_tries ]; then
+              echo "Error: osx-build-dmg failed after ${max_tries} tries."
               exit 1
             fi
-            attempt=$((attempt + 1))
-            sleep 15
+            i=$((i+1))
+            sleep 5
           done
 
       - name: Upload artifacts - macOS dmg
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         if: matrix.config.buildtype == 'release'
         with:
           name: ${{ matrix.config.name }} - installer

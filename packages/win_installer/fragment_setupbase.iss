@@ -20,7 +20,7 @@ AllowNoIcons=true
 OutputDir={#BUILD_ROOT}
 Compression=lzma/ultra64
 SolidCompression=true
-MinVersion=6.1sp1
+MinVersion=10.0.17763
 ShowLanguageDialog=yes
 LanguageDetectionMethod=none
 DisableProgramGroupPage=yes
@@ -35,7 +35,7 @@ UninstallDisplayIcon={app}\aegisub.exe
 WizardImageFile={#INSTALLER_DIR}\welcome-large.bmp
 WizardSmallImageFile={#INSTALLER_DIR}\aegisub-large.bmp
 
-OutputBaseFilename=Aegisub-{#BUILD_GIT_VERSION_STRING}
+OutputBaseFilename=Aegisub-{#BUILD_GIT_VERSION_STRING}-{#ARCH}
 VersionInfoDescription=Aegisub {#BUILD_GIT_VERSION_STRING}
 
 [Languages]
@@ -58,6 +58,7 @@ Name: "pl"; MessagesFile: "compiler:Languages\Polish.isl"
 Name: "pt_BR"; MessagesFile: "compiler:Languages\BrazilianPortuguese.isl"
 Name: "pt_PT"; MessagesFile: "compiler:Languages\Portuguese.isl"
 Name: "ru"; MessagesFile: "compiler:Languages\Russian.isl"
+Name: "sv"; MessagesFile: "compiler:Languages\Swedish.isl"
 Name: "tr"; MessagesFile: "compiler:Languages\Turkish.isl"
 Name: "uk_UA"; MessagesFile: "compiler:Languages\Ukrainian.isl"
 #ifdef UNOFFICIAL_LANGUAGES

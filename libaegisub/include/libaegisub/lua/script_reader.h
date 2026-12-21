@@ -14,6 +14,8 @@
 //
 // Aegisub Project http://www.aegisub.org/
 
+#pragma once
+
 #include <libaegisub/fs.h>
 #include <vector>
 
@@ -26,5 +28,5 @@ namespace agi::lua {
 	/// path of the given lua state. Mandatory runtime support is loaded only
 	/// from support_path.
 	bool Install(lua_State *L, std::vector<agi::fs::path> const& include_path,
-		agi::fs::path const& support_path);
+		agi::fs::path const& support_path, agi::fs::path const& cachepath);
 }

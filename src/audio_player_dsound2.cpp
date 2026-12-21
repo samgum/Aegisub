@@ -224,6 +224,8 @@ public:
 /// and performs all playback operations, and use the player object as a proxy to
 /// send commands to the playback thread.
 class DirectSoundPlayer2 final : public AudioPlayer {
+	agi::AudioProvider *provider;
+
 	/// The playback thread
 	std::unique_ptr<DirectSoundPlayer2Thread> thread;
 
@@ -558,7 +560,7 @@ void DirectSoundPlayer2Thread::Run()
 	DWORD silent_bytes_written = 0;
 	bool playback_should_be_running = false;
 	int current_latency = wanted_latency;
-	const DWORD wanted_latency_bytes = wanted_latency*waveFormat.nSamplesPerSec*provider->GetBytesPerSample()/1000;
+	const DWORD wanted_latency_bytes = wanted_latency*waveFormat.nAvgBytesPerSec/1000;
 	SoundTouchTempoStream tempo_stream(provider);
 
 	while (running)
@@ -905,14 +907,14 @@ void DirectSoundPlayer2Thread::Play(int64_t start, int64_t count)
 {
 	CheckError();
 
-	if (count <= 0 || start >= provider->GetNumSamples())
+	if (count <= 0 || start >= provider->GetNumSampleFrames())
 	{
 		Stop();
 		return;
 	}
 
 	start_frame = std::max<int64_t>(0, start);
-	end_frame = std::min<int64_t>(provider->GetNumSamples(), start_frame + count);
+	end_frame = std::min<int64_t>(provider->GetNumSampleFrames(), start_frame + count);
 	if (end_frame <= start_frame)
 	{
 		Stop();
@@ -1040,7 +1042,7 @@ bool DirectSoundPlayer2Thread::IsDead()
 }
 
 DirectSoundPlayer2::DirectSoundPlayer2(agi::AudioProvider *provider, wxWindow *parent)
-: AudioPlayer(provider)
+: provider(provider)
 {
 	// The buffer will hold BufferLength times WantedLatency milliseconds of audio
 	WantedLatency = OPT_GET("Player/Audio/DirectSound/Buffer Latency")->GetInt();

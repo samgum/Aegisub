@@ -1,5 +1,5 @@
 #!/bin/sh
-# USAGE: osx-dmg.sh [Bundle Directory] "[Package Name]"
+# USAGE: osx-dmg.sh [Source Directory] [Build Directory] [Version Override]
 #
 # Amar Takhar <verm@aegisub.org>
 #
@@ -17,57 +17,46 @@ set -e
 
 SRC_DIR="${1}"
 BUILD_DIR="${2}"
-AEGI_VER="${3}"
 
-if test -f "${BUILD_DIR}/git_version.h"; then
-  GIT_VERSION=`sed -n 's/^#define BUILD_GIT_VERSION_STRING "\(.*\)"/\1/p' "${BUILD_DIR}/git_version.h" | head -n 1`
-  TAGGED_RELEASE=`sed -n 's/^#define TAGGED_RELEASE \([0-9][0-9]*\)/\1/p' "${BUILD_DIR}/git_version.h" | head -n 1`
-  if test "${TAGGED_RELEASE}" = "1" && test -n "${GIT_VERSION}"; then
-    AEGI_VER="${GIT_VERSION}"
+PKG_DIR="${BUILD_DIR}/Aegisub.app"
+
+if ! test -d "${PKG_DIR}"; then
+  echo "\"${PKG_DIR}\" does not exist, please run 'meson compile osx-bundle'" >&2
+  exit 1
+fi
+
+if test -z "${AEGISUB_BUNDLE_SIGNATURE+x}" || test -z "${AEGISUB_BUNDLE_SIGNATURE}"; then
+  echo "AEGISUB_BUNDLE_SIGNATURE must be set to a Developer ID identity or '-' for an unsigned image" >&2
+  exit 1
+fi
+
+SIGN_IDENTITY="${AEGISUB_BUNDLE_SIGNATURE}"
+SIGN_KEYCHAIN="${AEGISUB_SIGNING_KEYCHAIN:-}"
+DEVELOPER_ID_REQUIREMENT='anchor apple generic and certificate leaf[field.1.2.840.113635.100.6.1.13] exists'
+
+if test "${SIGN_IDENTITY}" != "-"; then
+  # Do not create an apparently release-signed image around an ad-hoc app.
+  # The app must be signed separately because changing its signature after
+  # image creation would invalidate the image contents.
+  if ! codesign --verify --deep --strict --verbose=2 -R="${DEVELOPER_ID_REQUIREMENT}" "${PKG_DIR}"; then
+    echo "\"${PKG_DIR}\" is not Developer ID-signed; sign the app with tools/osx-sign.sh or the osx-sign Meson target first" >&2
+    exit 1
   fi
 fi
 
-AEGI_VER=`printf '%s' "${AEGI_VER}" | sed 's/[\/:]/-/g'`
-
-PKG_NAME="Aegisub-${AEGI_VER}"
+PKG_NAME="$("${SRC_DIR}/tools/osx-package-name.sh" "${PKG_DIR}" "${3:-}")"
 PKG_NAME_VOLUME="${PKG_NAME}"
 
-PKG_DIR="${BUILD_DIR}/Aegisub.app"
 DMG_TMP_DIR="${BUILD_DIR}/temp_dmg"
 DMG_PATH="${BUILD_DIR}/${PKG_NAME}.dmg"
 DMG_RW_PATH="${BUILD_DIR}/${PKG_NAME}_rw.dmg"
-
-detach_dmg() {
-  device="$1"
-  max_tries=10
-  i=1
-
-  while [ $i -le $max_tries ]; do
-    if /usr/bin/hdiutil detach "${device}" -force; then
-      return 0
-    fi
-
-    echo "hdiutil detach failed, retrying (${i}/${max_tries})..."
-    sleep 2
-    i=$((i+1))
-  done
-
-  echo "Error: hdiutil detach failed after ${max_tries} tries."
-  return 1
-}
-
-
-if ! test -d "${PKG_DIR}"; then
-  echo "\"${PKG_DIR}\" does not exist, please run 'make osx-bundle'"
-  exit 1;
-fi
 
 echo
 echo "---- Removing old \"${DMG_TMP_DIR}\", \"${DMG_PATH}\", \"${DMG_RW_PATH}\" ----"
 rm -rf "${DMG_TMP_DIR}" "${DMG_PATH}" "${DMG_RW_PATH}"
 mkdir -v "${DMG_TMP_DIR}"
 echo
-echo "---- Copying ${AEGI_VER} into ${DMG_TMP_DIR}/ ----"
+echo "---- Copying ${PKG_NAME} into ${DMG_TMP_DIR}/ ----"
 cp -R "${PKG_DIR}" "${DMG_TMP_DIR}"
 
 echo
@@ -79,19 +68,11 @@ cp -v "${SRC_DIR}/packages/osx_bundle/Contents/Resources/Aegisub.icns" "${DMG_TM
 
 echo
 echo "---- Creating image ----"
-max_tries=10
-i=0
-until /usr/bin/hdiutil create -srcfolder "${DMG_TMP_DIR}" -volname "${PKG_NAME}" -fs HFS+ -fsargs "-c c=64,a=16,e=16" -format UDRW "${DMG_RW_PATH}"; do
-  if [ $i -eq $max_tries ]; then
-    echo "Error: hdiutil failed after ${max_tries} tries."
-    exit 1
-  fi
-  i=$((i+1))
-done
+/usr/bin/hdiutil create -srcfolder "${DMG_TMP_DIR}" -volname "${PKG_NAME}" -fs HFS+ -fsargs "-c c=64,a=16,e=16" -format UDRW "${DMG_RW_PATH}"
 
 echo
 echo "---- Mounting image ----"
-DEV_NAME=`/usr/bin/hdiutil attach -readwrite -noverify -noautoopen "${DMG_RW_PATH}" |awk '/GUID_partition_scheme/ {print $1}'`
+DEV_NAME="$(/usr/bin/hdiutil attach -readwrite -noverify -noautoopen "${DMG_RW_PATH}" | awk '/GUID_partition_scheme/ {print $1}')"
 echo "Device name: ${DEV_NAME}"
 
 echo
@@ -101,13 +82,13 @@ SetFile -a C "/Volumes/${PKG_NAME_VOLUME}"
 echo
 if test -n "${SET_STYLE}"; then
   echo "---- Running AppleScript to set style ----"
-  SCRIPT_TMP=`mktemp /tmp/aegisub_dmg_as.XXX`
+  SCRIPT_TMP="$(mktemp /tmp/aegisub_dmg_as.XXX)"
 
-  sed -f "${SRC_DIR}/scripts/osx-bundle.sed" "${SRC_DIR}/packages/osx_dmg/dmg_set_style.applescript" > ${SCRIPT_TMP}
+  sed -f "${SRC_DIR}/scripts/osx-bundle.sed" "${SRC_DIR}/packages/osx_dmg/dmg_set_style.applescript" > "${SCRIPT_TMP}"
 
-  /usr/bin/osacompile -o ${SCRIPT_TMP}.scpt ${SCRIPT_TMP}
+  /usr/bin/osacompile -o "${SCRIPT_TMP}.scpt" "${SCRIPT_TMP}"
 
-  /usr/bin/osascript ${SCRIPT_TMP}.scpt
+  /usr/bin/osascript "${SCRIPT_TMP}.scpt"
   open "/Volumes/${PKG_NAME_VOLUME}"
 
   echo "********************************************************"
@@ -117,18 +98,18 @@ if test -n "${SET_STYLE}"; then
   echo
   echo "PRESS ENTER WHEN DONE"
   open "/Volumes/${PKG_NAME_VOLUME}"
-  read -e DUMB
+  read -r _
 
-  detach_dmg "${DEV_NAME}"
+  hdiutil detach "${DEV_NAME}"
 
-  DEV_NAME=`/usr/bin/hdiutil attach -readwrite -noverify -noautoopen "${DMG_RW_PATH}" |awk '/GUID_partition_scheme/ {print $1}'`
+  DEV_NAME="$(/usr/bin/hdiutil attach -readwrite -noverify -noautoopen "${DMG_RW_PATH}" | awk '/GUID_partition_scheme/ {print $1}')"
   echo "Device name: ${DEV_NAME}"
 
   cp -v "/Volumes/${PKG_NAME_VOLUME}/.DS_Store" "${SRC_DIR}/packages/osx_dmg/DS_Store"
   SetFile -a v "${SRC_DIR}/packages/osx_dmg/DS_Store"
-  detach_dmg "${DEV_NAME}"
+  hdiutil detach "${DEV_NAME}"
 
-  rm -rf "${DMG_TMP_DIR}"  "${DMG_RW_PATH}" ${SCRIPT_TMP}.scpt ${SCRIPT_TMP}
+  rm -rf "${DMG_TMP_DIR}" "${DMG_RW_PATH}" "${SCRIPT_TMP}.scpt" "${SCRIPT_TMP}"
   exit 0
 else
   echo "---- Installing DS_Store ----"
@@ -138,7 +119,7 @@ fi
 echo
 echo "---- Detaching ----"
 echo /usr/bin/hdiutil detach "${DEV_NAME}" -force
-detach_dmg "${DEV_NAME}"
+/usr/bin/hdiutil detach "${DEV_NAME}" -force
 
 echo
 echo "---- Compressing ----"
@@ -147,5 +128,20 @@ echo "---- Compressing ----"
 echo "---- Removing temp dmg \"${DMG_RW_PATH}\" ----"
 rm -rf "${DMG_RW_PATH}"
 
+if test "${SIGN_IDENTITY}" != "-"; then
+  echo
+  echo "---- Signing image ----"
+  if test -n "${SIGN_KEYCHAIN}"; then
+    codesign --force --timestamp --keychain "${SIGN_KEYCHAIN}" --sign "${SIGN_IDENTITY}" "${DMG_PATH}"
+  else
+    codesign --force --timestamp --sign "${SIGN_IDENTITY}" "${DMG_PATH}"
+  fi
+  codesign --verify --strict --verbose=2 "${DMG_PATH}"
+fi
+
 echo
-echo "Done!"
+echo "---- Verifying image ----"
+/usr/bin/hdiutil verify "${DMG_PATH}"
+
+echo
+echo "Done creating \"${DMG_PATH}\""

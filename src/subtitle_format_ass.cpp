@@ -42,18 +42,12 @@ void AssSubtitleFormat::ReadFile(AssFile *target, agi::fs::path const& filename,
 		parser.AddLine(file.ReadLineFromFile());
 }
 
-#ifdef _WIN32
-#define LINEBREAK "\r\n"
-#else
-#define LINEBREAK "\n"
-#endif
-
 namespace {
 const char *format(AssEntryGroup group) {
 	if (group == AssEntryGroup::DIALOGUE)
-		return "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text" LINEBREAK;
+		return "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text";
 	if (group == AssEntryGroup::STYLE)
-		return "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding" LINEBREAK;
+		return "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding";
 	return nullptr;
 }
 
@@ -78,7 +72,7 @@ struct Writer {
 
 				file.WriteLineToFile(line.GroupHeader());
 				if (const char *str = format(line.Group()))
-					file.WriteLineToFile(str, false);
+					file.WriteLineToFile(str);
 
 				group = line.Group();
 			}
@@ -140,7 +134,7 @@ struct Writer {
 				// the inline_string encoding grew the data by more than uuencoding would
 				// so base64 encode it instead
 				line += "u"; // marker for uuencoding
-				line += agi::ass::UUEncode(edi.value.c_str(), edi.value.c_str() + edi.value.size(), false);
+				line += agi::ass::UUEncode(edi.value, false);
 			} else {
 				line += "e"; // marker for inline_string encoding (escaping)
 				line += encoded_data;

@@ -40,6 +40,7 @@
 #include "utils.h"
 
 #include <libaegisub/audio/provider.h>
+#include <libaegisub/exception.h>
 #include <libaegisub/log.h>
 
 #ifdef __WINDOWS__
@@ -71,6 +72,9 @@
 
 namespace {
 class OpenALPlayer final : public AudioPlayer, wxTimer {
+	std::unique_ptr<agi::AudioProvider> downmix_provider;
+	agi::AudioProvider *provider;
+
 	/// Number of OpenAL buffers to use
 	static const ALsizei num_buffers = 16;
 
@@ -139,8 +143,13 @@ public:
 	void SetPlaybackSpeed(double speed) override;
 };
 
-OpenALPlayer::OpenALPlayer(agi::AudioProvider *provider)
-: AudioPlayer(provider)
+bool NeedsDownmix(agi::AudioProvider *source_provider) {
+	return source_provider->GetChannels() > 2;
+}
+
+OpenALPlayer::OpenALPlayer(agi::AudioProvider *source_provider)
+: downmix_provider(NeedsDownmix(source_provider) ? agi::CreateMonoDownmixAudioProvider(source_provider) : nullptr)
+, provider(downmix_provider.get() ? downmix_provider.get() : source_provider)
 , samplerate(provider->GetSampleRate())
 , bpf(provider->GetChannels() * provider->GetBytesPerSample())
 {
