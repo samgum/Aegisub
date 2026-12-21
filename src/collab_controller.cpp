@@ -477,6 +477,8 @@ void CollabController::Leave(std::string const& reason) {
 	rev_history_.clear();
 	edit_history_.clear();
 	issued_invites_.clear();
+	seen_e2ee_nonces_.clear();
+	seen_e2ee_nonce_order_.clear();
 	shared_images_.clear();
 	voice_speakers_.clear();
 	failover_timer_.Stop();
@@ -1170,6 +1172,18 @@ void CollabController::HandleTransportBinary(uint32_t lan_peer_id, std::vector<u
 		if (!dec) {
 			PushSystemChat("Failed to decrypt frame (wrong room key or tampered frame).");
 			return;
+		}
+		// Anti-replay: reject duplicate authenticated 96-bit GCM nonces within the session.
+		if (payload_len >= 12) {
+			std::string nonce_key(reinterpret_cast<const char *>(payload_ptr), 12);
+			if (!seen_e2ee_nonces_.insert(nonce_key).second)
+				return;
+			seen_e2ee_nonce_order_.push_back(std::move(nonce_key));
+			static constexpr size_t kMaxTrackedNonces = 8192;
+			if (seen_e2ee_nonce_order_.size() > kMaxTrackedNonces) {
+				seen_e2ee_nonces_.erase(seen_e2ee_nonce_order_.front());
+				seen_e2ee_nonce_order_.pop_front();
+			}
 		}
 		plain = std::move(*dec);
 	} else {

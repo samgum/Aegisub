@@ -153,19 +153,35 @@ class LanHostTransport final : public ISyncTransport {
 
 	std::mutex peers_mu;
 	std::unordered_map<uint32_t, std::shared_ptr<PeerSession>> peers;
+	std::unordered_map<uint32_t, std::shared_ptr<PeerSession>> pending_peers;
 	uint32_t next_peer_id = 2; // 1 is reserved for Host
+	static constexpr size_t kMaxLanPeers = 64;
 
 	void do_accept() {
 		if (!running || !acceptor) return;
 		acceptor->async_accept([this](beast::error_code ec, tcp::socket sock) {
 			if (!ec && running) {
 				uint32_t pid = 0;
+				bool allow = false;
 				{
 					std::lock_guard<std::mutex> lk(peers_mu);
-					pid = next_peer_id++;
+					if (peers.size() + pending_peers.size() < kMaxLanPeers) {
+						pid = next_peer_id++;
+						allow = true;
+					}
 				}
-				auto sess = std::make_shared<PeerSession>(this, pid, std::move(sock));
-				sess->start();
+				if (allow) {
+					auto sess = std::make_shared<PeerSession>(this, pid, std::move(sock));
+					{
+						std::lock_guard<std::mutex> lk(peers_mu);
+						pending_peers[pid] = sess;
+					}
+					sess->start();
+				} else {
+					beast::error_code close_ec;
+					sock.shutdown(tcp::socket::shutdown_both, close_ec);
+					sock.close(close_ec);
+				}
 			}
 			if (running) do_accept();
 		});
@@ -174,6 +190,11 @@ class LanHostTransport final : public ISyncTransport {
 	void on_peer_ready(std::shared_ptr<PeerSession> const& sess) {
 		{
 			std::lock_guard<std::mutex> lk(peers_mu);
+			pending_peers.erase(sess->peer_id);
+			if (!running) {
+				sess->close();
+				return;
+			}
 			peers[sess->peer_id] = sess;
 		}
 		if (cb.on_peer_connected) cb.on_peer_connected(sess->peer_id);
@@ -183,6 +204,7 @@ class LanHostTransport final : public ISyncTransport {
 		bool existed = false;
 		{
 			std::lock_guard<std::mutex> lk(peers_mu);
+			pending_peers.erase(peer_id);
 			existed = peers.erase(peer_id) > 0;
 		}
 		if (existed && cb.on_peer_disconnected)
@@ -199,6 +221,7 @@ public:
 		if (running) return true;
 		cb = std::move(callbacks);
 		try {
+			ioc.restart();
 			asio::ip::address addr = bind_addr.empty() ? asio::ip::address_v4::any() : asio::ip::make_address(bind_addr);
 			tcp::endpoint ep(addr, req_port);
 			acceptor = std::make_unique<tcp::acceptor>(ioc);
@@ -220,7 +243,10 @@ public:
 	}
 
 	void Stop() override {
-		if (!running.exchange(false)) return;
+		if (!running.exchange(false)) {
+			if (io_thread.joinable()) io_thread.join();
+			return;
+		}
 		asio::post(ioc, [this]() {
 			beast::error_code ec;
 			if (acceptor) acceptor->close(ec);
@@ -228,11 +254,12 @@ public:
 			{
 				std::lock_guard<std::mutex> lk(peers_mu);
 				for (auto const& kv : peers) all.push_back(kv.second);
+				for (auto const& kv : pending_peers) all.push_back(kv.second);
 				peers.clear();
+				pending_peers.clear();
 			}
 			for (auto const& s : all) s->close();
 		});
-		ioc.stop();
 		if (io_thread.joinable()) io_thread.join();
 	}
 
@@ -346,6 +373,10 @@ public:
 
 	bool Start(TransportCallbacks callbacks, std::string &err_out) override {
 		if (running) return true;
+		if (io_thread.joinable()) io_thread.join();
+		ioc.restart();
+		write_q.clear();
+		writing = false;
 		cb = std::move(callbacks);
 		ws = std::make_unique<websocket::stream<beast::tcp_stream>>(ioc);
 		ws->read_message_max(16 * 1024 * 1024);
@@ -401,20 +432,30 @@ public:
 			return;
 		}
 		asio::post(ioc, [this]() {
+			resolver.cancel();
 			if (ws) {
 				beast::error_code ec;
 				beast::get_lowest_layer(*ws).socket().shutdown(tcp::socket::shutdown_both, ec);
 				beast::get_lowest_layer(*ws).socket().close(ec);
 			}
 		});
-		ioc.stop();
 		if (io_thread.joinable()) io_thread.join();
 	}
+
+	static constexpr size_t kMaxWriteQueue = 1024;
 
 	void SendText(uint32_t, std::string text) override {
 		OutMsg m; m.binary = false; m.text = std::move(text);
 		asio::post(ioc, [this, msg = std::move(m)]() mutable {
 			if (!running) return;
+			if (write_q.size() >= kMaxWriteQueue) {
+				if (ws) {
+					beast::error_code ec;
+					beast::get_lowest_layer(*ws).socket().shutdown(tcp::socket::shutdown_both, ec);
+					beast::get_lowest_layer(*ws).socket().close(ec);
+				}
+				return;
+			}
 			write_q.push_back(std::move(msg));
 			if (!writing) do_write();
 		});
@@ -424,6 +465,14 @@ public:
 		OutMsg m; m.binary = true; m.bytes = std::move(data);
 		asio::post(ioc, [this, msg = std::move(m)]() mutable {
 			if (!running) return;
+			if (write_q.size() >= kMaxWriteQueue) {
+				if (ws) {
+					beast::error_code ec;
+					beast::get_lowest_layer(*ws).socket().shutdown(tcp::socket::shutdown_both, ec);
+					beast::get_lowest_layer(*ws).socket().close(ec);
+				}
+				return;
+			}
 			write_q.push_back(std::move(msg));
 			if (!writing) do_write();
 		});
@@ -500,13 +549,15 @@ struct LanDiscovery::Impl {
 	udp::endpoint sender_ep;
 
 	void stop() {
-		if (!running.exchange(false)) return;
+		if (!running.exchange(false)) {
+			if (worker.joinable()) worker.join();
+			return;
+		}
 		asio::post(ioc, [this]() {
 			beast::error_code ec;
 			if (timer) timer->cancel();
 			if (sock) sock->close(ec);
 		});
-		ioc.stop();
 		if (worker.joinable()) worker.join();
 	}
 };

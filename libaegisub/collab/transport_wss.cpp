@@ -1,11 +1,14 @@
 #include "libaegisub/collab/transport.h"
 #include "libaegisub/collab/crypto.h"
 
-#ifdef WITH_UPDATE_CHECKER
+#if defined(WITH_LIBCURL) || defined(WITH_UPDATE_CHECKER)
 #include <curl/curl.h>
 #endif
 
+#include <algorithm>
+#include <array>
 #include <atomic>
+#include <cctype>
 #include <chrono>
 #include <cstring>
 #include <deque>
@@ -42,7 +45,78 @@ bool parse_ws_url(std::string const& url, bool &is_tls, std::string &host, uint1
 	return !host.empty();
 }
 
-#ifdef WITH_UPDATE_CHECKER
+#if defined(WITH_LIBCURL) || defined(WITH_UPDATE_CHECKER)
+
+// Minimal RFC 3174 SHA-1 used solely to validate RFC 6455 Sec-WebSocket-Accept.
+std::array<uint8_t, 20> sha1_rfc6455(std::string_view input) {
+	auto rotl32 = [](uint32_t x, unsigned n) -> uint32_t {
+		return (x << n) | (x >> (32 - n));
+	};
+	uint32_t h0 = 0x67452301, h1 = 0xEFCDAB89, h2 = 0x98BADCFE, h3 = 0x10325476, h4 = 0xC3D2E1F0;
+	std::vector<uint8_t> msg(input.begin(), input.end());
+	uint64_t bit_len = static_cast<uint64_t>(msg.size()) * 8;
+	msg.push_back(0x80);
+	while ((msg.size() % 64) != 56) msg.push_back(0);
+	for (int s = 56; s >= 0; s -= 8) msg.push_back(static_cast<uint8_t>((bit_len >> s) & 0xFF));
+
+	for (size_t off = 0; off < msg.size(); off += 64) {
+		uint32_t w[80];
+		for (int i = 0; i < 16; ++i) {
+			w[i] = (uint32_t(msg[off + i * 4]) << 24) |
+			       (uint32_t(msg[off + i * 4 + 1]) << 16) |
+			       (uint32_t(msg[off + i * 4 + 2]) << 8) |
+			       uint32_t(msg[off + i * 4 + 3]);
+		}
+		for (int i = 16; i < 80; ++i)
+			w[i] = rotl32(w[i - 3] ^ w[i - 8] ^ w[i - 14] ^ w[i - 16], 1);
+
+		uint32_t a = h0, b = h1, c = h2, d = h3, e = h4;
+		for (int i = 0; i < 80; ++i) {
+			uint32_t f, k;
+			if (i < 20)      { f = (b & c) | ((~b) & d); k = 0x5A827999; }
+			else if (i < 40) { f = b ^ c ^ d;            k = 0x6ED9EBA1; }
+			else if (i < 60) { f = (b & c) | (b & d) | (c & d); k = 0x8F1BBCDC; }
+			else             { f = b ^ c ^ d;            k = 0xCA62C1D6; }
+			uint32_t temp = rotl32(a, 5) + f + e + k + w[i];
+			e = d; d = c; c = rotl32(b, 30); b = a; a = temp;
+		}
+		h0 += a; h1 += b; h2 += c; h3 += d; h4 += e;
+	}
+
+	std::array<uint8_t, 20> out{};
+	uint32_t hs[5] = {h0, h1, h2, h3, h4};
+	for (int i = 0; i < 5; ++i) {
+		out[i * 4]     = static_cast<uint8_t>((hs[i] >> 24) & 0xFF);
+		out[i * 4 + 1] = static_cast<uint8_t>((hs[i] >> 16) & 0xFF);
+		out[i * 4 + 2] = static_cast<uint8_t>((hs[i] >> 8) & 0xFF);
+		out[i * 4 + 3] = static_cast<uint8_t>(hs[i] & 0xFF);
+	}
+	return out;
+}
+
+std::string find_http_header_ci(std::string const& headers, std::string_view name) {
+	size_t pos = 0;
+	while (pos < headers.size()) {
+		size_t eol = headers.find("\r\n", pos);
+		std::string_view line(headers.data() + pos, (eol == std::string::npos ? headers.size() : eol) - pos);
+		pos = (eol == std::string::npos) ? headers.size() : eol + 2;
+		size_t colon = line.find(':');
+		if (colon == std::string_view::npos || colon != name.size()) continue;
+		bool match = true;
+		for (size_t i = 0; i < name.size(); ++i) {
+			if (std::tolower(static_cast<unsigned char>(line[i])) != std::tolower(static_cast<unsigned char>(name[i]))) {
+				match = false;
+				break;
+			}
+		}
+		if (!match) continue;
+		std::string_view val = line.substr(colon + 1);
+		while (!val.empty() && (val.front() == ' ' || val.front() == '\t')) val.remove_prefix(1);
+		while (!val.empty() && (val.back() == ' ' || val.back() == '\t')) val.remove_suffix(1);
+		return std::string(val);
+	}
+	return {};
+}
 
 std::string base64_std_encode(const uint8_t *data, size_t len) {
 	static constexpr char kTab[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
@@ -114,6 +188,7 @@ class CurlWssTransport final : public ISyncTransport {
 	TransportCallbacks cb;
 	std::atomic<bool> running{false};
 	std::atomic<bool> stop_requested{false};
+	std::atomic<bool> queue_overflowed{false};
 
 	std::mutex send_mu;
 	std::deque<CurlOutMsg> send_q;
@@ -281,6 +356,20 @@ class CurlWssTransport final : public ISyncTransport {
 			return;
 		}
 
+		// RFC 6455 §4.2.2: verify Sec-WebSocket-Accept matches our Sec-WebSocket-Key
+		auto accept_hash = sha1_rfc6455(ws_key + "258EAFA5-E914-47DA-95CA-C5AB0DC85B11");
+		std::string expected_accept = base64_std_encode(accept_hash.data(), accept_hash.size());
+		std::string actual_accept = find_http_header_ci(resp_hdr, "Sec-WebSocket-Accept");
+		if (actual_accept != expected_accept) {
+			curl_easy_cleanup(curl);
+			running = false;
+			if (!stop_requested.load()) {
+				if (cb.on_error) cb.on_error("WSS upgrade failed: invalid Sec-WebSocket-Accept header");
+				if (cb.on_disconnected) cb.on_disconnected("invalid websocket accept");
+			}
+			return;
+		}
+
 		if (cb.on_connected) cb.on_connected();
 
 		std::vector<uint8_t> msg_accum;
@@ -290,6 +379,11 @@ class CurlWssTransport final : public ISyncTransport {
 		static constexpr size_t kMaxMessageBytes = 16 * 1024 * 1024;
 
 		while (loop_alive && !stop_requested.load()) {
+			if (queue_overflowed.load()) {
+				disconnect_reason = "outbound queue overflow";
+				loop_alive = false;
+				break;
+			}
 			// 1. Drain outbound queue (single clean RFC 6455 frame of any size up to 16MB — avoids libcurl 64KB CURLWS_CONT bugs)
 			for (;;) {
 				CurlOutMsg out;
@@ -447,10 +541,18 @@ public:
 
 	~CurlWssTransport() override { Stop(); }
 
+	static constexpr size_t kMaxSendQueue = 1024;
+
 	bool Start(TransportCallbacks callbacks, std::string &err_out) override {
 		if (running) return true;
+		if (worker.joinable()) worker.join();
+		{
+			std::lock_guard<std::mutex> lk(send_mu);
+			send_q.clear();
+		}
 		cb = std::move(callbacks);
 		stop_requested = false;
+		queue_overflowed = false;
 		running = true;
 		worker = std::thread([this]() { run_loop(); });
 		(void)err_out;
@@ -465,12 +567,20 @@ public:
 
 	void SendText(uint32_t, std::string text) override {
 		std::lock_guard<std::mutex> lk(send_mu);
+		if (send_q.size() >= kMaxSendQueue) {
+			queue_overflowed = true;
+			return;
+		}
 		CurlOutMsg m; m.binary = false; m.text = std::move(text);
 		send_q.push_back(std::move(m));
 	}
 
 	void SendBinary(uint32_t, std::vector<uint8_t> data) override {
 		std::lock_guard<std::mutex> lk(send_mu);
+		if (send_q.size() >= kMaxSendQueue) {
+			queue_overflowed = true;
+			return;
+		}
 		CurlOutMsg m; m.binary = true; m.bytes = std::move(data);
 		send_q.push_back(std::move(m));
 	}
@@ -495,7 +605,7 @@ std::unique_ptr<ISyncTransport> CreateRelayClientTransport(std::string url, std:
 	if (parse_ws_url(url, is_tls, host, port, path) && !is_tls) {
 		return CreateDirectWsClientTransport(host, port, path, std::move(bearer_token));
 	}
-#ifdef WITH_UPDATE_CHECKER
+#if defined(WITH_LIBCURL) || defined(WITH_UPDATE_CHECKER)
 	return std::make_unique<CurlWssTransport>(std::move(url), std::move(bearer_token));
 #else
 	return nullptr;
@@ -509,7 +619,7 @@ bool RelayHttpJsonRequest(std::string const& method,
                           long &http_status,
                           std::string &response_body,
                           std::string &err_out) {
-#ifdef WITH_UPDATE_CHECKER
+#if defined(WITH_LIBCURL) || defined(WITH_UPDATE_CHECKER)
 	CURL *curl = curl_easy_init();
 	if (!curl) {
 		err_out = "Failed to initialize libcurl";

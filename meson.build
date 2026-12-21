@@ -478,6 +478,7 @@ if get_option('enable_update_checker')
 
     curl_dep = dependency('libcurl', allow_fallback: true, default_options: curl_options)
     deps += curl_dep
+    conf.set('WITH_LIBCURL', 1)
     if curl_dep.type_name() == 'internal' or cc.has_function('curl_ws_send', prefix: '#include <curl/curl.h>', dependencies: curl_dep)
         conf.set('WITH_CURL_WS', 1)
     endif

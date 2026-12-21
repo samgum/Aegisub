@@ -17,6 +17,7 @@
 #include <memory>
 #include <string>
 #include <unordered_map>
+#include <unordered_set>
 #include <vector>
 
 #include <wx/colour.h>
@@ -268,6 +269,8 @@ private:
 	std::vector<ChatMessage> chat_history_;
 	std::vector<CollabEditRecord> edit_history_;
 	std::vector<LocalInviteRecord> issued_invites_;
+	std::unordered_set<std::string> seen_e2ee_nonces_;
+	std::deque<std::string> seen_e2ee_nonce_order_;
 
 	agi::signal::Connection commit_conn_;
 	agi::signal::Connection active_line_conn_;
