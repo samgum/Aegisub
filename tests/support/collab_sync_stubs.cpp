@@ -11,6 +11,12 @@ AssFile::~AssFile() {
 	Styles.clear_and_dispose([](AssStyle *style) { delete style; });
 }
 
+EntryList<AssDialogue>::iterator AssFile::iterator_to(AssDialogue& line) {
+	using l = EntryList<AssDialogue>;
+	bool in_list = !l::node_algorithms::inited(l::value_traits::to_node_ptr(line));
+	return in_list ? Events.iterator_to(line) : Events.end();
+}
+
 AssDialogue::AssDialogue() { Id = 0; }
 AssDialogue::~AssDialogue() = default;
 
