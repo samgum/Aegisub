@@ -306,7 +306,7 @@ bool update_play_res(AssFile *file, const AsyncVideoProvider *new_provider, wxWi
 		return false;
 
 	if (sx <= 0 || sy <= 0 || vx <= 0 || vy <= 0)
-		return commit_subs;
+		return false;
 
 	// Treat exact multiples of the video resolution as equaling the resolution
 	// for the people who use that for subpixel precision (which is mostly
