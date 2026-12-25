@@ -60,6 +60,7 @@ class Project : private agi::signal::ConnectionScope {
 	void DoLoadKeyframes(agi::fs::path const& path);
 
 	void LoadUnloadFiles(ProjectProperties properties);
+	void PromptLoadVideoSubtitles(agi::fs::path const& path);
 	void UpdateRelativePaths();
 	void ReloadAudio();
 	void ReloadVideo();

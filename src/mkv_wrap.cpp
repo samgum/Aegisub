@@ -56,6 +56,41 @@
 
 #include <wx/choicdlg.h> // Keep this last so wxUSE_CHOICEDLG is set.
 
+namespace {
+thread_local int g_preferred_subtitle_track = -1;
+
+std::string format_codec_label(std::string const& codec_id) {
+	if (codec_id == "S_TEXT/ASS") return "ASS";
+	if (codec_id == "S_TEXT/SSA") return "SSA";
+	if (codec_id == "S_TEXT/UTF8") return "SRT";
+	return codec_id;
+}
+
+bool is_supported_subtitle_codec(std::string const& codec_id) {
+	return codec_id == "S_TEXT/SSA" || codec_id == "S_TEXT/ASS" || codec_id == "S_TEXT/UTF8";
+}
+}
+
+std::string MatroskaSubtitleTrack::DisplayName() const {
+	std::string label = agi::format("%u (%s", track_number, format_codec_label(codec_id));
+	if (!language.empty())
+		label += ", " + language;
+	label += ")";
+	if (!name.empty())
+		label += ": " + name;
+	return label;
+}
+
+MatroskaWrapper::ScopedPreferredTrack::ScopedPreferredTrack(unsigned track_number)
+: previous_track(g_preferred_subtitle_track)
+{
+	g_preferred_subtitle_track = static_cast<int>(track_number);
+}
+
+MatroskaWrapper::ScopedPreferredTrack::~ScopedPreferredTrack() {
+	g_preferred_subtitle_track = previous_track;
+}
+
 struct MkvStdIO final : InputStream {
 	agi::read_file_mapping file;
 	std::string error;
@@ -240,13 +275,15 @@ void MatroskaWrapper::GetSubtitles(agi::fs::path const& filename, AssFile *targe
 
 		// Known subtitle format
 		std::string CodecID(trackInfo->CodecID);
-		if (CodecID == "S_TEXT/SSA" || CodecID == "S_TEXT/ASS" || CodecID == "S_TEXT/UTF8") {
+		if (is_supported_subtitle_codec(CodecID)) {
 			tracksFound.push_back(track);
-			tracksNames.emplace_back(agi::format("%d (%s %s)", track, CodecID, trackInfo->Language));
-			if (trackInfo->Name) {
-				tracksNames.back() += ": ";
-				tracksNames.back() += trackInfo->Name;
-			}
+			MatroskaSubtitleTrack info;
+			info.track_number = track;
+			info.codec_id = CodecID;
+			info.language = trackInfo->Language;
+			if (trackInfo->Name)
+				info.name = trackInfo->Name;
+			tracksNames.emplace_back(info.DisplayName());
 		}
 	}
 
@@ -254,9 +291,13 @@ void MatroskaWrapper::GetSubtitles(agi::fs::path const& filename, AssFile *targe
 	if (tracksFound.empty())
 		throw MatroskaException("File has no recognised subtitle tracks.");
 
-	unsigned trackToRead;
+	unsigned trackToRead = 0;
+	if (g_preferred_subtitle_track >= 0 &&
+		std::find(tracksFound.begin(), tracksFound.end(), static_cast<unsigned>(g_preferred_subtitle_track)) != tracksFound.end()) {
+		trackToRead = static_cast<unsigned>(g_preferred_subtitle_track);
+	}
 	// Only one track found
-	if (tracksFound.size() == 1)
+	else if (tracksFound.size() == 1)
 		trackToRead = tracksFound[0];
 	// Pick a track
 	else {
@@ -313,28 +354,37 @@ void MatroskaWrapper::GetSubtitles(agi::fs::path const& filename, AssFile *targe
 		throw MatroskaException("Failed to read subtitles");
 }
 
-bool MatroskaWrapper::HasSubtitles(agi::fs::path const& filename) {
+std::vector<MatroskaSubtitleTrack> MatroskaWrapper::GetSubtitleTracks(agi::fs::path const& filename) {
+	std::vector<MatroskaSubtitleTrack> result;
 	char err[2048];
 	try {
 		MkvStdIO input(filename);
 		agi::scoped_holder<MatroskaFile*, decltype(&mkv_Close)> file(mkv_Open(&input, err, sizeof(err)), mkv_Close);
-		if (!file) return false;
+		if (!file) return result;
 
-		// Find tracks
 		auto tracks = mkv_GetNumTracks(file);
 		for (auto track : boost::irange(0u, tracks)) {
 			auto trackInfo = mkv_GetTrackInfo(file, track);
+			if (trackInfo->Type != 0x11) continue;
 
-			if (trackInfo->Type == 0x11) {
-				std::string CodecID(trackInfo->CodecID);
-				if (CodecID == "S_TEXT/SSA" || CodecID == "S_TEXT/ASS" || CodecID == "S_TEXT/UTF8")
-					return true;
+			std::string CodecID(trackInfo->CodecID);
+			if (is_supported_subtitle_codec(CodecID)) {
+				MatroskaSubtitleTrack info;
+				info.track_number = track;
+				info.codec_id = std::move(CodecID);
+				info.language = trackInfo->Language;
+				if (trackInfo->Name)
+					info.name = trackInfo->Name;
+				result.push_back(std::move(info));
 			}
 		}
 	}
 	catch (...) {
-		// We don't care about why we couldn't read subtitles here
 	}
 
-	return false;
+	return result;
+}
+
+bool MatroskaWrapper::HasSubtitles(agi::fs::path const& filename) {
+	return !GetSubtitleTracks(filename).empty();
 }

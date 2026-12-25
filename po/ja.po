@@ -7920,3 +7920,15 @@ msgstr "共同編集(&C)"
 msgctxt "Menu bar"
 msgid "Window"
 msgstr "ウィンドウ"
+
+msgid "Prompt to open embedded subtitles when opening MKV video"
+msgstr "MKV 動画を開くときに埋め込み字幕の読み込みを確認する"
+
+msgid "Do not load embedded subtitles (keep current)"
+msgstr "埋め込み字幕を読み込まない（現在の字幕を維持）"
+
+msgid "This MKV video contains embedded subtitle tracks. Choose one to load, or skip to add your own subtitles:"
+msgstr "この MKV 動画には埋め込み字幕トラックが含まれています。読み込むトラックを選択するか、スキップして独自の字幕を追加してください："
+
+msgid "Embedded subtitles found"
+msgstr "埋め込み字幕が見つかりました"

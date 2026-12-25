@@ -8465,3 +8465,15 @@ msgstr "&Совместная работа"
 msgctxt "Menu bar"
 msgid "Window"
 msgstr "Окно"
+
+msgid "Prompt to open embedded subtitles when opening MKV video"
+msgstr "Спрашивать о загрузке встроенных субтитров при открытии видео MKV"
+
+msgid "Do not load embedded subtitles (keep current)"
+msgstr "Не загружать встроенные субтитры (оставить текущие)"
+
+msgid "This MKV video contains embedded subtitle tracks. Choose one to load, or skip to add your own subtitles:"
+msgstr "Это видео MKV содержит встроенные дорожки субтитров. Выберите дорожку для загрузки или пропустите, чтобы добавить свои субтитры:"
+
+msgid "Embedded subtitles found"
+msgstr "Обнаружены встроенные субтитры"

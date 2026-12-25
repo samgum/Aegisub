@@ -759,6 +759,7 @@
 		"LayoutRes Mismatch" : 1,
 		"Last LayoutRes Mismatch Choice" : 0,
 		"Open Audio" : true,
+		"Open Subtitles" : true,
 		"Overscan Mask" : false,
 		"Provider" : "ffmpegsource",
 		"Slider" : {

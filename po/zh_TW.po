@@ -8782,3 +8782,15 @@ msgstr "協作(&C)"
 msgctxt "Menu bar"
 msgid "Window"
 msgstr "視窗"
+
+msgid "Prompt to open embedded subtitles when opening MKV video"
+msgstr "開啟 MKV 視訊時詢問是否載入內嵌字幕"
+
+msgid "Do not load embedded subtitles (keep current)"
+msgstr "不載入內嵌字幕（保持目前字幕）"
+
+msgid "This MKV video contains embedded subtitle tracks. Choose one to load, or skip to add your own subtitles:"
+msgstr "此 MKV 視訊包含內嵌字幕軌。請選擇要開啟的字幕軌，或略過以自行新增字幕："
+
+msgid "Embedded subtitles found"
+msgstr "發現內嵌字幕"

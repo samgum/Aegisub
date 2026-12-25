@@ -49,6 +49,7 @@
 
 #include <boost/algorithm/string/case_conv.hpp>
 #include <cmath>
+#include <wx/choicdlg.h>
 #include <wx/msgdlg.h>
 
 Project::Project(agi::Context *c) : context(c) {
@@ -405,6 +406,39 @@ bool Project::DoLoadVideo(agi::fs::path const& path) {
 	return true;
 }
 
+void Project::PromptLoadVideoSubtitles(agi::fs::path const& path) {
+	if (!video_has_subtitles || path.empty() || !OPT_GET("Video/Open Subtitles")->GetBool())
+		return;
+
+	// Never interrupt or overwrite when the user already has a subtitle file or edits in progress.
+	bool has_existing_subs = context->subsController->IsModified()
+		|| context->subsController->CanSave()
+		|| context->ass->Events.size() > 1
+		|| (!context->ass->Events.empty() && !context->ass->Events.front().Text.get().empty());
+	if (has_existing_subs)
+		return;
+
+	auto tracks = MatroskaWrapper::GetSubtitleTracks(path);
+	if (tracks.empty())
+		return;
+
+	wxArrayString choices;
+	choices.Add(_("Do not load embedded subtitles (keep current)"));
+	for (auto const& track : tracks)
+		choices.Add(to_wx(track.DisplayName()));
+
+	int choice = wxGetSingleChoiceIndex(
+		_("This MKV video contains embedded subtitle tracks. Choose one to load, or skip to add your own subtitles:"),
+		_("Embedded subtitles found"),
+		choices,
+		context->parent);
+	if (choice <= 0)
+		return;
+
+	MatroskaWrapper::ScopedPreferredTrack preferred(tracks[choice - 1].track_number);
+	LoadSubtitles(path, "binary", false);
+}
+
 void Project::LoadVideo(agi::fs::path path) {
 	if (path.empty()) return;
 	if (!DoLoadVideo(path)) return;
@@ -417,6 +451,8 @@ void Project::LoadVideo(agi::fs::path path) {
 	else
 		context->videoController->SetAspectRatio(AspectRatio::Default);
 	context->videoController->JumpToFrame(0);
+
+	PromptLoadVideoSubtitles(video_file);
 }
 
 void Project::CloseVideo() {
@@ -575,4 +611,6 @@ void Project::LoadList(std::vector<agi::fs::path> const& files) {
 
 	if (!subs.empty())
 		LoadUnloadFiles(properties);
+	else if (!video.empty())
+		PromptLoadVideoSubtitles(video_file);
 }

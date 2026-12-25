@@ -19,14 +19,38 @@
 #include <libaegisub/exception.h>
 #include <libaegisub/fs.h>
 
+#include <string>
+#include <vector>
+
 DEFINE_EXCEPTION(MatroskaException, agi::Exception);
 
 class AssFile;
 
+struct MatroskaSubtitleTrack {
+	unsigned track_number = 0;
+	std::string codec_id;
+	std::string language;
+	std::string name;
+
+	std::string DisplayName() const;
+};
+
 class MatroskaWrapper {
 public:
+	/// Temporarily pre-select a Matroska subtitle track for the next GetSubtitles call.
+	class ScopedPreferredTrack {
+		int previous_track;
+	public:
+		explicit ScopedPreferredTrack(unsigned track_number);
+		~ScopedPreferredTrack();
+		ScopedPreferredTrack(ScopedPreferredTrack const&) = delete;
+		ScopedPreferredTrack& operator=(ScopedPreferredTrack const&) = delete;
+	};
+
 	/// Check if the file is a matroska file with at least one subtitle track
 	static bool HasSubtitles(agi::fs::path const& filename);
+	/// List all recognized text subtitle tracks in a matroska file
+	static std::vector<MatroskaSubtitleTrack> GetSubtitleTracks(agi::fs::path const& filename);
 	/// Load subtitles from a matroska file
 	static void GetSubtitles(agi::fs::path const& filename, AssFile *target);
 };

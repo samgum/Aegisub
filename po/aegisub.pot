@@ -7603,3 +7603,15 @@ msgstr ""
 msgctxt "Menu bar"
 msgid "Window"
 msgstr ""
+
+msgid "Prompt to open embedded subtitles when opening MKV video"
+msgstr ""
+
+msgid "Do not load embedded subtitles (keep current)"
+msgstr ""
+
+msgid "This MKV video contains embedded subtitle tracks. Choose one to load, or skip to add your own subtitles:"
+msgstr ""
+
+msgid "Embedded subtitles found"
+msgstr ""
