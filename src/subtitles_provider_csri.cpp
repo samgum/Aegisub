@@ -89,8 +89,8 @@ void CSRISubtitlesProvider::DrawSubtitles(VideoFrame &dst, double time) {
 
 	csri_frame frame;
 	if (dst.flipped) {
-		frame.planes[0] = dst.data.data() + static_cast<size_t>(dst.height - 1) * dst.pitch;
-		frame.strides[0] = -static_cast<ptrdiff_t>(dst.pitch);
+		frame.planes[0] = dst.data.data() + (dst.height - 1) * dst.pitch;
+		frame.strides[0] = -dst.pitch;
 	}
 	else {
 		frame.planes[0] = dst.data.data();

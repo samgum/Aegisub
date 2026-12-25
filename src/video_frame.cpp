@@ -51,7 +51,7 @@ wxImage GetImageWithAlpha(VideoFrame const &frame) {
 	uint8_t *dst = img.GetAlpha();
 	for (int y = 0; y < frame.height; y++) {
 		int src_y = frame.flipped ? (frame.height - 1 - y) : y;
-		const uint8_t *src = frame.data.data() + static_cast<size_t>(src_y) * frame.pitch + 3;
+		const uint8_t *src = frame.data.data() + src_y * frame.pitch + 3;
 		for (int x = 0; x < frame.width; x++) {
 			*(dst++) = *src;
 			src += 4;
