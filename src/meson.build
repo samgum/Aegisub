@@ -77,6 +77,7 @@ aegisub_src = files(
     'dialog_dummy_video.cpp',
     'dialog_export.cpp',
     'dialog_export_ebu3264.cpp',
+    'dialog_export_video.cpp',
     'dialog_fonts_collector.cpp',
     'dialog_jumpto.cpp',
     'dialog_kara_timing_copy.cpp',

@@ -7615,3 +7615,243 @@ msgstr ""
 
 msgid "Embedded subtitles found"
 msgstr ""
+
+msgid "&Export Hardsub Video..."
+msgstr ""
+
+msgid "Export Hardsub Video"
+msgstr ""
+
+msgid "Burn subtitles into a video file using FFmpeg"
+msgstr ""
+
+msgid "Input"
+msgstr ""
+
+msgid "Source video:"
+msgstr ""
+
+msgid "Waiting for video info..."
+msgstr ""
+
+msgid "Subtitles:"
+msgstr ""
+
+msgid "Current script in Aegisub"
+msgstr ""
+
+msgid "External file:"
+msgstr ""
+
+msgid "Output"
+msgstr ""
+
+msgid "Export to the same folder as the source video"
+msgstr ""
+
+msgid "Output folder:"
+msgstr ""
+
+msgid "Encoding Settings"
+msgstr ""
+
+msgid "Auto (Preserve source)"
+msgstr ""
+
+msgid "SDR (BT.709 | 8-bit)"
+msgstr ""
+
+msgid "HDR10 (PQ | 10-bit)"
+msgstr ""
+
+msgid "HLG (BT.2020 | 10-bit)"
+msgstr ""
+
+msgid "Color mode:"
+msgstr ""
+
+msgid "Video codec:"
+msgstr ""
+
+msgid "Auto (%s | %s)"
+msgstr ""
+
+msgid "Fast (p2)"
+msgstr ""
+
+msgid "Balanced (p4)"
+msgstr ""
+
+msgid "High quality (p5)"
+msgstr ""
+
+msgid "Best quality (p7)"
+msgstr ""
+
+msgid "Encoder:"
+msgstr ""
+
+msgid "Speed preset:"
+msgstr ""
+
+msgid "Quality (CRF/CQ):"
+msgstr ""
+
+msgid "Copy original (no re-encode)"
+msgstr ""
+
+msgid "Re-encode to AAC (320 kbps+)"
+msgstr ""
+
+msgid "Audio:"
+msgstr ""
+
+msgid "Keep soft subtitles (MKV)"
+msgstr ""
+
+msgid "Keep attachments/fonts (MKV)"
+msgstr ""
+
+msgid "Strip source metadata"
+msgstr ""
+
+msgid "FFmpeg path:"
+msgstr ""
+
+msgid "Leave empty to auto-detect from PATH"
+msgstr ""
+
+msgid "Detecting FFmpeg..."
+msgstr ""
+
+msgid "Estimate & Progress"
+msgstr ""
+
+msgid "Estimated output size: -"
+msgstr ""
+
+msgid "Estimated output size: - (waiting for video info)"
+msgstr ""
+
+msgid " (audio auto-converts to AAC for container)"
+msgstr ""
+
+msgid "Source: %s  |  Estimated output: ~%s - %s%s"
+msgstr ""
+
+msgid "Estimated output: ~%s - %s%s"
+msgstr ""
+
+msgid "FFmpeg log"
+msgstr ""
+
+msgid "Open Output Folder"
+msgstr ""
+
+msgid "Start Export"
+msgstr ""
+
+msgid "Cancel Export"
+msgstr ""
+
+msgid "Probing video and FFmpeg encoders..."
+msgstr ""
+
+msgid "Ready: %s"
+msgstr ""
+
+msgid "FFmpeg not found - please install FFmpeg or select ffmpeg executable."
+msgstr ""
+
+msgid "SDR BT.709"
+msgstr ""
+
+msgid "HDR10 PQ (10-bit)"
+msgstr ""
+
+msgid "HLG BT.2020 (10-bit)"
+msgstr ""
+
+msgid "SDR (10-bit)"
+msgstr ""
+
+msgid "No audio"
+msgstr ""
+
+msgid "%d audio track(s)"
+msgstr ""
+
+msgid "Could not probe video metadata (FFprobe unavailable or unsupported file)."
+msgstr ""
+
+msgid "No video selected."
+msgstr ""
+
+msgid "Starting FFmpeg..."
+msgstr ""
+
+msgid "Encoding: %d%% | %s / %s"
+msgstr ""
+
+msgid "Encoding: %s"
+msgstr ""
+
+msgid " | ETA %s"
+msgstr ""
+
+msgid "Done! Output size: %s"
+msgstr ""
+
+msgid "Export cancelled."
+msgstr ""
+
+msgid "FFmpeg failed (exit code %d). Check the log below for details."
+msgstr ""
+
+msgid "FFmpeg executable was not found. Please select ffmpeg in the FFmpeg path field."
+msgstr ""
+
+msgid "Please select a valid source video file."
+msgstr ""
+
+msgid "Please specify an output directory and file name."
+msgstr ""
+
+msgid "Output file cannot be the same as the source video file."
+msgstr ""
+
+msgid "Output file already exists:\n%s\n\nOverwrite it?"
+msgstr ""
+
+msgid "Could not create output directory:\n%s"
+msgstr ""
+
+msgid "Failed to export current subtitles to a temporary ASS file."
+msgstr ""
+
+msgid "Please select a valid external subtitle file (.ass / .ssa / .srt)."
+msgstr ""
+
+msgid "A video export is currently in progress. Cancel it and close?"
+msgstr ""
+
+msgid "Select source video"
+msgstr ""
+
+msgid "Video files (*.mp4;*.mkv;*.mov;*.webm;*.avi;*.ts;*.m2ts)|*.mp4;*.mkv;*.mov;*.webm;*.avi;*.ts;*.m2ts|All files (*.*)|*.*"
+msgstr ""
+
+msgid "Select subtitle file"
+msgstr ""
+
+msgid "Subtitle files (*.ass;*.ssa;*.srt)|*.ass;*.ssa;*.srt|All files (*.*)|*.*"
+msgstr ""
+
+msgid "Select output folder"
+msgstr ""
+
+msgid "Select FFmpeg executable"
+msgstr ""
+
+msgid "Executable files (*.exe)|*.exe|All files (*.*)|*.*"
+msgstr ""

@@ -8477,3 +8477,243 @@ msgstr "Это видео MKV содержит встроенные дорожк
 
 msgid "Embedded subtitles found"
 msgstr "Обнаружены встроенные субтитры"
+
+msgid "&Export Hardsub Video..."
+msgstr "&Экспорт видео с хардсабом..."
+
+msgid "Export Hardsub Video"
+msgstr "Экспорт видео с хардсабом"
+
+msgid "Burn subtitles into a video file using FFmpeg"
+msgstr "Вшить субтитры в видеофайл с помощью FFmpeg"
+
+msgid "Input"
+msgstr "Ввод"
+
+msgid "Source video:"
+msgstr "Исходное видео:"
+
+msgid "Waiting for video info..."
+msgstr "Ожидание информации о видео..."
+
+msgid "Subtitles:"
+msgstr "Субтитры:"
+
+msgid "Current script in Aegisub"
+msgstr "Текущий скрипт в Aegisub"
+
+msgid "External file:"
+msgstr "Внешний файл:"
+
+msgid "Output"
+msgstr "Вывод"
+
+msgid "Export to the same folder as the source video"
+msgstr "Сохранять в папку исходного видео"
+
+msgid "Output folder:"
+msgstr "Папка вывода:"
+
+msgid "Encoding Settings"
+msgstr "Настройки кодирования"
+
+msgid "Auto (Preserve source)"
+msgstr "Авто (сохранить исходник)"
+
+msgid "SDR (BT.709 | 8-bit)"
+msgstr "SDR (BT.709 · 8 бит)"
+
+msgid "HDR10 (PQ | 10-bit)"
+msgstr "HDR10 (PQ · 10 бит)"
+
+msgid "HLG (BT.2020 | 10-bit)"
+msgstr "HLG (BT.2020 · 10 бит)"
+
+msgid "Color mode:"
+msgstr "Цветовой режим:"
+
+msgid "Video codec:"
+msgstr "Видеокодек:"
+
+msgid "Auto (%s | %s)"
+msgstr "Авто (%s · %s)"
+
+msgid "Fast (p2)"
+msgstr "Быстро (p2)"
+
+msgid "Balanced (p4)"
+msgstr "Сбалансированно (p4)"
+
+msgid "High quality (p5)"
+msgstr "Высокое качество (p5)"
+
+msgid "Best quality (p7)"
+msgstr "Наилучшее качество (p7)"
+
+msgid "Encoder:"
+msgstr "Кодировщик:"
+
+msgid "Speed preset:"
+msgstr "Пресет скорости:"
+
+msgid "Quality (CRF/CQ):"
+msgstr "Качество (CRF/CQ):"
+
+msgid "Copy original (no re-encode)"
+msgstr "Копировать оригинал (без перекодирования)"
+
+msgid "Re-encode to AAC (320 kbps+)"
+msgstr "Перекодировать в AAC (320 кбит/с+)"
+
+msgid "Audio:"
+msgstr "Аудио:"
+
+msgid "Keep soft subtitles (MKV)"
+msgstr "Сохранить мягкие субтитры (MKV)"
+
+msgid "Keep attachments/fonts (MKV)"
+msgstr "Сохранить вложения/шрифты (MKV)"
+
+msgid "Strip source metadata"
+msgstr "Удалить метаданные исходника"
+
+msgid "FFmpeg path:"
+msgstr "Путь к FFmpeg:"
+
+msgid "Leave empty to auto-detect from PATH"
+msgstr "Оставьте пустым для автопоиска в PATH"
+
+msgid "Detecting FFmpeg..."
+msgstr "Поиск FFmpeg..."
+
+msgid "Estimate & Progress"
+msgstr "Оценка размера и прогресс"
+
+msgid "Estimated output size: -"
+msgstr "Ожидаемый размер: —"
+
+msgid "Estimated output size: - (waiting for video info)"
+msgstr "Ожидаемый размер: — (ожидание данных о видео)"
+
+msgid " (audio auto-converts to AAC for container)"
+msgstr " (аудио будет автоматически перекодировано в AAC)"
+
+msgid "Source: %s  |  Estimated output: ~%s - %s%s"
+msgstr "Исходник: %s  |  Ожидаемый размер: ~%s – %s%s"
+
+msgid "Estimated output: ~%s - %s%s"
+msgstr "Ожидаемый размер: ~%s – %s%s"
+
+msgid "FFmpeg log"
+msgstr "Журнал FFmpeg"
+
+msgid "Open Output Folder"
+msgstr "Открыть папку вывода"
+
+msgid "Start Export"
+msgstr "Начать экспорт"
+
+msgid "Cancel Export"
+msgstr "Отменить экспорт"
+
+msgid "Probing video and FFmpeg encoders..."
+msgstr "Анализ видео и кодировщиков FFmpeg..."
+
+msgid "Ready: %s"
+msgstr "Готово: %s"
+
+msgid "FFmpeg not found - please install FFmpeg or select ffmpeg executable."
+msgstr "FFmpeg не найден — установите FFmpeg или укажите путь к исполняемому файлу."
+
+msgid "SDR BT.709"
+msgstr "SDR BT.709"
+
+msgid "HDR10 PQ (10-bit)"
+msgstr "HDR10 PQ (10 бит)"
+
+msgid "HLG BT.2020 (10-bit)"
+msgstr "HLG BT.2020 (10 бит)"
+
+msgid "SDR (10-bit)"
+msgstr "SDR (10 бит)"
+
+msgid "No audio"
+msgstr "Без аудио"
+
+msgid "%d audio track(s)"
+msgstr "Аудиодорожек: %d"
+
+msgid "Could not probe video metadata (FFprobe unavailable or unsupported file)."
+msgstr "Не удалось получить метаданные видео (FFprobe недоступен или формат не поддерживается)."
+
+msgid "No video selected."
+msgstr "Видео не выбрано."
+
+msgid "Starting FFmpeg..."
+msgstr "Запуск FFmpeg..."
+
+msgid "Encoding: %d%% | %s / %s"
+msgstr "Кодирование: %d%% · %s / %s"
+
+msgid "Encoding: %s"
+msgstr "Кодирование: %s"
+
+msgid " | ETA %s"
+msgstr " · осталось %s"
+
+msgid "Done! Output size: %s"
+msgstr "Готово! Размер файла: %s"
+
+msgid "Export cancelled."
+msgstr "Экспорт отменён."
+
+msgid "FFmpeg failed (exit code %d). Check the log below for details."
+msgstr "Ошибка FFmpeg (код выхода %d). Подробности в журнале ниже."
+
+msgid "FFmpeg executable was not found. Please select ffmpeg in the FFmpeg path field."
+msgstr "Исполняемый файл FFmpeg не найден. Укажите путь к ffmpeg."
+
+msgid "Please select a valid source video file."
+msgstr "Выберите действительный исходный видеофайл."
+
+msgid "Please specify an output directory and file name."
+msgstr "Укажите папку вывода и имя файла."
+
+msgid "Output file cannot be the same as the source video file."
+msgstr "Выходной файл не может совпадать с исходным видеофайлом."
+
+msgid "Output file already exists:\n%s\n\nOverwrite it?"
+msgstr "Выходной файл уже существует:\n%s\n\nПерезаписать?"
+
+msgid "Could not create output directory:\n%s"
+msgstr "Не удалось создать папку вывода:\n%s"
+
+msgid "Failed to export current subtitles to a temporary ASS file."
+msgstr "Не удалось экспортировать текущие субтитры во временный ASS-файл."
+
+msgid "Please select a valid external subtitle file (.ass / .ssa / .srt)."
+msgstr "Выберите действительный внешний файл субтитров (.ass / .ssa / .srt)."
+
+msgid "A video export is currently in progress. Cancel it and close?"
+msgstr "Идёт экспорт видео. Отменить его и закрыть окно?"
+
+msgid "Select source video"
+msgstr "Выберите исходное видео"
+
+msgid "Video files (*.mp4;*.mkv;*.mov;*.webm;*.avi;*.ts;*.m2ts)|*.mp4;*.mkv;*.mov;*.webm;*.avi;*.ts;*.m2ts|All files (*.*)|*.*"
+msgstr "Видеофайлы (*.mp4;*.mkv;*.mov;*.webm;*.avi;*.ts;*.m2ts)|*.mp4;*.mkv;*.mov;*.webm;*.avi;*.ts;*.m2ts|Все файлы (*.*)|*.*"
+
+msgid "Select subtitle file"
+msgstr "Выберите файл субтитров"
+
+msgid "Subtitle files (*.ass;*.ssa;*.srt)|*.ass;*.ssa;*.srt|All files (*.*)|*.*"
+msgstr "Файлы субтитров (*.ass;*.ssa;*.srt)|*.ass;*.ssa;*.srt|Все файлы (*.*)|*.*"
+
+msgid "Select output folder"
+msgstr "Выберите папку вывода"
+
+msgid "Select FFmpeg executable"
+msgstr "Выберите исполняемый файл FFmpeg"
+
+msgid "Executable files (*.exe)|*.exe|All files (*.*)|*.*"
+msgstr "Исполняемые файлы (*.exe)|*.exe|Все файлы (*.*)|*.*"

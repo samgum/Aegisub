@@ -9680,3 +9680,243 @@ msgstr "此 MKV 视频包含内嵌字幕轨。请选择要打开的字幕轨，�
 
 msgid "Embedded subtitles found"
 msgstr "发现内嵌字幕"
+
+msgid "&Export Hardsub Video..."
+msgstr "压制导出硬字幕视频(&E)..."
+
+msgid "Export Hardsub Video"
+msgstr "压制导出硬字幕视频"
+
+msgid "Burn subtitles into a video file using FFmpeg"
+msgstr "使用FFmpeg将字幕压制到视频文件中"
+
+msgid "Input"
+msgstr "输入"
+
+msgid "Source video:"
+msgstr "源视频："
+
+msgid "Waiting for video info..."
+msgstr "等待探测视频信息..."
+
+msgid "Subtitles:"
+msgstr "字幕："
+
+msgid "Current script in Aegisub"
+msgstr "当前Aegisub中的字幕"
+
+msgid "External file:"
+msgstr "外部字幕文件："
+
+msgid "Output"
+msgstr "输出"
+
+msgid "Export to the same folder as the source video"
+msgstr "导出到源视频所在目录"
+
+msgid "Output folder:"
+msgstr "输出目录："
+
+msgid "Encoding Settings"
+msgstr "编码设置"
+
+msgid "Auto (Preserve source)"
+msgstr "自动（保留源片色彩）"
+
+msgid "SDR (BT.709 | 8-bit)"
+msgstr "SDR（BT.709 · 8-bit）"
+
+msgid "HDR10 (PQ | 10-bit)"
+msgstr "HDR10（PQ · 10-bit）"
+
+msgid "HLG (BT.2020 | 10-bit)"
+msgstr "HLG（BT.2020 · 10-bit）"
+
+msgid "Color mode:"
+msgstr "色彩模式："
+
+msgid "Video codec:"
+msgstr "视频编码："
+
+msgid "Auto (%s | %s)"
+msgstr "自动（%s · %s）"
+
+msgid "Fast (p2)"
+msgstr "快速（p2）"
+
+msgid "Balanced (p4)"
+msgstr "均衡（p4）"
+
+msgid "High quality (p5)"
+msgstr "高质量（p5）"
+
+msgid "Best quality (p7)"
+msgstr "极高质量（p7）"
+
+msgid "Encoder:"
+msgstr "编码器："
+
+msgid "Speed preset:"
+msgstr "压制预设："
+
+msgid "Quality (CRF/CQ):"
+msgstr "画质（CRF/CQ）："
+
+msgid "Copy original (no re-encode)"
+msgstr "原样复制音轨（不重编码）"
+
+msgid "Re-encode to AAC (320 kbps+)"
+msgstr "重编码为AAC（320 kbps+）"
+
+msgid "Audio:"
+msgstr "音频："
+
+msgid "Keep soft subtitles (MKV)"
+msgstr "保留原软字幕轨（MKV）"
+
+msgid "Keep attachments/fonts (MKV)"
+msgstr "保留附件与字体（MKV）"
+
+msgid "Strip source metadata"
+msgstr "清除源片元数据与章节"
+
+msgid "FFmpeg path:"
+msgstr "FFmpeg路径："
+
+msgid "Leave empty to auto-detect from PATH"
+msgstr "留空则自动从系统PATH检测"
+
+msgid "Detecting FFmpeg..."
+msgstr "正在检测FFmpeg..."
+
+msgid "Estimate & Progress"
+msgstr "体积预估与进度"
+
+msgid "Estimated output size: -"
+msgstr "预估输出体积：—"
+
+msgid "Estimated output size: - (waiting for video info)"
+msgstr "预估输出体积：—（等待视频信息）"
+
+msgid " (audio auto-converts to AAC for container)"
+msgstr "（当前容器不支持原音轨直通，将自动转AAC）"
+
+msgid "Source: %s  |  Estimated output: ~%s - %s%s"
+msgstr "源文件：%s  |  预估输出体积：约 %s – %s%s"
+
+msgid "Estimated output: ~%s - %s%s"
+msgstr "预估输出体积：约 %s – %s%s"
+
+msgid "FFmpeg log"
+msgstr "FFmpeg日志"
+
+msgid "Open Output Folder"
+msgstr "打开输出目录"
+
+msgid "Start Export"
+msgstr "开始压制导出"
+
+msgid "Cancel Export"
+msgstr "取消压制"
+
+msgid "Probing video and FFmpeg encoders..."
+msgstr "正在探测视频信息与FFmpeg编码器..."
+
+msgid "Ready: %s"
+msgstr "已就绪：%s"
+
+msgid "FFmpeg not found - please install FFmpeg or select ffmpeg executable."
+msgstr "未找到FFmpeg——请先安装FFmpeg或手动指定ffmpeg可执行文件。"
+
+msgid "SDR BT.709"
+msgstr "SDR BT.709"
+
+msgid "HDR10 PQ (10-bit)"
+msgstr "HDR10 PQ（10-bit）"
+
+msgid "HLG BT.2020 (10-bit)"
+msgstr "HLG BT.2020（10-bit）"
+
+msgid "SDR (10-bit)"
+msgstr "SDR（10-bit）"
+
+msgid "No audio"
+msgstr "无音轨"
+
+msgid "%d audio track(s)"
+msgstr "%d条音轨"
+
+msgid "Could not probe video metadata (FFprobe unavailable or unsupported file)."
+msgstr "无法探测视频元数据（FFprobe不可用或文件格式不支持）。"
+
+msgid "No video selected."
+msgstr "未选择视频文件。"
+
+msgid "Starting FFmpeg..."
+msgstr "正在启动FFmpeg..."
+
+msgid "Encoding: %d%% | %s / %s"
+msgstr "正在压制：%d%% · %s / %s"
+
+msgid "Encoding: %s"
+msgstr "正在压制：%s"
+
+msgid " | ETA %s"
+msgstr " · 预计剩余 %s"
+
+msgid "Done! Output size: %s"
+msgstr "压制完成！输出体积：%s"
+
+msgid "Export cancelled."
+msgstr "已取消压制。"
+
+msgid "FFmpeg failed (exit code %d). Check the log below for details."
+msgstr "FFmpeg压制失败（退出码%d），请展开下方日志查看详情。"
+
+msgid "FFmpeg executable was not found. Please select ffmpeg in the FFmpeg path field."
+msgstr "未找到FFmpeg可执行文件，请在FFmpeg路径栏中手动选择ffmpeg。"
+
+msgid "Please select a valid source video file."
+msgstr "请选择有效的源视频文件。"
+
+msgid "Please specify an output directory and file name."
+msgstr "请指定输出目录和文件名。"
+
+msgid "Output file cannot be the same as the source video file."
+msgstr "输出文件不能与源视频文件相同。"
+
+msgid "Output file already exists:\n%s\n\nOverwrite it?"
+msgstr "输出文件已存在：\n%s\n\n是否覆盖？"
+
+msgid "Could not create output directory:\n%s"
+msgstr "无法创建输出目录：\n%s"
+
+msgid "Failed to export current subtitles to a temporary ASS file."
+msgstr "无法将当前字幕导出到临时ASS文件。"
+
+msgid "Please select a valid external subtitle file (.ass / .ssa / .srt)."
+msgstr "请选择有效的外部字幕文件（.ass / .ssa / .srt）。"
+
+msgid "A video export is currently in progress. Cancel it and close?"
+msgstr "视频压制正在进行中，确定要取消并关闭窗口吗？"
+
+msgid "Select source video"
+msgstr "选择源视频"
+
+msgid "Video files (*.mp4;*.mkv;*.mov;*.webm;*.avi;*.ts;*.m2ts)|*.mp4;*.mkv;*.mov;*.webm;*.avi;*.ts;*.m2ts|All files (*.*)|*.*"
+msgstr "视频文件 (*.mp4;*.mkv;*.mov;*.webm;*.avi;*.ts;*.m2ts)|*.mp4;*.mkv;*.mov;*.webm;*.avi;*.ts;*.m2ts|所有文件 (*.*)|*.*"
+
+msgid "Select subtitle file"
+msgstr "选择字幕文件"
+
+msgid "Subtitle files (*.ass;*.ssa;*.srt)|*.ass;*.ssa;*.srt|All files (*.*)|*.*"
+msgstr "字幕文件 (*.ass;*.ssa;*.srt)|*.ass;*.ssa;*.srt|所有文件 (*.*)|*.*"
+
+msgid "Select output folder"
+msgstr "选择输出目录"
+
+msgid "Select FFmpeg executable"
+msgstr "选择FFmpeg可执行文件"
+
+msgid "Executable files (*.exe)|*.exe|All files (*.*)|*.*"
+msgstr "可执行文件 (*.exe)|*.exe|所有文件 (*.*)|*.*"

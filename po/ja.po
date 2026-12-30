@@ -7932,3 +7932,243 @@ msgstr "この MKV 動画には埋め込み字幕トラックが含まれてい�
 
 msgid "Embedded subtitles found"
 msgstr "埋め込み字幕が見つかりました"
+
+msgid "&Export Hardsub Video..."
+msgstr "ハードサブ動画を書き出し(&E)..."
+
+msgid "Export Hardsub Video"
+msgstr "ハードサブ動画を書き出し"
+
+msgid "Burn subtitles into a video file using FFmpeg"
+msgstr "FFmpeg を使用して字幕を動画ファイルに焼き込みます"
+
+msgid "Input"
+msgstr "入力"
+
+msgid "Source video:"
+msgstr "ソース動画:"
+
+msgid "Waiting for video info..."
+msgstr "動画情報を取得中..."
+
+msgid "Subtitles:"
+msgstr "字幕:"
+
+msgid "Current script in Aegisub"
+msgstr "現在の Aegisub スクリプト"
+
+msgid "External file:"
+msgstr "外部ファイル:"
+
+msgid "Output"
+msgstr "出力"
+
+msgid "Export to the same folder as the source video"
+msgstr "ソース動画と同じフォルダーに出力"
+
+msgid "Output folder:"
+msgstr "出力フォルダー:"
+
+msgid "Encoding Settings"
+msgstr "エンコード設定"
+
+msgid "Auto (Preserve source)"
+msgstr "自動（ソースを維持）"
+
+msgid "SDR (BT.709 | 8-bit)"
+msgstr "SDR (BT.709 · 8-bit)"
+
+msgid "HDR10 (PQ | 10-bit)"
+msgstr "HDR10 (PQ · 10-bit)"
+
+msgid "HLG (BT.2020 | 10-bit)"
+msgstr "HLG (BT.2020 · 10-bit)"
+
+msgid "Color mode:"
+msgstr "カラーモード:"
+
+msgid "Video codec:"
+msgstr "映像コーデック:"
+
+msgid "Auto (%s | %s)"
+msgstr "自動 (%s · %s)"
+
+msgid "Fast (p2)"
+msgstr "高速 (p2)"
+
+msgid "Balanced (p4)"
+msgstr "バランス (p4)"
+
+msgid "High quality (p5)"
+msgstr "高品質 (p5)"
+
+msgid "Best quality (p7)"
+msgstr "最高品質 (p7)"
+
+msgid "Encoder:"
+msgstr "エンコーダー:"
+
+msgid "Speed preset:"
+msgstr "速度プリセット:"
+
+msgid "Quality (CRF/CQ):"
+msgstr "品質 (CRF/CQ):"
+
+msgid "Copy original (no re-encode)"
+msgstr "元の音声をコピー（再エンコードなし）"
+
+msgid "Re-encode to AAC (320 kbps+)"
+msgstr "AAC に再エンコード (320 kbps+)"
+
+msgid "Audio:"
+msgstr "音声:"
+
+msgid "Keep soft subtitles (MKV)"
+msgstr "ソフトサブを保持 (MKV)"
+
+msgid "Keep attachments/fonts (MKV)"
+msgstr "添付ファイル/フォントを保持 (MKV)"
+
+msgid "Strip source metadata"
+msgstr "ソースのメタデータを削除"
+
+msgid "FFmpeg path:"
+msgstr "FFmpeg パス:"
+
+msgid "Leave empty to auto-detect from PATH"
+msgstr "空欄の場合は PATH から自動検出"
+
+msgid "Detecting FFmpeg..."
+msgstr "FFmpeg を検出中..."
+
+msgid "Estimate & Progress"
+msgstr "サイズ見積もりと進捗"
+
+msgid "Estimated output size: -"
+msgstr "推定出力サイズ: —"
+
+msgid "Estimated output size: - (waiting for video info)"
+msgstr "推定出力サイズ: —（動画情報待ち）"
+
+msgid " (audio auto-converts to AAC for container)"
+msgstr "（コンテナ非対応のため音声は AAC に自動変換されます）"
+
+msgid "Source: %s  |  Estimated output: ~%s - %s%s"
+msgstr "ソース: %s  |  推定出力サイズ: 約 %s – %s%s"
+
+msgid "Estimated output: ~%s - %s%s"
+msgstr "推定出力サイズ: 約 %s – %s%s"
+
+msgid "FFmpeg log"
+msgstr "FFmpeg ログ"
+
+msgid "Open Output Folder"
+msgstr "出力フォルダーを開く"
+
+msgid "Start Export"
+msgstr "書き出しを開始"
+
+msgid "Cancel Export"
+msgstr "書き出しを中止"
+
+msgid "Probing video and FFmpeg encoders..."
+msgstr "動画情報と FFmpeg エンコーダーを検出中..."
+
+msgid "Ready: %s"
+msgstr "準備完了: %s"
+
+msgid "FFmpeg not found - please install FFmpeg or select ffmpeg executable."
+msgstr "FFmpeg が見つかりません。FFmpeg をインストールするか実行ファイルを選択してください。"
+
+msgid "SDR BT.709"
+msgstr "SDR BT.709"
+
+msgid "HDR10 PQ (10-bit)"
+msgstr "HDR10 PQ (10-bit)"
+
+msgid "HLG BT.2020 (10-bit)"
+msgstr "HLG BT.2020 (10-bit)"
+
+msgid "SDR (10-bit)"
+msgstr "SDR (10-bit)"
+
+msgid "No audio"
+msgstr "音声なし"
+
+msgid "%d audio track(s)"
+msgstr "音声トラック %d 本"
+
+msgid "Could not probe video metadata (FFprobe unavailable or unsupported file)."
+msgstr "動画メタデータを取得できませんでした（FFprobe 未検出または非対応ファイル）。"
+
+msgid "No video selected."
+msgstr "動画が選択されていません。"
+
+msgid "Starting FFmpeg..."
+msgstr "FFmpeg を起動中..."
+
+msgid "Encoding: %d%% | %s / %s"
+msgstr "エンコード中: %d%% · %s / %s"
+
+msgid "Encoding: %s"
+msgstr "エンコード中: %s"
+
+msgid " | ETA %s"
+msgstr " · 残り %s"
+
+msgid "Done! Output size: %s"
+msgstr "完了しました！出力サイズ: %s"
+
+msgid "Export cancelled."
+msgstr "書き出しを中止しました。"
+
+msgid "FFmpeg failed (exit code %d). Check the log below for details."
+msgstr "FFmpeg の実行に失敗しました（終了コード %d）。下のログを確認してください。"
+
+msgid "FFmpeg executable was not found. Please select ffmpeg in the FFmpeg path field."
+msgstr "FFmpeg が見つかりません。FFmpeg パス欄から実行ファイルを選択してください。"
+
+msgid "Please select a valid source video file."
+msgstr "有効なソース動画ファイルを選択してください。"
+
+msgid "Please specify an output directory and file name."
+msgstr "出力フォルダーとファイル名を指定してください。"
+
+msgid "Output file cannot be the same as the source video file."
+msgstr "出力ファイルはソース動画ファイルと同じにできません。"
+
+msgid "Output file already exists:\n%s\n\nOverwrite it?"
+msgstr "出力ファイルは既に存在します:\n%s\n\n上書きしますか？"
+
+msgid "Could not create output directory:\n%s"
+msgstr "出力フォルダーを作成できませんでした:\n%s"
+
+msgid "Failed to export current subtitles to a temporary ASS file."
+msgstr "現在の字幕を一時 ASS ファイルに書き出せませんでした。"
+
+msgid "Please select a valid external subtitle file (.ass / .ssa / .srt)."
+msgstr "有効な外部字幕ファイル（.ass / .ssa / .srt）を選択してください。"
+
+msgid "A video export is currently in progress. Cancel it and close?"
+msgstr "動画の書き出しを実行中です。中止して閉じますか？"
+
+msgid "Select source video"
+msgstr "ソース動画を選択"
+
+msgid "Video files (*.mp4;*.mkv;*.mov;*.webm;*.avi;*.ts;*.m2ts)|*.mp4;*.mkv;*.mov;*.webm;*.avi;*.ts;*.m2ts|All files (*.*)|*.*"
+msgstr "動画ファイル (*.mp4;*.mkv;*.mov;*.webm;*.avi;*.ts;*.m2ts)|*.mp4;*.mkv;*.mov;*.webm;*.avi;*.ts;*.m2ts|すべてのファイル (*.*)|*.*"
+
+msgid "Select subtitle file"
+msgstr "字幕ファイルを選択"
+
+msgid "Subtitle files (*.ass;*.ssa;*.srt)|*.ass;*.ssa;*.srt|All files (*.*)|*.*"
+msgstr "字幕ファイル (*.ass;*.ssa;*.srt)|*.ass;*.ssa;*.srt|すべてのファイル (*.*)|*.*"
+
+msgid "Select output folder"
+msgstr "出力フォルダーを選択"
+
+msgid "Select FFmpeg executable"
+msgstr "FFmpeg 実行ファイルを選択"
+
+msgid "Executable files (*.exe)|*.exe|All files (*.*)|*.*"
+msgstr "実行ファイル (*.exe)|*.exe|すべてのファイル (*.*)|*.*"

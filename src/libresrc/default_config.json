@@ -561,6 +561,21 @@
 			"Max Duration" : 7000,
 			"Selection Only" : false
 		},
+		"Export Video" : {
+			"FFmpeg Path" : "",
+			"Same As Source Dir" : true,
+			"Output Dir" : "",
+			"Container" : 0,
+			"Color Mode" : 0,
+			"Codec" : 0,
+			"Encoder" : "auto",
+			"Preset" : 2,
+			"Quality" : 18,
+			"Audio Mode" : 0,
+			"Preserve Soft Subtitles" : false,
+			"Preserve Attachments" : false,
+			"Strip Metadata" : false
+		},
 		"AI Analysis" : {
 			"Enabled" : false,
 			"Provider" : 0,

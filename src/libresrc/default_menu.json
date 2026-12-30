@@ -83,6 +83,7 @@
         { "recent" : "Video" },
         { "command" : "video/open/dummy" },
         { "command" : "video/details" },
+        { "command" : "video/export_hardsub" },
         {},
         { "command" : "timecode/open" },
         { "command" : "timecode/save" },

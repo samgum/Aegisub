@@ -269,6 +269,18 @@ struct video_details final : public validator_video_loaded {
 	}
 };
 
+struct video_export_hardsub final : public Command {
+	CMD_NAME("video/export_hardsub")
+	STR_MENU("&Export Hardsub Video...")
+	STR_DISP("Export Hardsub Video")
+	STR_HELP("Burn subtitles into a video file using FFmpeg")
+
+	void operator()(agi::Context *c) override {
+		c->videoController->Stop();
+		ShowExportVideoDialog(c);
+	}
+};
+
 struct video_focus_seek final : public validator_video_loaded {
 	CMD_NAME("video/focus_seek")
 	STR_MENU("Toggle video slider focus")
@@ -786,6 +798,7 @@ namespace cmd {
 		reg(std::make_unique<video_cycle_subtitles_provider>());
 		reg(std::make_unique<video_detach>());
 		reg(std::make_unique<video_details>());
+		reg(std::make_unique<video_export_hardsub>());
 		reg(std::make_unique<video_focus_seek>());
 		reg(std::make_unique<video_frame_copy>());
 		reg(std::make_unique<video_frame_copy_raw>());
