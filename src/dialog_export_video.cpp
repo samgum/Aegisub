@@ -703,7 +703,8 @@ MediaProbeInfo ProbeMediaFile(fs::path const& ffprobe_path, fs::path const& vide
 
 	try {
 		std::istringstream iss(res.stdout_text);
-		auto root = static_cast<json::Object>(agi::json_util::parse(iss));
+		auto parsed = agi::json_util::parse(iss);
+		auto const& root = static_cast<json::Object const&>(parsed);
 
 		if (auto fit = root.find("format"); fit != root.end()) {
 			auto const& fmt = static_cast<json::Object const&>(fit->second);
