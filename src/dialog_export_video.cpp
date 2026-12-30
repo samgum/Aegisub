@@ -81,24 +81,36 @@ namespace fs = std::filesystem;
 enum class ContainerType {
 	Mp4 = 0,
 	Mkv = 1,
-	Mov = 2
+	Mov = 2,
+	WebM = 3
 };
 
 enum class CodecType {
 	H264 = 0,
-	Hevc = 1
+	Hevc = 1,
+	Av1 = 2
 };
 
 enum class ColorMode {
 	Auto = 0,
 	Sdr = 1,
 	Hdr10 = 2,
-	Hlg = 3
+	Hlg = 3,
+	HdrToSdr = 4
 };
 
 enum class AudioMode {
 	Copy = 0,
 	Aac = 1
+};
+
+struct MasteringDisplayInfo {
+	bool valid = false;
+	double red_x = 0.0, red_y = 0.0;
+	double green_x = 0.0, green_y = 0.0;
+	double blue_x = 0.0, blue_y = 0.0;
+	double white_x = 0.0, white_y = 0.0;
+	double min_luminance = 0.0, max_luminance = 0.0;
 };
 
 struct AudioTrackInfo {
@@ -121,6 +133,9 @@ struct MediaProbeInfo {
 	std::string color_space;
 	bool is_10bit = false;
 	ColorMode detected_color = ColorMode::Sdr;
+	MasteringDisplayInfo mastering;
+	int max_cll = 0;
+	int max_fall = 0;
 	std::vector<AudioTrackInfo> audio_tracks;
 };
 
@@ -206,6 +221,7 @@ std::string ContainerExtension(ContainerType c) {
 	switch (c) {
 		case ContainerType::Mkv: return ".mkv";
 		case ContainerType::Mov: return ".mov";
+		case ContainerType::WebM: return ".webm";
 		case ContainerType::Mp4:
 		default: return ".mp4";
 	}
@@ -214,6 +230,8 @@ std::string ContainerExtension(ContainerType c) {
 bool AudioCodecCopySupported(ContainerType container, std::string const& codec) {
 	if (container == ContainerType::Mkv) return true;
 	std::string c = ToLowerAscii(codec);
+	if (container == ContainerType::WebM)
+		return c == "opus" || c == "vorbis";
 	if (c == "aac" || c == "mp3" || c == "ac3" || c == "eac3" || c == "alac" || c == "mp2")
 		return true;
 	if (container == ContainerType::Mov && (c.rfind("pcm_", 0) == 0 || c == "flac"))
@@ -771,10 +789,74 @@ MediaProbeInfo ProbeMediaFile(fs::path const& ffprobe_path, fs::path const& vide
 		}
 
 		info.valid = found_video && info.width > 0 && info.height > 0;
+
+		// Probe HDR10 static mastering display / MaxCLL metadata from first frame when HDR10 is detected
+		if (info.valid && info.detected_color == ColorMode::Hdr10 && (!cancel_flag || !cancel_flag->load())) {
+			std::vector<std::string> hdr_args = {
+				"-v", "quiet",
+				"-print_format", "json",
+				"-select_streams", "v:0",
+				"-read_intervals", "%+#1",
+				"-show_frames",
+				"-show_entries", "frame=side_data_list",
+				PathToUtf8(video_path)
+			};
+			auto hres = RunExternalProcess(ffprobe_path, hdr_args, cancel_flag);
+			if (hres.exit_code == 0 && !hres.stdout_text.empty()) {
+				try {
+					std::istringstream hiss(hres.stdout_text);
+					auto hparsed = agi::json_util::parse(hiss);
+					auto const& hroot = static_cast<json::Object const&>(hparsed);
+					if (auto fit = hroot.find("frames"); fit != hroot.end()) {
+						auto const& frames = static_cast<json::Array const&>(fit->second);
+						for (auto const& fe : frames) {
+							auto const& fobj = static_cast<json::Object const&>(fe);
+							if (auto sdit = fobj.find("side_data_list"); sdit != fobj.end()) {
+								auto const& sdlist = static_cast<json::Array const&>(sdit->second);
+								for (auto const& sde : sdlist) {
+									auto const& sd = static_cast<json::Object const&>(sde);
+									std::string sdtype = ToLowerAscii(JsonString(sd, "side_data_type"));
+									if (sdtype.find("mastering display") != std::string::npos) {
+										double rx = ParseRational(JsonString(sd, "red_x"));
+										double ry = ParseRational(JsonString(sd, "red_y"));
+										double gx = ParseRational(JsonString(sd, "green_x"));
+										double gy = ParseRational(JsonString(sd, "green_y"));
+										double bx = ParseRational(JsonString(sd, "blue_x"));
+										double by = ParseRational(JsonString(sd, "blue_y"));
+										double wx = ParseRational(JsonString(sd, "white_point_x"));
+										double wy = ParseRational(JsonString(sd, "white_point_y"));
+										double minl = ParseRational(JsonString(sd, "min_luminance"));
+										double maxl = ParseRational(JsonString(sd, "max_luminance"));
+										if (rx > 0 && ry > 0 && gx > 0 && gy > 0 && bx > 0 && by > 0 && wx > 0 && wy > 0 && maxl > 0) {
+											info.mastering = {true, rx, ry, gx, gy, bx, by, wx, wy, minl, maxl};
+										}
+									} else if (sdtype.find("content light level") != std::string::npos) {
+										info.max_cll = static_cast<int>(JsonNumberOrString(sd, "max_content"));
+										info.max_fall = static_cast<int>(JsonNumberOrString(sd, "max_average"));
+									}
+								}
+							}
+						}
+					}
+				} catch (...) {}
+			}
+		}
 	} catch (...) {
 		info.valid = false;
 	}
 	return info;
+}
+
+std::string FormatMasteringDisplayX265(MasteringDisplayInfo const& m) {
+	auto c = [](double v) -> unsigned long long { return static_cast<unsigned long long>(std::llround(std::max(0.0, v * 50000.0))); };
+	auto l = [](double v) -> unsigned long long { return static_cast<unsigned long long>(std::llround(std::max(0.0, v * 10000.0))); };
+	std::ostringstream oss;
+	oss << "G(" << c(m.green_x) << "," << c(m.green_y) << ")"
+	    << "B(" << c(m.blue_x) << "," << c(m.blue_y) << ")"
+	    << "R(" << c(m.red_x) << "," << c(m.red_y) << ")"
+	    << "WP(" << c(m.white_x) << "," << c(m.white_y) << ")"
+	    << "L(" << l(m.max_luminance) << "," << l(m.min_luminance) << ")";
+	return oss.str();
 }
 
 std::vector<EncoderInfo> ProbeAvailableEncoders(fs::path const& ffmpeg_path, std::atomic<bool> *cancel_flag) {
@@ -807,6 +889,12 @@ std::vector<EncoderInfo> ProbeAvailableEncoders(fs::path const& ffmpeg_path, std
 		{"hevc_qsv",          CodecType::Hevc, "Intel QSV",          true},
 		{"hevc_amf",          CodecType::Hevc, "AMD AMF",            true},
 		{"libx265",           CodecType::Hevc, "CPU",                false},
+		{"av1_nvenc",         CodecType::Av1,  "NVIDIA NVENC",       true},
+		{"av1_videotoolbox",  CodecType::Av1,  "Apple VideoToolbox", true},
+		{"av1_qsv",           CodecType::Av1,  "Intel QSV",          true},
+		{"av1_amf",           CodecType::Av1,  "AMD AMF",            true},
+		{"libsvtav1",         CodecType::Av1,  "CPU",                false},
+		{"libaom-av1",        CodecType::Av1,  "CPU",                false},
 	};
 
 	for (auto const& c : candidates) {
@@ -887,6 +975,8 @@ class DialogExportVideo final : public wxDialog {
 	wxCheckBox *preserve_attachments_cb = nullptr;
 	wxCheckBox *strip_metadata_cb = nullptr;
 
+	wxTextCtrl *fonts_dir_ctrl = nullptr;
+	wxButton *browse_fonts_btn = nullptr;
 	wxTextCtrl *ffmpeg_path_ctrl = nullptr;
 	wxButton *browse_ffmpeg_btn = nullptr;
 	wxStaticText *ffmpeg_status_label = nullptr;
@@ -919,28 +1009,35 @@ class DialogExportVideo final : public wxDialog {
 		if (sel == 1) return ColorMode::Sdr;
 		if (sel == 2) return ColorMode::Hdr10;
 		if (sel == 3) return ColorMode::Hlg;
+		if (sel == 4) return ColorMode::HdrToSdr;
 		return probe_info.valid ? probe_info.detected_color : ColorMode::Sdr;
 	}
 
 	bool OutputIs10Bit() const {
 		ColorMode mode = EffectiveColorMode();
+		if (mode == ColorMode::HdrToSdr) return false;
 		if (mode == ColorMode::Hdr10 || mode == ColorMode::Hlg) return true;
-		CodecType codec = static_cast<CodecType>(codec_choice ? codec_choice->GetSelection() : 0);
-		return codec == CodecType::Hevc && probe_info.valid && probe_info.is_10bit;
+		CodecType codec = EffectiveCodec();
+		return (codec == CodecType::Hevc || codec == CodecType::Av1) && probe_info.valid && probe_info.is_10bit;
 	}
 
 	CodecType EffectiveCodec() const {
+		if (SelectedContainer() == ContainerType::WebM)
+			return CodecType::Av1;
 		ColorMode mode = EffectiveColorMode();
-		if (mode == ColorMode::Hdr10 || mode == ColorMode::Hlg)
-			return CodecType::Hevc;
 		int sel = codec_choice ? codec_choice->GetSelection() : 0;
-		return sel == 1 ? CodecType::Hevc : CodecType::H264;
+		if (mode == ColorMode::Hdr10 || mode == ColorMode::Hlg)
+			return sel == 2 ? CodecType::Av1 : CodecType::Hevc;
+		if (sel == 1) return CodecType::Hevc;
+		if (sel == 2) return CodecType::Av1;
+		return CodecType::H264;
 	}
 
 	ContainerType SelectedContainer() const {
 		int sel = container_choice ? container_choice->GetSelection() : 0;
 		if (sel == 1) return ContainerType::Mkv;
 		if (sel == 2) return ContainerType::Mov;
+		if (sel == 3) return ContainerType::WebM;
 		return ContainerType::Mp4;
 	}
 
@@ -953,6 +1050,7 @@ class DialogExportVideo final : public wxDialog {
 		for (auto const& e : available_encoders) {
 			if (e.codec == codec) return e.name;
 		}
+		if (codec == CodecType::Av1) return "libsvtav1";
 		return codec == CodecType::Hevc ? "libx265" : "libx264";
 	}
 
@@ -977,6 +1075,7 @@ class DialogExportVideo final : public wxDialog {
 
 	void SavePreferences() {
 		OPT_SET("Tool/Export Video/FFmpeg Path")->SetString(from_wx(ffmpeg_path_ctrl->GetValue()));
+		OPT_SET("Tool/Export Video/Fonts Dir")->SetString(from_wx(fonts_dir_ctrl->GetValue()));
 		OPT_SET("Tool/Export Video/Same As Source Dir")->SetBool(same_dir_cb->GetValue());
 		OPT_SET("Tool/Export Video/Output Dir")->SetString(from_wx(output_dir_ctrl->GetValue()));
 		OPT_SET("Tool/Export Video/Container")->SetInt(container_choice->GetSelection());
@@ -1015,9 +1114,13 @@ class DialogExportVideo final : public wxDialog {
 		updating_controls = true;
 		CodecType codec = EffectiveCodec();
 
-		if (EffectiveColorMode() == ColorMode::Hdr10 || EffectiveColorMode() == ColorMode::Hlg) {
-			codec_choice->SetSelection(1);
+		if (SelectedContainer() == ContainerType::WebM) {
+			codec_choice->SetSelection(2);
 			codec_choice->Enable(false);
+		} else if (EffectiveColorMode() == ColorMode::Hdr10 || EffectiveColorMode() == ColorMode::Hlg) {
+			if (codec_choice->GetSelection() == 0)
+				codec_choice->SetSelection(1);
+			codec_choice->Enable(!encoding.load());
 		} else {
 			codec_choice->Enable(!encoding.load());
 		}
@@ -1105,14 +1208,14 @@ class DialogExportVideo final : public wxDialog {
 
 		CodecType codec = EffectiveCodec();
 		std::string enc = ResolvedEncoderName();
-		bool is_hw = (enc != "libx264" && enc != "libx265");
-		double codec_factor = (codec == CodecType::Hevc) ? 0.65 : 1.0;
+		bool is_hw = (enc != "libx264" && enc != "libx265" && enc != "libsvtav1" && enc != "libaom-av1");
+		double codec_factor = (codec == CodecType::Av1) ? 0.52 : ((codec == CodecType::Hevc) ? 0.65 : 1.0);
 		if (OutputIs10Bit()) codec_factor *= 1.08;
 		// Hardware VBR/CQP encoders at the same numeric CQ/QP typically produce 1.8x-2.4x
 		// higher bitrate than libx264/libx265 CRF on complex/grainy footage.
 		double hw_factor = 1.0;
 		if (enc.size() > 6 && enc.compare(enc.size() - 6, 6, "_nvenc") == 0)
-			hw_factor = (codec == CodecType::Hevc) ? 1.85 : 2.35;
+			hw_factor = (codec == CodecType::H264) ? 2.35 : 1.85;
 		else if (is_hw)
 			hw_factor = 1.75;
 
@@ -1276,6 +1379,8 @@ class DialogExportVideo final : public wxDialog {
 		quality_spin->Enable(enabled);
 		audio_mode_choice->Enable(enabled);
 		strip_metadata_cb->Enable(enabled);
+		fonts_dir_ctrl->Enable(enabled);
+		browse_fonts_btn->Enable(enabled);
 		ffmpeg_path_ctrl->Enable(enabled);
 		browse_ffmpeg_btn->Enable(enabled);
 		UpdateContainerDependentOptions();
@@ -1330,6 +1435,12 @@ class DialogExportVideo final : public wxDialog {
 			});
 		} else if (encoder == "libx264" || encoder == "libx265") {
 			args.insert(args.end(), {"-preset", SoftwarePresetFromIndex(preset_idx), "-crf", q_str});
+		} else if (encoder == "libsvtav1") {
+			const char *svt_p = (preset_idx == 0) ? "8" : (preset_idx == 1 ? "6" : (preset_idx == 2 ? "5" : "4"));
+			args.insert(args.end(), {"-preset", svt_p, "-crf", q_str});
+		} else if (encoder == "libaom-av1") {
+			const char *aom_u = (preset_idx == 0) ? "8" : (preset_idx == 1 ? "6" : (preset_idx == 2 ? "5" : "4"));
+			args.insert(args.end(), {"-cpu-used", aom_u, "-crf", q_str, "-b:v", "0"});
 		} else if (encoder.size() > 4 && encoder.compare(encoder.size() - 4, 4, "_qsv") == 0) {
 			args.insert(args.end(), {"-preset", QsvPresetFromIndex(preset_idx), "-global_quality", q_str});
 		} else if (encoder.size() > 4 && encoder.compare(encoder.size() - 4, 4, "_amf") == 0) {
@@ -1337,13 +1448,17 @@ class DialogExportVideo final : public wxDialog {
 		} else if (encoder.size() > 13 && encoder.compare(encoder.size() - 13, 13, "_videotoolbox") == 0) {
 			args.insert(args.end(), {"-allow_sw", "0", "-q:v", std::to_string(std::max(1, 100 - quality))});
 		}
-		if (main10)
-			args.insert(args.end(), {"-profile:v", "main10", "-pix_fmt", encoder == "libx265" ? "yuv420p10le" : "p010le"});
-		else
+		if (main10) {
+			bool is_sw = (encoder == "libx265" || encoder == "libsvtav1" || encoder == "libaom-av1");
+			args.insert(args.end(), {"-pix_fmt", is_sw ? "yuv420p10le" : "p010le"});
+		} else {
 			args.insert(args.end(), {"-pix_fmt", "yuv420p"});
+		}
 
 		if (copy_audio)
 			args.insert(args.end(), {"-c:a", "copy"});
+		else if (container == ContainerType::WebM)
+			args.insert(args.end(), {"-c:a", "libopus", "-b:a", "192k"});
 		else
 			args.insert(args.end(), {"-c:a", "aac", "-b:a", AacBitrateForTracks(probe_info.audio_tracks)});
 
@@ -1420,14 +1535,27 @@ class DialogExportVideo final : public wxDialog {
 			args.insert(args.end(), {"-map_metadata", "0", "-map_chapters", "0"});
 		}
 
-		// Subtitle filter
+		// Subtitle & video filter chain
 		std::string filter_pix = main10 ? "yuv420p10le" : "yuv420p";
 		std::string sub_ext = ToLowerAscii(PathToUtf8(subtitle_file.extension()));
 		std::string escaped_sub = EscapeFFmpegFilterPath(subtitle_file);
 		std::string sub_filter = (sub_ext == ".srt")
 			? ("subtitles=filename='" + escaped_sub + "'")
 			: ("ass=filename='" + escaped_sub + "'");
-		std::string vf = "format=" + filter_pix + "," + sub_filter + ",format=" + filter_pix;
+		fs::path fonts_dir = Utf8ToPath(Trim(from_wx(fonts_dir_ctrl->GetValue())));
+		std::error_code f_ec;
+		if (!fonts_dir.empty() && fs::is_directory(fonts_dir, f_ec)) {
+			sub_filter += ":fontsdir='" + EscapeFFmpegFilterPath(fonts_dir) + "'";
+		}
+
+		std::string vf;
+		if (probe_info.valid && ((probe_info.width % 2) != 0 || (probe_info.height % 2) != 0)) {
+			vf += "scale=trunc(iw/2)*2:trunc(ih/2)*2,";
+		}
+		if (mode == ColorMode::HdrToSdr) {
+			vf += "zscale=t=linear:npl=100,format=gbrpf32le,zscale=p=bt709,tonemap=tonemap=hable:desat=0,zscale=t=bt709:m=bt709:r=tv,";
+		}
+		vf += "format=" + filter_pix + "," + sub_filter + ",format=" + filter_pix;
 		args.insert(args.end(), {"-vf", vf});
 
 		args.insert(args.end(), {"-fps_mode", "passthrough"});
@@ -1446,6 +1574,12 @@ class DialogExportVideo final : public wxDialog {
 			});
 		} else if (encoder == "libx264" || encoder == "libx265") {
 			args.insert(args.end(), {"-preset", SoftwarePresetFromIndex(preset_idx), "-crf", q_str});
+		} else if (encoder == "libsvtav1") {
+			const char *svt_p = (preset_idx == 0) ? "8" : (preset_idx == 1 ? "6" : (preset_idx == 2 ? "5" : "4"));
+			args.insert(args.end(), {"-preset", svt_p, "-crf", q_str});
+		} else if (encoder == "libaom-av1") {
+			const char *aom_u = (preset_idx == 0) ? "8" : (preset_idx == 1 ? "6" : (preset_idx == 2 ? "5" : "4"));
+			args.insert(args.end(), {"-cpu-used", aom_u, "-crf", q_str, "-b:v", "0"});
 		} else if (encoder.size() > 4 && encoder.compare(encoder.size() - 4, 4, "_qsv") == 0) {
 			args.insert(args.end(), {"-preset", QsvPresetFromIndex(preset_idx), "-global_quality", q_str});
 		} else if (encoder.size() > 4 && encoder.compare(encoder.size() - 4, 4, "_amf") == 0) {
@@ -1455,15 +1589,18 @@ class DialogExportVideo final : public wxDialog {
 			args.insert(args.end(), {"-allow_sw", "0", "-realtime", preset_idx == 0 ? "1" : "0", "-q:v", std::to_string(vt_q)});
 		}
 
+		bool is_hevc = (encoder == "libx265" || encoder.rfind("hevc_", 0) == 0);
+		bool is_av1 = (encoder == "libsvtav1" || encoder == "libaom-av1" || encoder.rfind("av1_", 0) == 0);
 		if (main10) {
-			bool is_hw = encoder != "libx265";
-			args.insert(args.end(), {"-profile:v", "main10", "-pix_fmt", is_hw ? "p010le" : "yuv420p10le"});
+			bool is_sw = (encoder == "libx265" || encoder == "libsvtav1" || encoder == "libaom-av1");
+			if (is_hevc)
+				args.insert(args.end(), {"-profile:v", "main10"});
+			args.insert(args.end(), {"-pix_fmt", is_sw ? "yuv420p10le" : "p010le"});
 		} else {
 			args.insert(args.end(), {"-pix_fmt", "yuv420p"});
 		}
 
 		// Color metadata
-		bool is_hevc = (encoder == "libx265" || encoder.rfind("hevc_", 0) == 0);
 		if (mode == ColorMode::Hdr10) {
 			args.insert(args.end(), {
 				"-color_primaries", "bt2020",
@@ -1472,32 +1609,45 @@ class DialogExportVideo final : public wxDialog {
 				"-color_range", "tv"
 			});
 			if (encoder == "libx265") {
-				args.insert(args.end(), {"-x265-params", "colorprim=bt2020:transfer=smpte2084:colormatrix=bt2020nc:range=limited"});
+				std::string x265p = "colorprim=bt2020:transfer=smpte2084:colormatrix=bt2020nc:range=limited";
+				if (probe_info.mastering.valid)
+					x265p += ":master-display=" + FormatMasteringDisplayX265(probe_info.mastering);
+				if (probe_info.max_cll > 0 && probe_info.max_fall > 0)
+					x265p += ":max-cll=" + std::to_string(probe_info.max_cll) + "," + std::to_string(probe_info.max_fall);
+				args.insert(args.end(), {"-x265-params", x265p});
 			}
-			args.insert(args.end(), {"-bsf:v", "hevc_metadata=video_full_range_flag=0:colour_primaries=9:transfer_characteristics=16:matrix_coefficients=9"});
+			if (is_hevc)
+				args.insert(args.end(), {"-bsf:v", "hevc_metadata=video_full_range_flag=0:colour_primaries=9:transfer_characteristics=16:matrix_coefficients=9"});
 		} else if (mode == ColorMode::Hlg) {
 			args.insert(args.end(), {
 				"-color_primaries", "bt2020",
 				"-color_trc", "arib-std-b67",
 				"-colorspace", "bt2020nc",
-				"-color_range", "tv",
-				"-bsf:v", "hevc_metadata=video_full_range_flag=0:colour_primaries=9:transfer_characteristics=18:matrix_coefficients=9"
+				"-color_range", "tv"
 			});
+			if (is_hevc)
+				args.insert(args.end(), {"-bsf:v", "hevc_metadata=video_full_range_flag=0:colour_primaries=9:transfer_characteristics=18:matrix_coefficients=9"});
 		} else {
 			args.insert(args.end(), {
 				"-color_primaries", "bt709",
 				"-color_trc", "bt709",
 				"-colorspace", "bt709",
-				"-color_range", "tv",
-				"-bsf:v", is_hevc
-					? "hevc_metadata=video_full_range_flag=0:colour_primaries=1:transfer_characteristics=1:matrix_coefficients=1"
-					: "h264_metadata=video_full_range_flag=0:colour_primaries=1:transfer_characteristics=1:matrix_coefficients=1"
+				"-color_range", "tv"
 			});
+			if (!is_av1) {
+				args.insert(args.end(), {
+					"-bsf:v", is_hevc
+						? "hevc_metadata=video_full_range_flag=0:colour_primaries=1:transfer_characteristics=1:matrix_coefficients=1"
+						: "h264_metadata=video_full_range_flag=0:colour_primaries=1:transfer_characteristics=1:matrix_coefficients=1"
+				});
+			}
 		}
 
 		// Audio
 		if (copy_audio) {
 			args.insert(args.end(), {"-c:a", "copy"});
+		} else if (container == ContainerType::WebM) {
+			args.insert(args.end(), {"-c:a", "libopus", "-b:a", "192k"});
 		} else {
 			args.insert(args.end(), {"-c:a", "aac", "-b:a", AacBitrateForTracks(probe_info.audio_tracks)});
 		}
@@ -1590,6 +1740,7 @@ class DialogExportVideo final : public wxDialog {
 
 		SavePreferences();
 
+		ColorMode mode = EffectiveColorMode();
 		bool main10 = OutputIs10Bit();
 		std::string encoder = ResolvedEncoderName();
 		int preset_idx = preset_choice->GetSelection();
@@ -1829,8 +1980,9 @@ public:
 		containers.Add("MP4 (.mp4)");
 		containers.Add("MKV (.mkv)");
 		containers.Add("MOV (.mov)");
+		containers.Add("WebM (.webm)");
 		container_choice = new wxChoice(output_parent, -1, wxDefaultPosition, wxDefaultSize, containers);
-		container_choice->SetSelection(std::clamp(static_cast<int>(OPT_GET("Tool/Export Video/Container")->GetInt()), 0, 2));
+		container_choice->SetSelection(std::clamp(static_cast<int>(OPT_GET("Tool/Export Video/Container")->GetInt()), 0, 3));
 		output_grid->Add(output_name_ctrl, 1, wxEXPAND | wxALIGN_CENTER_VERTICAL);
 		output_grid->Add(container_choice, 0, wxALIGN_CENTER_VERTICAL);
 
@@ -1849,14 +2001,16 @@ public:
 		color_modes.Add(_("SDR (BT.709 | 8-bit)"));
 		color_modes.Add(_("HDR10 (PQ | 10-bit)"));
 		color_modes.Add(_("HLG (BT.2020 | 10-bit)"));
+		color_modes.Add(_("HDR -> SDR (BT.709 tone-map)"));
 		color_mode_choice = new wxChoice(enc_parent, -1, wxDefaultPosition, wxDefaultSize, color_modes);
-		color_mode_choice->SetSelection(std::clamp(static_cast<int>(OPT_GET("Tool/Export Video/Color Mode")->GetInt()), 0, 3));
+		color_mode_choice->SetSelection(std::clamp(static_cast<int>(OPT_GET("Tool/Export Video/Color Mode")->GetInt()), 0, 4));
 
 		wxArrayString codecs;
 		codecs.Add("H.264 (AVC)");
 		codecs.Add("HEVC (H.265)");
+		codecs.Add("AV1");
 		codec_choice = new wxChoice(enc_parent, -1, wxDefaultPosition, wxDefaultSize, codecs);
-		codec_choice->SetSelection(std::clamp(static_cast<int>(OPT_GET("Tool/Export Video/Codec")->GetInt()), 0, 1));
+		codec_choice->SetSelection(std::clamp(static_cast<int>(OPT_GET("Tool/Export Video/Codec")->GetInt()), 0, 2));
 
 		enc_grid->Add(new wxStaticText(enc_parent, -1, _("Color mode:")), 0, wxALIGN_CENTER_VERTICAL);
 		enc_grid->Add(color_mode_choice, 1, wxEXPAND | wxALIGN_CENTER_VERTICAL);
@@ -1913,9 +2067,16 @@ public:
 		opt_row->Add(strip_metadata_cb, 0);
 		enc_box->Add(opt_row, 0, wxLEFT | wxRIGHT | wxBOTTOM, 6);
 
-		// FFmpeg path row
+		// Fonts dir & FFmpeg path rows
 		auto *ff_grid = new wxFlexGridSizer(3, 4, 8);
 		ff_grid->AddGrowableCol(1, 1);
+		ff_grid->Add(new wxStaticText(enc_parent, -1, _("Fonts folder:")), 0, wxALIGN_CENTER_VERTICAL);
+		fonts_dir_ctrl = new wxTextCtrl(enc_parent, -1, to_wx(OPT_GET("Tool/Export Video/Fonts Dir")->GetString()));
+		fonts_dir_ctrl->SetHint(_("Optional: extra folder containing .ttf / .otf fonts"));
+		browse_fonts_btn = new wxButton(enc_parent, -1, _("Browse..."));
+		ff_grid->Add(fonts_dir_ctrl, 1, wxEXPAND | wxALIGN_CENTER_VERTICAL);
+		ff_grid->Add(browse_fonts_btn, 0, wxALIGN_CENTER_VERTICAL);
+
 		ff_grid->Add(new wxStaticText(enc_parent, -1, _("FFmpeg path:")), 0, wxALIGN_CENTER_VERTICAL);
 		ffmpeg_path_ctrl = new wxTextCtrl(enc_parent, -1, to_wx(OPT_GET("Tool/Export Video/FFmpeg Path")->GetString()));
 		ffmpeg_path_ctrl->SetHint(_("Leave empty to auto-detect from PATH"));
@@ -1994,13 +2155,19 @@ public:
 		// Bind events
 		browse_video_btn->Bind(wxEVT_BUTTON, [this](wxCommandEvent &) {
 			wxFileDialog dlg(this, _("Select source video"), wxEmptyString, wxEmptyString,
-				_("Video files (*.mp4;*.mkv;*.mov;*.webm;*.avi;*.ts;*.m2ts)|*.mp4;*.mkv;*.mov;*.webm;*.avi;*.ts;*.m2ts|All files (*.*)|*.*"),
+				_("Video files (*.mp4;*.mkv;*.mov;*.webm;*.avi;*.ts;*.m2ts;*.flv;*.m4v;*.wmv;*.mpg;*.mpeg;*.vob;*.ogv)|*.mp4;*.mkv;*.mov;*.webm;*.avi;*.ts;*.m2ts;*.flv;*.m4v;*.wmv;*.mpg;*.mpeg;*.vob;*.ogv|All files (*.*)|*.*"),
 				wxFD_OPEN | wxFD_FILE_MUST_EXIST);
 			if (dlg.ShowModal() == wxID_OK) {
 				video_path_ctrl->SetValue(dlg.GetPath());
 				SuggestOutputFilename();
 				StartProbeAsync();
 			}
+		});
+
+		browse_fonts_btn->Bind(wxEVT_BUTTON, [this](wxCommandEvent &) {
+			wxDirDialog dlg(this, _("Select fonts folder"), fonts_dir_ctrl->GetValue(), wxDD_DEFAULT_STYLE | wxDD_DIR_MUST_EXIST);
+			if (dlg.ShowModal() == wxID_OK)
+				fonts_dir_ctrl->SetValue(dlg.GetPath());
 		});
 
 		sub_current_radio->Bind(wxEVT_RADIOBUTTON, [this](wxCommandEvent &) {
@@ -2033,6 +2200,7 @@ public:
 
 		container_choice->Bind(wxEVT_CHOICE, [this](wxCommandEvent &) {
 			SyncOutputExtension();
+			RefreshEncoderDropdown();
 			UpdateContainerDependentOptions();
 			UpdateSizeEstimate();
 		});

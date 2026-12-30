@@ -8410,3 +8410,18 @@ msgstr "Quelle: %s  |  Stichprobenschätzung: ~%s - %s"
 
 msgid "Sampled estimate: ~%s - %s"
 msgstr "Stichprobenschätzung: ~%s - %s"
+
+msgid "HDR -> SDR (BT.709 tone-map)"
+msgstr "HDR -> SDR (BT.709 Tonemapping)"
+
+msgid "Fonts folder:"
+msgstr "Schriftarten-Ordner:"
+
+msgid "Optional: extra folder containing .ttf / .otf fonts"
+msgstr "Optional: zusätzlicher Ordner mit .ttf/.otf-Schriftarten"
+
+msgid "Select fonts folder"
+msgstr "Schriftarten-Ordner auswählen"
+
+msgid "Video files (*.mp4;*.mkv;*.mov;*.webm;*.avi;*.ts;*.m2ts;*.flv;*.m4v;*.wmv;*.mpg;*.mpeg;*.vob;*.ogv)|*.mp4;*.mkv;*.mov;*.webm;*.avi;*.ts;*.m2ts;*.flv;*.m4v;*.wmv;*.mpg;*.mpeg;*.vob;*.ogv|All files (*.*)|*.*"
+msgstr "Videodateien (*.mp4;*.mkv;*.mov;*.webm;*.avi;*.ts;*.m2ts;*.flv;*.m4v;*.wmv;*.mpg;*.mpeg;*.vob;*.ogv)|*.mp4;*.mkv;*.mov;*.webm;*.avi;*.ts;*.m2ts;*.flv;*.m4v;*.wmv;*.mpg;*.mpeg;*.vob;*.ogv|Alle Dateien (*.*)|*.*"

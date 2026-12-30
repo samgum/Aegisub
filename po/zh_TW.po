@@ -9055,3 +9055,18 @@ msgstr "來源檔案：%s  |  取樣精準預估：約 %s - %s"
 
 msgid "Sampled estimate: ~%s - %s"
 msgstr "取樣精準預估：約 %s - %s"
+
+msgid "HDR -> SDR (BT.709 tone-map)"
+msgstr "HDR 轉 SDR（BT.709 色調對應）"
+
+msgid "Fonts folder:"
+msgstr "字體資料夾："
+
+msgid "Optional: extra folder containing .ttf / .otf fonts"
+msgstr "選填：包含 .ttf / .otf 字體的額外資料夾"
+
+msgid "Select fonts folder"
+msgstr "選擇字體資料夾"
+
+msgid "Video files (*.mp4;*.mkv;*.mov;*.webm;*.avi;*.ts;*.m2ts;*.flv;*.m4v;*.wmv;*.mpg;*.mpeg;*.vob;*.ogv)|*.mp4;*.mkv;*.mov;*.webm;*.avi;*.ts;*.m2ts;*.flv;*.m4v;*.wmv;*.mpg;*.mpeg;*.vob;*.ogv|All files (*.*)|*.*"
+msgstr "影片檔案 (*.mp4;*.mkv;*.mov;*.webm;*.avi;*.ts;*.m2ts;*.flv;*.m4v;*.wmv;*.mpg;*.mpeg;*.vob;*.ogv)|*.mp4;*.mkv;*.mov;*.webm;*.avi;*.ts;*.m2ts;*.flv;*.m4v;*.wmv;*.mpg;*.mpeg;*.vob;*.ogv|所有檔案 (*.*)|*.*"

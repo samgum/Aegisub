@@ -9941,3 +9941,18 @@ msgstr "源文件：%s  |  采样精准预估：约 %s - %s"
 
 msgid "Sampled estimate: ~%s - %s"
 msgstr "采样精准预估：约 %s - %s"
+
+msgid "HDR -> SDR (BT.709 tone-map)"
+msgstr "HDR转SDR（BT.709色调映射）"
+
+msgid "Fonts folder:"
+msgstr "字体目录："
+
+msgid "Optional: extra folder containing .ttf / .otf fonts"
+msgstr "可选：包含.ttf/.otf字体的额外目录"
+
+msgid "Select fonts folder"
+msgstr "选择字体目录"
+
+msgid "Video files (*.mp4;*.mkv;*.mov;*.webm;*.avi;*.ts;*.m2ts;*.flv;*.m4v;*.wmv;*.mpg;*.mpeg;*.vob;*.ogv)|*.mp4;*.mkv;*.mov;*.webm;*.avi;*.ts;*.m2ts;*.flv;*.m4v;*.wmv;*.mpg;*.mpeg;*.vob;*.ogv|All files (*.*)|*.*"
+msgstr "视频文件 (*.mp4;*.mkv;*.mov;*.webm;*.avi;*.ts;*.m2ts;*.flv;*.m4v;*.wmv;*.mpg;*.mpeg;*.vob;*.ogv)|*.mp4;*.mkv;*.mov;*.webm;*.avi;*.ts;*.m2ts;*.flv;*.m4v;*.wmv;*.mpg;*.mpeg;*.vob;*.ogv|所有文件 (*.*)|*.*"

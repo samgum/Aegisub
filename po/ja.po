@@ -8193,3 +8193,18 @@ msgstr "ソース: %s  |  サンプル推定: 約 %s - %s"
 
 msgid "Sampled estimate: ~%s - %s"
 msgstr "サンプル推定: 約 %s - %s"
+
+msgid "HDR -> SDR (BT.709 tone-map)"
+msgstr "HDR → SDR (BT.709 トーンマップ)"
+
+msgid "Fonts folder:"
+msgstr "フォントフォルダー:"
+
+msgid "Optional: extra folder containing .ttf / .otf fonts"
+msgstr "任意: .ttf / .otf フォントが入った追加フォルダー"
+
+msgid "Select fonts folder"
+msgstr "フォントフォルダーを選択"
+
+msgid "Video files (*.mp4;*.mkv;*.mov;*.webm;*.avi;*.ts;*.m2ts;*.flv;*.m4v;*.wmv;*.mpg;*.mpeg;*.vob;*.ogv)|*.mp4;*.mkv;*.mov;*.webm;*.avi;*.ts;*.m2ts;*.flv;*.m4v;*.wmv;*.mpg;*.mpeg;*.vob;*.ogv|All files (*.*)|*.*"
+msgstr "動画ファイル (*.mp4;*.mkv;*.mov;*.webm;*.avi;*.ts;*.m2ts;*.flv;*.m4v;*.wmv;*.mpg;*.mpeg;*.vob;*.ogv)|*.mp4;*.mkv;*.mov;*.webm;*.avi;*.ts;*.m2ts;*.flv;*.m4v;*.wmv;*.mpg;*.mpeg;*.vob;*.ogv|すべてのファイル (*.*)|*.*"

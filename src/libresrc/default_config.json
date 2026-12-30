@@ -563,6 +563,7 @@
 		},
 		"Export Video" : {
 			"FFmpeg Path" : "",
+			"Fonts Dir" : "",
 			"Same As Source Dir" : true,
 			"Output Dir" : "",
 			"Container" : 0,

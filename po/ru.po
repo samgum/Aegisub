@@ -8738,3 +8738,18 @@ msgstr "Исходник: %s  |  Точная оценка: ~%s - %s"
 
 msgid "Sampled estimate: ~%s - %s"
 msgstr "Точная оценка: ~%s - %s"
+
+msgid "HDR -> SDR (BT.709 tone-map)"
+msgstr "HDR -> SDR (BT.709 тонмаппинг)"
+
+msgid "Fonts folder:"
+msgstr "Папка шрифтов:"
+
+msgid "Optional: extra folder containing .ttf / .otf fonts"
+msgstr "Необязательно: папка с дополнительными шрифтами .ttf / .otf"
+
+msgid "Select fonts folder"
+msgstr "Выберите папку со шрифтами"
+
+msgid "Video files (*.mp4;*.mkv;*.mov;*.webm;*.avi;*.ts;*.m2ts;*.flv;*.m4v;*.wmv;*.mpg;*.mpeg;*.vob;*.ogv)|*.mp4;*.mkv;*.mov;*.webm;*.avi;*.ts;*.m2ts;*.flv;*.m4v;*.wmv;*.mpg;*.mpeg;*.vob;*.ogv|All files (*.*)|*.*"
+msgstr "Видеофайлы (*.mp4;*.mkv;*.mov;*.webm;*.avi;*.ts;*.m2ts;*.flv;*.m4v;*.wmv;*.mpg;*.mpeg;*.vob;*.ogv)|*.mp4;*.mkv;*.mov;*.webm;*.avi;*.ts;*.m2ts;*.flv;*.m4v;*.wmv;*.mpg;*.mpeg;*.vob;*.ogv|Все файлы (*.*)|*.*"
