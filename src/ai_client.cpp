@@ -25,6 +25,10 @@
 #include <curl/curl.h>
 #endif
 
+#ifdef _WIN32
+#include <windows.h>
+#endif
+
 namespace agi::ai {
 namespace {
 
@@ -121,6 +125,61 @@ std::string build_chat_body(ChatRequest const& req, CompatFlags const& flags) {
 }
 
 #ifdef WITH_UPDATE_CHECKER
+#ifdef _WIN32
+std::string detect_windows_system_proxy(std::string const& url) {
+	if (!getenv_nonempty("HTTPS_PROXY").empty() || !getenv_nonempty("https_proxy").empty() ||
+	    !getenv_nonempty("HTTP_PROXY").empty() || !getenv_nonempty("http_proxy").empty() ||
+	    !getenv_nonempty("ALL_PROXY").empty() || !getenv_nonempty("all_proxy").empty())
+		return {};
+	if (IsLocalEndpoint(url))
+		return {};
+
+	HKEY hkey = nullptr;
+	if (RegOpenKeyExA(HKEY_CURRENT_USER,
+	                  "Software\\Microsoft\\Windows\\CurrentVersion\\Internet Settings",
+	                  0, KEY_READ, &hkey) != ERROR_SUCCESS)
+		return {};
+
+	DWORD enabled = 0;
+	DWORD enabled_sz = sizeof(enabled);
+	bool proxy_on = RegQueryValueExA(hkey, "ProxyEnable", nullptr, nullptr,
+	                                 reinterpret_cast<LPBYTE>(&enabled), &enabled_sz) == ERROR_SUCCESS
+	                && enabled != 0;
+
+	std::string proxy_server;
+	if (proxy_on) {
+		char buf[1024]{};
+		DWORD buf_sz = sizeof(buf) - 1;
+		if (RegQueryValueExA(hkey, "ProxyServer", nullptr, nullptr,
+		                     reinterpret_cast<LPBYTE>(buf), &buf_sz) == ERROR_SUCCESS)
+			proxy_server = buf;
+	}
+	RegCloseKey(hkey);
+	boost::trim(proxy_server);
+	if (proxy_server.empty()) return {};
+
+	if (proxy_server.find('=') != std::string::npos) {
+		bool is_https = url.rfind("https://", 0) == 0;
+		std::string want = is_https ? "https=" : "http=";
+		std::istringstream iss(proxy_server);
+		std::string part, fallback;
+		while (std::getline(iss, part, ';')) {
+			boost::trim(part);
+			if (part.rfind(want, 0) == 0)
+				return "http://" + part.substr(want.size());
+			if (part.rfind("socks=", 0) == 0 && fallback.empty())
+				fallback = "socks5h://" + part.substr(6);
+			else if (part.rfind("http=", 0) == 0 && fallback.empty())
+				fallback = "http://" + part.substr(5);
+		}
+		return fallback;
+	}
+	if (proxy_server.find("://") == std::string::npos)
+		return "http://" + proxy_server;
+	return proxy_server;
+}
+#endif
+
 size_t curl_write_cb(char *ptr, size_t size, size_t nmemb, void *userdata) {
 	auto out = static_cast<std::string *>(userdata);
 	out->append(ptr, size * nmemb);
@@ -167,6 +226,9 @@ bool perform_http_custom(std::string const& url,
 #ifdef _WIN32
 	// Avoid Windows Schannel TLS 1.3 session-cache resumption failures on some HTTPS endpoints.
 	curl_easy_setopt(curl, CURLOPT_SSL_SESSIONID_CACHE, 0L);
+	std::string sys_proxy = detect_windows_system_proxy(url);
+	if (!sys_proxy.empty())
+		curl_easy_setopt(curl, CURLOPT_PROXY, sys_proxy.c_str());
 #endif
 	if (cancel_flag) {
 		curl_easy_setopt(curl, CURLOPT_NOPROGRESS, 0L);

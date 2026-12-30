@@ -7855,3 +7855,24 @@ msgstr ""
 
 msgid "Executable files (*.exe)|*.exe|All files (*.*)|*.*"
 msgstr ""
+
+msgid "Ready."
+msgstr ""
+
+msgid "Note: Selected container does not support copying the original audio codec; audio will be re-encoded to AAC."
+msgstr ""
+
+msgid "Sample Estimate (3s)"
+msgstr ""
+
+msgid "Encode a 3-second clip using the exact selected encoder and settings to estimate final size accurately"
+msgstr ""
+
+msgid "Sampling 3s clip for accurate size estimate..."
+msgstr ""
+
+msgid "Source: %s  |  Sampled estimate: ~%s - %s"
+msgstr ""
+
+msgid "Sampled estimate: ~%s - %s"
+msgstr ""

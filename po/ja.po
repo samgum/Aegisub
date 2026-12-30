@@ -8172,3 +8172,24 @@ msgstr "FFmpeg 実行ファイルを選択"
 
 msgid "Executable files (*.exe)|*.exe|All files (*.*)|*.*"
 msgstr "実行ファイル (*.exe)|*.exe|すべてのファイル (*.*)|*.*"
+
+msgid "Ready."
+msgstr "準備完了。"
+
+msgid "Note: Selected container does not support copying the original audio codec; audio will be re-encoded to AAC."
+msgstr "注意: 選択したコンテナは元の音声コピーに非対応のため、高品質 AAC に自動変換されます。"
+
+msgid "Sample Estimate (3s)"
+msgstr "3秒サンプル見積もり"
+
+msgid "Encode a 3-second clip using the exact selected encoder and settings to estimate final size accurately"
+msgstr "選択中のエンコーダーと設定で3秒間テストエンコードし、最終サイズを高精度に見積もります"
+
+msgid "Sampling 3s clip for accurate size estimate..."
+msgstr "高精度サイズ見積もりのため3秒間サンプリング中..."
+
+msgid "Source: %s  |  Sampled estimate: ~%s - %s"
+msgstr "ソース: %s  |  サンプル推定: 約 %s - %s"
+
+msgid "Sampled estimate: ~%s - %s"
+msgstr "サンプル推定: 約 %s - %s"

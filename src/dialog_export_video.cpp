@@ -892,6 +892,8 @@ class DialogExportVideo final : public wxDialog {
 	wxStaticText *ffmpeg_status_label = nullptr;
 
 	wxStaticText *size_estimate_label = nullptr;
+	wxButton *sample_estimate_btn = nullptr;
+	wxStaticText *audio_note_label = nullptr;
 	wxGauge *progress_gauge = nullptr;
 	wxStaticText *status_label = nullptr;
 	wxTextCtrl *log_ctrl = nullptr;
@@ -1052,6 +1054,7 @@ class DialogExportVideo final : public wxDialog {
 				target_sel = static_cast<int>(encoder_choice_values.size()) - 1;
 		}
 		encoder_choice->SetSelection(target_sel);
+		encoder_choice->SetToolTip(encoder_choice->GetStringSelection());
 		updating_controls = false;
 	}
 
@@ -1084,36 +1087,52 @@ class DialogExportVideo final : public wxDialog {
 		}
 
 		if (duration <= 0.0 || width <= 0 || height <= 0) {
-			size_estimate_label->SetLabel(_("Estimated output size: - (waiting for video info)"));
+			wxString txt = _("Estimated output size: - (waiting for video info)");
+			size_estimate_label->SetLabel(txt);
+			size_estimate_label->SetToolTip(txt);
+			if (audio_note_label) {
+				audio_note_label->SetLabel(wxEmptyString);
+				audio_note_label->SetToolTip(wxEmptyString);
+				audio_note_label->Hide();
+			}
 			return;
 		}
 
-		// Empirical bitrate model anchored at 1080p @ 30fps, H.264 CRF 18 (~5.5-8.5 Mbps)
+		// Empirical bitrate model anchored at 1080p @ 30fps, libx264 CRF 18 (~6-9 Mbps)
 		double pixels_ratio = (static_cast<double>(width) * static_cast<double>(height)) / (1920.0 * 1080.0);
-		double fps_ratio = std::clamp(fps / 30.0, 0.45, 2.5);
-		double resolution_scale = std::pow(pixels_ratio, 0.85) * std::pow(fps_ratio, 0.7);
+		double fps_ratio = std::clamp(fps / 30.0, 0.5, 2.5);
+		double resolution_scale = std::pow(pixels_ratio, 0.95) * std::pow(fps_ratio, 0.75);
 
 		CodecType codec = EffectiveCodec();
+		std::string enc = ResolvedEncoderName();
+		bool is_hw = (enc != "libx264" && enc != "libx265");
 		double codec_factor = (codec == CodecType::Hevc) ? 0.65 : 1.0;
 		if (OutputIs10Bit()) codec_factor *= 1.08;
+		// Hardware VBR/CQP encoders at the same numeric CQ/QP typically produce 1.8x-2.4x
+		// higher bitrate than libx264/libx265 CRF on complex/grainy footage.
+		double hw_factor = 1.0;
+		if (enc.size() > 6 && enc.compare(enc.size() - 6, 6, "_nvenc") == 0)
+			hw_factor = (codec == CodecType::Hevc) ? 1.85 : 2.35;
+		else if (is_hw)
+			hw_factor = 1.75;
 
 		int quality = quality_spin->GetValue();
 		double q_factor = std::pow(2.0, (18.0 - static_cast<double>(quality)) / 6.0);
 
 		int preset_idx = preset_choice->GetSelection();
 		double preset_factor = 1.0;
-		if (preset_idx == 0) preset_factor = 1.16;
-		else if (preset_idx == 2) preset_factor = 0.92;
-		else if (preset_idx == 3) preset_factor = 0.86;
+		if (preset_idx == 0) preset_factor = 1.18;
+		else if (preset_idx == 2) preset_factor = 0.94;
+		else if (preset_idx == 3) preset_factor = 0.88;
 
-		double est_v_low_bps = 5.2e6 * resolution_scale * codec_factor * q_factor * preset_factor;
-		double est_v_high_bps = 8.4e6 * resolution_scale * codec_factor * q_factor * preset_factor;
+		double est_v_low_bps = 5.5e6 * resolution_scale * codec_factor * hw_factor * q_factor * preset_factor;
+		double est_v_high_bps = 10.5e6 * resolution_scale * codec_factor * hw_factor * q_factor * preset_factor;
 
-		// Blend lightly with source bitrate when available to better reflect simple vs high-motion clips
+		// Blend with source bitrate when available (high-bitrate 4K/grainy sources stay heavier)
 		if (probe_info.video_bitrate_bps > 100e3) {
-			double src_ref = probe_info.video_bitrate_bps * codec_factor * q_factor;
-			est_v_low_bps = 0.65 * est_v_low_bps + 0.35 * (src_ref * 0.75);
-			est_v_high_bps = 0.65 * est_v_high_bps + 0.35 * (src_ref * 1.20);
+			double src_ref = probe_info.video_bitrate_bps * codec_factor * hw_factor * q_factor;
+			est_v_low_bps = 0.55 * est_v_low_bps + 0.45 * (src_ref * 0.85);
+			est_v_high_bps = 0.55 * est_v_high_bps + 0.45 * (src_ref * 1.45);
 		}
 		if (est_v_low_bps > est_v_high_bps) std::swap(est_v_low_bps, est_v_high_bps);
 
@@ -1139,18 +1158,29 @@ class DialogExportVideo final : public wxDialog {
 
 		wxString audio_note;
 		if (audio_mode_choice->GetSelection() == 0 && !AllAudioCopySupported(SelectedContainer(), probe_info.audio_tracks)) {
-			audio_note = _(" (audio auto-converts to AAC for container)");
+			audio_note = _("Note: Selected container does not support copying the original audio codec; audio will be re-encoded to AAC.");
 		}
 
+		wxString est_text;
 		if (src_bytes > 0) {
-			size_estimate_label->SetLabel(fmt_tl(
+			est_text = fmt_tl(
 				"Source: %s  |  Estimated output: ~%s - %s%s",
-				FormatBytes(src_bytes), FormatBytes(low_bytes), FormatBytes(high_bytes), audio_note));
+				FormatBytes(src_bytes), FormatBytes(low_bytes), FormatBytes(high_bytes), wxString());
 		} else {
-			size_estimate_label->SetLabel(fmt_tl(
+			est_text = fmt_tl(
 				"Estimated output: ~%s - %s%s",
-				FormatBytes(low_bytes), FormatBytes(high_bytes), audio_note));
+				FormatBytes(low_bytes), FormatBytes(high_bytes), wxString());
 		}
+		size_estimate_label->SetLabel(est_text);
+		size_estimate_label->SetToolTip(est_text);
+		audio_mode_choice->SetToolTip(audio_mode_choice->GetStringSelection());
+
+		if (audio_note_label) {
+			audio_note_label->SetLabel(audio_note);
+			audio_note_label->SetToolTip(audio_note);
+			audio_note_label->Show(!audio_note.IsEmpty());
+		}
+		Layout();
 	}
 
 	void StartProbeAsync() {
@@ -1180,9 +1210,13 @@ class DialogExportVideo final : public wxDialog {
 				probe_info = probed;
 
 				if (!ffmpeg_path.empty()) {
-					ffmpeg_status_label->SetLabel(fmt_tl("Ready: %s", to_wx(PathToUtf8(ffmpeg_path))));
+					wxString ff_msg = fmt_tl("Ready: %s", to_wx(PathToUtf8(ffmpeg_path)));
+					ffmpeg_status_label->SetLabel(ff_msg);
+					ffmpeg_status_label->SetToolTip(ff_msg);
 				} else {
-					ffmpeg_status_label->SetLabel(_("FFmpeg not found - please install FFmpeg or select ffmpeg executable."));
+					wxString ff_msg = _("FFmpeg not found - please install FFmpeg or select ffmpeg executable.");
+					ffmpeg_status_label->SetLabel(ff_msg);
+					ffmpeg_status_label->SetToolTip(ff_msg);
 				}
 
 				if (probe_info.valid) {
@@ -1195,20 +1229,28 @@ class DialogExportVideo final : public wxDialog {
 						? _("No audio")
 						: fmt_tl("%d audio track(s)", static_cast<int>(probe_info.audio_tracks.size()));
 
-					probe_summary_label->SetLabel(fmt_wx(
+					wxString probe_msg = fmt_wx(
 						"%dx%d | %.3f fps | %s | %s | %s",
 						probe_info.width, probe_info.height, probe_info.fps,
-						FormatDuration(probe_info.duration_sec), color_str, audio_str));
+						FormatDuration(probe_info.duration_sec), color_str, audio_str);
+					probe_summary_label->SetLabel(probe_msg);
+					probe_summary_label->SetToolTip(probe_msg);
 				} else if (!video_path_ctrl->GetValue().IsEmpty()) {
-					probe_summary_label->SetLabel(_("Could not probe video metadata (FFprobe unavailable or unsupported file)."));
+					wxString probe_msg = _("Could not probe video metadata (FFprobe unavailable or unsupported file).");
+					probe_summary_label->SetLabel(probe_msg);
+					probe_summary_label->SetToolTip(probe_msg);
 				} else {
-					probe_summary_label->SetLabel(_("No video selected."));
+					wxString probe_msg = _("No video selected.");
+					probe_summary_label->SetLabel(probe_msg);
+					probe_summary_label->SetToolTip(probe_msg);
 				}
 
 				RefreshEncoderDropdown();
 				UpdateContainerDependentOptions();
 				UpdateSizeEstimate();
 				start_btn->Enable(!encoding.load() && !ffmpeg_path.empty());
+				if (sample_estimate_btn)
+					sample_estimate_btn->Enable(!encoding.load() && !ffmpeg_path.empty() && probe_info.valid && probe_info.duration_sec > 2.0);
 				Layout();
 			});
 		});
@@ -1239,8 +1281,114 @@ class DialogExportVideo final : public wxDialog {
 		UpdateContainerDependentOptions();
 
 		start_btn->Enable(enabled && !ffmpeg_path.empty());
+		if (sample_estimate_btn)
+			sample_estimate_btn->Enable(enabled && !ffmpeg_path.empty() && probe_info.valid && probe_info.duration_sec > 2.0);
 		cancel_btn->Enable(!enabled);
 		close_btn->Enable(enabled);
+	}
+
+	void OnSampleEstimate(wxCommandEvent &) {
+		if (encoding.load() || ffmpeg_path.empty() || !probe_info.valid || probe_info.duration_sec <= 1.0)
+			return;
+
+		fs::path input_video = Utf8ToPath(Trim(from_wx(video_path_ctrl->GetValue())));
+		std::error_code ec;
+		if (input_video.empty() || !fs::is_regular_file(input_video, ec)) return;
+
+		double total_dur = probe_info.duration_sec;
+		double sample_dur = std::min(3.0, std::max(1.0, total_dur * 0.2));
+		double seek_sec = std::max(0.0, total_dur * 0.35);
+		if (seek_sec + sample_dur > total_dur) seek_sec = std::max(0.0, total_dur - sample_dur);
+
+		bool main10 = OutputIs10Bit();
+		std::string encoder = ResolvedEncoderName();
+		int preset_idx = preset_choice->GetSelection();
+		int quality = quality_spin->GetValue();
+		ContainerType container = SelectedContainer();
+		bool copy_audio = (audio_mode_choice->GetSelection() == 0)
+			&& AllAudioCopySupported(container, probe_info.audio_tracks);
+		uint64_t src_bytes = probe_info.file_size_bytes;
+
+		auto stamp = std::chrono::steady_clock::now().time_since_epoch().count();
+		fs::path sample_out = fs::temp_directory_path(ec)
+			/ ("aegisub_sample_" + std::to_string(stamp) + ContainerExtension(container));
+
+		std::vector<std::string> args = {
+			"-hide_banner", "-nostdin", "-y",
+			"-ss", std::to_string(seek_sec),
+			"-t", std::to_string(sample_dur),
+			"-i", PathToUtf8(input_video),
+			"-map", "0:V:0", "-map", "0:a?"
+		};
+		std::string q_str = std::to_string(quality);
+		args.insert(args.end(), {"-c:v", encoder});
+		if (encoder.size() > 6 && encoder.compare(encoder.size() - 6, 6, "_nvenc") == 0) {
+			args.insert(args.end(), {
+				"-preset", NvencPresetFromIndex(preset_idx),
+				"-rc", "vbr", "-cq", q_str, "-b:v", "0",
+				"-spatial-aq", "1", "-temporal-aq", "1"
+			});
+		} else if (encoder == "libx264" || encoder == "libx265") {
+			args.insert(args.end(), {"-preset", SoftwarePresetFromIndex(preset_idx), "-crf", q_str});
+		} else if (encoder.size() > 4 && encoder.compare(encoder.size() - 4, 4, "_qsv") == 0) {
+			args.insert(args.end(), {"-preset", QsvPresetFromIndex(preset_idx), "-global_quality", q_str});
+		} else if (encoder.size() > 4 && encoder.compare(encoder.size() - 4, 4, "_amf") == 0) {
+			args.insert(args.end(), {"-quality", AmfQualityFromIndex(preset_idx), "-rc", "cqp", "-qp_i", q_str, "-qp_p", q_str});
+		} else if (encoder.size() > 13 && encoder.compare(encoder.size() - 13, 13, "_videotoolbox") == 0) {
+			args.insert(args.end(), {"-allow_sw", "0", "-q:v", std::to_string(std::max(1, 100 - quality))});
+		}
+		if (main10)
+			args.insert(args.end(), {"-profile:v", "main10", "-pix_fmt", encoder == "libx265" ? "yuv420p10le" : "p010le"});
+		else
+			args.insert(args.end(), {"-pix_fmt", "yuv420p"});
+
+		if (copy_audio)
+			args.insert(args.end(), {"-c:a", "copy"});
+		else
+			args.insert(args.end(), {"-c:a", "aac", "-b:a", AacBitrateForTracks(probe_info.audio_tracks)});
+
+		args.push_back(PathToUtf8(sample_out));
+
+		sample_estimate_btn->Enable(false);
+		wxString busy_txt = _("Sampling 3s clip for accurate size estimate...");
+		size_estimate_label->SetLabel(busy_txt);
+		size_estimate_label->SetToolTip(busy_txt);
+
+		if (probe_thread.joinable()) {
+			cancel_probe.store(true);
+			probe_thread.join();
+		}
+		cancel_probe.store(false);
+
+		fs::path ff_exec = ffmpeg_path;
+		probe_thread = std::thread([this, ff_exec, args = std::move(args), sample_out, total_dur, sample_dur, src_bytes]() {
+			auto res = RunExternalProcess(ff_exec, args, &cancel_probe);
+			std::error_code ec2;
+			uint64_t sample_bytes = 0;
+			if (res.exit_code == 0 && fs::is_regular_file(sample_out, ec2))
+				sample_bytes = fs::file_size(sample_out, ec2);
+			fs::remove(sample_out, ec2);
+
+			if (cancel_probe.load() || destroyed.load()) return;
+
+			CallAfter([this, sample_bytes, total_dur, sample_dur, src_bytes]() {
+				if (destroyed.load()) return;
+				sample_estimate_btn->Enable(!encoding.load() && !ffmpeg_path.empty() && probe_info.valid);
+				if (sample_bytes > 0) {
+					double est = static_cast<double>(sample_bytes) * (total_dur / sample_dur);
+					auto low = static_cast<uint64_t>(est * 0.85);
+					auto high = static_cast<uint64_t>(est * 1.15);
+					wxString txt = src_bytes > 0
+						? fmt_tl("Source: %s  |  Sampled estimate: ~%s - %s", FormatBytes(src_bytes), FormatBytes(low), FormatBytes(high))
+						: fmt_tl("Sampled estimate: ~%s - %s", FormatBytes(low), FormatBytes(high));
+					size_estimate_label->SetLabel(txt);
+					size_estimate_label->SetToolTip(txt);
+				} else {
+					UpdateSizeEstimate();
+				}
+				Layout();
+			});
+		});
 	}
 
 	std::vector<std::string> BuildFFmpegArgs(
@@ -1442,7 +1590,6 @@ class DialogExportVideo final : public wxDialog {
 
 		SavePreferences();
 
-		ColorMode mode = EffectiveColorMode();
 		bool main10 = OutputIs10Bit();
 		std::string encoder = ResolvedEncoderName();
 		int preset_idx = preset_choice->GetSelection();
@@ -1787,11 +1934,21 @@ public:
 		auto *prog_box = new wxStaticBoxSizer(wxVERTICAL, this, _("Estimate & Progress"));
 		auto *prog_parent = prog_box->GetStaticBox();
 
+		auto *est_row = new wxBoxSizer(wxHORIZONTAL);
 		size_estimate_label = new wxStaticText(prog_parent, -1, _("Estimated output size: -"));
 		wxFont bold_font = size_estimate_label->GetFont();
 		bold_font.MakeBold();
 		size_estimate_label->SetFont(bold_font);
-		prog_box->Add(size_estimate_label, 0, wxLEFT | wxRIGHT | wxTOP | wxEXPAND, 6);
+		sample_estimate_btn = new wxButton(prog_parent, -1, _("Sample Estimate (3s)"));
+		sample_estimate_btn->Enable(false);
+		sample_estimate_btn->SetToolTip(_("Encode a 3-second clip using the exact selected encoder and settings to estimate final size accurately"));
+		est_row->Add(size_estimate_label, 1, wxALIGN_CENTER_VERTICAL | wxRIGHT, 8);
+		est_row->Add(sample_estimate_btn, 0, wxALIGN_CENTER_VERTICAL);
+		prog_box->Add(est_row, 0, wxLEFT | wxRIGHT | wxTOP | wxEXPAND, 6);
+
+		audio_note_label = new wxStaticText(prog_parent, -1, wxEmptyString);
+		audio_note_label->Hide();
+		prog_box->Add(audio_note_label, 0, wxLEFT | wxRIGHT | wxTOP | wxEXPAND, 4);
 
 		progress_gauge = new wxGauge(prog_parent, -1, 100, wxDefaultPosition, wxSize(-1, 18));
 		prog_box->Add(progress_gauge, 0, wxLEFT | wxRIGHT | wxTOP | wxEXPAND, 6);
@@ -1889,6 +2046,7 @@ public:
 			UpdateSizeEstimate();
 		});
 		encoder_choice->Bind(wxEVT_CHOICE, [this](wxCommandEvent &) {
+			encoder_choice->SetToolTip(encoder_choice->GetStringSelection());
 			if (!updating_controls) UpdateSizeEstimate();
 		});
 		preset_choice->Bind(wxEVT_CHOICE, [this](wxCommandEvent &) {
@@ -1928,6 +2086,7 @@ public:
 		});
 
 		start_btn->Bind(wxEVT_BUTTON, &DialogExportVideo::OnStartExport, this);
+		sample_estimate_btn->Bind(wxEVT_BUTTON, &DialogExportVideo::OnSampleEstimate, this);
 		cancel_btn->Bind(wxEVT_BUTTON, &DialogExportVideo::OnCancelExport, this);
 		open_folder_btn->Bind(wxEVT_BUTTON, [this](wxCommandEvent &) {
 			RevealFileInManager(last_completed_output);
@@ -1936,7 +2095,10 @@ public:
 		Bind(wxEVT_CLOSE_WINDOW, &DialogExportVideo::OnCloseWindow, this);
 
 		SetSizerAndFit(main_sizer);
-		SetMinSize(GetSize());
+		wxSize best = GetSize();
+		wxSize target(std::max(740, best.GetWidth()), best.GetHeight() + 18);
+		SetMinSize(target);
+		SetSize(target);
 		CenterOnParent();
 
 		StartProbeAsync();

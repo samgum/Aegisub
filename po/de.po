@@ -8389,3 +8389,24 @@ msgstr "FFmpeg-Datei auswählen"
 
 msgid "Executable files (*.exe)|*.exe|All files (*.*)|*.*"
 msgstr "Ausführbare Dateien (*.exe)|*.exe|Alle Dateien (*.*)|*.*"
+
+msgid "Ready."
+msgstr "Bereit."
+
+msgid "Note: Selected container does not support copying the original audio codec; audio will be re-encoded to AAC."
+msgstr "Hinweis: Der gewählte Container unterstützt kein Kopieren der Original-Audiospur; Audio wird in AAC neu kodiert."
+
+msgid "Sample Estimate (3s)"
+msgstr "3s-Stichprobe schätzen"
+
+msgid "Encode a 3-second clip using the exact selected encoder and settings to estimate final size accurately"
+msgstr "Kodiert einen 3-Sekunden-Ausschnitt mit den gewählten Einstellungen für eine genaue Größenschätzung"
+
+msgid "Sampling 3s clip for accurate size estimate..."
+msgstr "Erstelle 3s-Stichprobe für genaue Größenschätzung..."
+
+msgid "Source: %s  |  Sampled estimate: ~%s - %s"
+msgstr "Quelle: %s  |  Stichprobenschätzung: ~%s - %s"
+
+msgid "Sampled estimate: ~%s - %s"
+msgstr "Stichprobenschätzung: ~%s - %s"

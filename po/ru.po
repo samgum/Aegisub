@@ -8717,3 +8717,24 @@ msgstr "Выберите исполняемый файл FFmpeg"
 
 msgid "Executable files (*.exe)|*.exe|All files (*.*)|*.*"
 msgstr "Исполняемые файлы (*.exe)|*.exe|Все файлы (*.*)|*.*"
+
+msgid "Ready."
+msgstr "Готово."
+
+msgid "Note: Selected container does not support copying the original audio codec; audio will be re-encoded to AAC."
+msgstr "Примечание: выбранный контейнер не поддерживает копирование исходного аудио; звук будет перекодирован в AAC."
+
+msgid "Sample Estimate (3s)"
+msgstr "Точная оценка (3с)"
+
+msgid "Encode a 3-second clip using the exact selected encoder and settings to estimate final size accurately"
+msgstr "Кодировать 3-секундный фрагмент с выбранными настройками для точной оценки итогового размера"
+
+msgid "Sampling 3s clip for accurate size estimate..."
+msgstr "Оценка размера по 3-секундному фрагменту..."
+
+msgid "Source: %s  |  Sampled estimate: ~%s - %s"
+msgstr "Исходник: %s  |  Точная оценка: ~%s - %s"
+
+msgid "Sampled estimate: ~%s - %s"
+msgstr "Точная оценка: ~%s - %s"

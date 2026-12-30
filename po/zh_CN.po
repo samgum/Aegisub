@@ -9920,3 +9920,24 @@ msgstr "选择FFmpeg可执行文件"
 
 msgid "Executable files (*.exe)|*.exe|All files (*.*)|*.*"
 msgstr "可执行文件 (*.exe)|*.exe|所有文件 (*.*)|*.*"
+
+msgid "Ready."
+msgstr "就绪。"
+
+msgid "Note: Selected container does not support copying the original audio codec; audio will be re-encoded to AAC."
+msgstr "提示：当前容器不支持原音轨直通，将自动重编码为高质量AAC。"
+
+msgid "Sample Estimate (3s)"
+msgstr "精准采样预估(3秒)"
+
+msgid "Encode a 3-second clip using the exact selected encoder and settings to estimate final size accurately"
+msgstr "用当前选中的编码器与参数实测压制3秒片段，精准推算最终输出体积"
+
+msgid "Sampling 3s clip for accurate size estimate..."
+msgstr "正在采样压制3秒片段以精准预估体积..."
+
+msgid "Source: %s  |  Sampled estimate: ~%s - %s"
+msgstr "源文件：%s  |  采样精准预估：约 %s - %s"
+
+msgid "Sampled estimate: ~%s - %s"
+msgstr "采样精准预估：约 %s - %s"
